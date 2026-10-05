@@ -1,0 +1,1 @@
+Fases, iteraciones, costes, fechas y versiones
