@@ -2,13 +2,6 @@
 
 ## Actores
 
-  - HÉCTOR ESPINOSA NAVARRO
-  - ÓSCAR CARRASCO RAMÍREZ
-  - PABLO PARDO SÁNCHEZ
-  - CARLA DACUÑA FERNÁNDEZ
-  - ÁLVARO BRAOJOS MARTÍN
-  - ALBERTO CALVO DE MORA RIBALLO
-
 ## Tabla de requisitos funcionales
 | RF | Descripción | Actor |
 |---|---|---|
