@@ -20,3 +20,18 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](URL)
 | [Planificación](Planificacion) | Fases, iteraciones, costes, fechas y versiones |
 | [Decisiones](Decisiones) | Registro DECISIONS.md |
 | [Autoevaluación y experiencia](Autoevaluacion-y-experiencia) | Una por persona |
+
+
+# Equipo y roles
+
+| Nombre | Rol | Usuario GitHub | Correo |
+|---|---|---|---|
+| | Coordinador | | @alu.uclm.es |
+| | Secretario | | |
+| | | | |
+| | | | |
+| | | | |
+| | | | |
+
+## Responsabilidades por rol
+(Qué hace cada rol: coordinador = propietario del repo, secretario = actas…)
