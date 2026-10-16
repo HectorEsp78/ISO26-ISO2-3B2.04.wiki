@@ -8,4 +8,4 @@
 En esta wiki publicamos los documentos y las actas de las reuniones de la
 asignatura Ingeniería del Software II. El trabajo consiste en simular la
 gestión de un proyecto con el Proceso Unificado de Desarrollo (PUD).
-Repositorio del proyecto: [ISO26-ISO2-XXXX](URL)
+Repositorio del proyecto: [ISO26-ISO2-3B2.04](URL)
