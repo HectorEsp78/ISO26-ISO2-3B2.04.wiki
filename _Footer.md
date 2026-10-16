@@ -1,0 +1,1 @@
+# Bienvenidos a la wiki del grupo [CÓDIGO DEL GRUPO]
