@@ -7,10 +7,10 @@
 |---|---|---|
 | RF01 | | |
 | RF02 | | |
-| RF03 |Gestionar la información de los pacientes, incluyendo su alta, modificación y baja en el sistema. |Personal Administrativo |
-| RF04 |Gestionar las citas de las pruebas y consultas médicas, incluyendo su asignación, reprogramación y cancelación. |Personal Administrativo |
-| RF05 |Gestionar las agendas diarias de los médicos, administrando la disponibilidad y los huecos de atención. |Personal Administrativo |
-| RF06 |Gestionar las listas de espera de pacientes, estableciendo prioridades y asignando huecos disponibles en las agendas. |Personal Administrativo |
+| RF03 |El sistema permitirá registrar, modificar y dar de baja pacientes. |Personal Administrativo |
+| RF04 |El sistema permitirá asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
+| RF05 |El sistema permitirá consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
+| RF06 |El sistema permitirá administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
 | RF07 | | |
 
 ## Diagrama general de casos de uso – Cliente
