@@ -6,6 +6,8 @@
 | RF | Descripción | Actor |
 |---|---|---|
 | RF01 | | |
+| RF01 | | |
+| RF01 | | |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
