@@ -10,4 +10,5 @@
 | Pablo Pardo Sánchez | | alberto240506 | Pablo.Pardo3@alu.uclm.es |
 
 ## Responsabilidades por rol
-(Qué hace cada rol: coordinador = propietario del repo, secretario = actas…)
+Coordinador = Propietario del repositorio.
+Secretario = Crear actas e informar de dudas a la profesora.
