@@ -18,7 +18,10 @@
 | RF13 |El sistema permitirá al personal administrativo asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
 | RF14 |El sistema permitirá al personal administrativo consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
 | RF15 |El sistema permitirá al personal administrativo administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
-| RF16 | | |
+| RF16 |El sistema permitirá al personal administrativo gestionar las listas de espera, sus prioridades, y los huecos en las agendas. |Personal Administrativo |
+| RF17 |El sistema permitirá al personal administrativo generar informes operativos de ocupación de las agendas, tiempos de espera y cancelaciones. |Personal Administrativo |
+| RF18 |El sistema permitirá a los administradores integrar otros sistemas hospitalarios. |Administradores del Sistema |
+| RF19 |El sistema permitirá a los administradores generar estadísticas globales y resportes de uso. |Administradores del Sistema |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
