@@ -11,9 +11,9 @@
 | RF04 |El sistema permitirá al paciente: Registrar incidencias relacionadas con el servicio y cumplimentar encuestas de satisfacción sobre la atención recibida y las pruebas realizadas. |Pacientes |
 | RF05 |El sistema permitirá al médico consultar y gestionar el estado de sus solicitudes de pruebas diagnósticas, así como consultar las agendas de realización disponibles. |Médicos |
 | RF06 |El sistema ofrecerá al médico la creación de informes y la consulta de los informes y las imágenes diagnósticas asociadas a las pruebas de sus pacientes. |Médicos |
-| RF7 |El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. |Médicos |
-| RF8 |El sistema mostrará al médico estadísticas de sus solicitudes, incluyendo: tiempos de espera, uso de recursos y adherencia al seguimiento. |Médicos |
-| RF9 |El sistema permitirá al personal administrativo registrar, modificar y dar de baja pacientes. |Personal Administrativo |
+| RF07 |El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. |Médicos |
+| RF08 |El sistema mostrará al médico estadísticas de sus solicitudes, incluyendo: tiempos de espera, uso de recursos y adherencia al seguimiento. |Médicos |
+| RF09 |El sistema permitirá al personal administrativo registrar, modificar y dar de baja pacientes. |Personal Administrativo |
 | RF10 |El sistema permitirá al personal administrativo asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
 | RF11 |El sistema permitirá al personal administrativo consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
 | RF12 |El sistema permitirá al personal administrativo administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
