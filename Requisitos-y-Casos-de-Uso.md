@@ -9,6 +9,7 @@
 | RF02 |El sistema enviará al paciente notificaciones y recordatorios relacionados con: Próximas citas, instrucciones de preparación previa para las pruebas o disponibilidad de informes médicos asociados a las pruebas realizadas. |Pacientes |
 | RF03 |El sistema permitirá al paciente consultar el historial de pruebas diagnósticas realizadas, incluyendo la información asociada a cada una de ellas. |Pacientes |
 | RF04 |El sistema permitirá al paciente: Registrar incidencias relacionadas con el servicio y cumplimentar encuestas de satisfacción sobre la atención recibida y las pruebas realizadas. |Pacientes |
+| RF05 | | |
 | RF08 |El sistema permitirá al médico consultar y gestionar el estado de sus solicitudes de pruebas diagnósticas, así como consultar las agendas de realización disponibles. |Médicos |
 | RF09 |El sistema ofrecerá al médico la creación de informes y la consulta de los informes y las imágenes diagnósticas asociadas a las pruebas de sus pacientes. |Médicos |
 | RF10 |El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. |Médicos |
