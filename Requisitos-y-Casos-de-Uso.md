@@ -22,7 +22,9 @@
 | RF17 |El sistema permitirá al personal administrativo generar informes operativos de ocupación de las agendas, tiempos de espera y cancelaciones. |Personal Administrativo |
 | RF18 |El sistema permitirá a los administradores integrar otros sistemas hospitalarios. |Administradores del Sistema |
 | RF19 |El sistema permitirá a los administradores generar estadísticas globales y resportes de uso. |Administradores del Sistema |
-
+| RF20 | El sistema permitirá a los administradores configurar los parámetros del sistema, incluyendo los tipos de prueba, los protocolos, los horarios y las políticas de citación y prioridades. | Administradores del Sistema |
+| RF21 | El sistema permitirá a los administradores gestionar los roles y permisos de los usuarios. | Administradores del Sistema |
+| RF22 | El sistema permitirá a los administradores auditar las actividades realizadas en el sistema y los accesos a datos clínicos. | Administradores del Sistema |
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
