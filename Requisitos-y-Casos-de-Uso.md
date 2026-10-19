@@ -17,13 +17,12 @@
 | RF10 |El sistema permitirá al personal administrativo asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
 | RF11 |El sistema permitirá al personal administrativo consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
 | RF12 |El sistema permitirá al personal administrativo administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
-| RF13 |El sistema permitirá al personal administrativo gestionar las listas de espera, sus prioridades, y los huecos en las agendas. |Personal Administrativo |
-| RF14 |El sistema permitirá al personal administrativo generar informes operativos de ocupación de las agendas, tiempos de espera y cancelaciones. |Personal Administrativo |
-| RF15 |El sistema permitirá a los administradores integrar otros sistemas hospitalarios. |Administradores del Sistema |
-| RF16 |El sistema permitirá a los administradores generar estadísticas globales y resportes de uso. |Administradores del Sistema |
-| RF17 | El sistema permitirá a los administradores configurar los parámetros del sistema, incluyendo los tipos de prueba, los protocolos, los horarios y las políticas de citación y prioridades. | Administradores del Sistema |
-| RF18 | El sistema permitirá a los administradores gestionar los roles y permisos de los usuarios. | Administradores del Sistema |
-| RF19 | El sistema permitirá a los administradores auditar las actividades realizadas en el sistema y los accesos a datos clínicos. | Administradores del Sistema |
+| RF13 |El sistema permitirá al personal administrativo generar informes operativos de ocupación de las agendas, tiempos de espera y cancelaciones. |Personal Administrativo |
+| RF14 |El sistema permitirá a los administradores integrar otros sistemas hospitalarios. |Administradores del Sistema |
+| RF15 |El sistema permitirá a los administradores generar estadísticas globales y resportes de uso. |Administradores del Sistema |
+| RF16 | El sistema permitirá a los administradores configurar los parámetros del sistema, incluyendo los tipos de prueba, los protocolos, los horarios y las políticas de citación y prioridades. | Administradores del Sistema |
+| RF17 | El sistema permitirá a los administradores gestionar los roles y permisos de los usuarios. | Administradores del Sistema |
+| RF18 | El sistema permitirá a los administradores auditar las actividades realizadas en el sistema y los accesos a datos clínicos. | Administradores del Sistema |
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
