@@ -14,10 +14,10 @@
 | RF09 |El sistema ofrecerá al médico la creación de informes y la consulta de los informes y las imágenes diagnósticas asociadas a las pruebas de sus pacientes. |Médicos |
 | RF10 |El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. |Médicos |
 | RF11 |El sistema mostrará al médico estadísticas de sus solicitudes, incluyendo: tiempos de espera, uso de recursos y adherencia al seguimiento. |Médicos |
-| RF12 |El sistema permitirá registrar, modificar y dar de baja pacientes. |Personal Administrativo |
-| RF13 |El sistema permitirá asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
-| RF14 |El sistema permitirá consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
-| RF15 |El sistema permitirá administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
+| RF12 |El sistema permitirá al personal administrativo registrar, modificar y dar de baja pacientes. |Personal Administrativo |
+| RF13 |El sistema permitirá al personal administrativo asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
+| RF14 |El sistema permitirá al personal administrativo consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
+| RF15 |El sistema permitirá al personal administrativo administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
 | RF16 | | |
 
 ## Diagrama general de casos de uso – Cliente
