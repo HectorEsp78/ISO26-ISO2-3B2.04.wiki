@@ -9,11 +9,15 @@
 | RF02 |El sistema enviará al paciente notificaciones y recordatorios relacionados con: Próximas citas, instrucciones de preparación previa para las pruebas o disponibilidad de informes médicos asociados a las pruebas realizadas. |Pacientes |
 | RF03 |El sistema permitirá al paciente consultar el historial de pruebas diagnósticas realizadas, incluyendo la información asociada a cada una de ellas. |Pacientes |
 | RF04 |El sistema permitirá al paciente: Registrar incidencias relacionadas con el servicio y cumplimentar encuestas de satisfacción sobre la atención recibida y las pruebas realizadas. |Pacientes |
-| RF05 |El sistema permitirá registrar, modificar y dar de baja pacientes. |Personal Administrativo |
-| RF06 |El sistema permitirá asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
-| RF07 |El sistema permitirá consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
-| RF08 |El sistema permitirá administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
-| RF09 | | |
+| RF08 |El sistema permitirá al médico consultar y gestionar el estado de sus solicitudes de pruebas diagnósticas, así como consultar las agendas de realización disponibles. |Médicos |
+| RF09 |El sistema ofrecerá al médico la creación de informes y la consulta de los informes y las imágenes diagnósticas asociadas a las pruebas de sus pacientes. |Médicos |
+| RF10 |El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. |Médicos |
+| RF11 |El sistema mostrará al médico estadísticas de sus solicitudes, incluyendo: tiempos de espera, uso de recursos y adherencia al seguimiento. |Médicos |
+| RF12 |El sistema permitirá registrar, modificar y dar de baja pacientes. |Personal Administrativo |
+| RF13 |El sistema permitirá asignar, reprogramar y cancelar citas médicas. |Personal Administrativo |
+| RF14 |El sistema permitirá consultar y administrar las agendas diarias de los médicos, incluyendo la gestión de la disponibilidad horaria. |Personal Administrativo |
+| RF15 |El sistema permitirá administrar listas de espera, establecer prioridades y asignar huecos disponibles a los pacientes correspondientes. |Personal Administrativo |
+| RF16 | | |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
