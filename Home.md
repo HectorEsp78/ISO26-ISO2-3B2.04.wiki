@@ -15,7 +15,7 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](URL)
 | Página | Qué encontrarás |
 |---|---|
 | [Equipo y roles](Equipo-y-roles) | Quién es quién y quién coordina |
-| [Actas](Actas) | Una por reunión, con decisiones y compromisos |
+| [Actas](Actas-de-reuniones) | Una por reunión, con decisiones y compromisos |
 | [Requisitos y casos de uso](Requisitos-y-casos-de-uso) | RF, actores, CU y diagramas |
 | [Planificación](Planificacion) | Fases, iteraciones, costes, fechas y versiones |
 | [Decisiones](Decisiones) | Registro DECISIONS.md |
