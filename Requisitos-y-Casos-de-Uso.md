@@ -23,6 +23,9 @@
 | RF16 | El sistema permitirá a los administradores configurar los parámetros del sistema, incluyendo los tipos de prueba, los protocolos, los horarios y las políticas de citación y prioridades. | Administradores del Sistema |
 | RF17 | El sistema permitirá a los administradores gestionar los roles y permisos de los usuarios. | Administradores del Sistema |
 | RF18 | El sistema permitirá a los administradores auditar las actividades realizadas en el sistema y los accesos a datos clínicos. | Administradores del Sistema |
+| RF19 | El sistema registrará la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas, a partir de los datos introducidos por el médico. | Médico |
+| RF20 | El sistema mostrará al médico estadísticas de sus solicitudes, incluyendo: tiempos de espera, uso de recursos y adherencia al seguimiento. | Médico |
+| RF21 | El sistema permitirá al paciente acceder a la información de sus pruebas de seguimiento y revisiones periódicas, incluyendo su periodicidad y la fecha prevista de la próxima revisión. | Paciente |
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
