@@ -29,10 +29,26 @@
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
+
 | CU | RF | Prioridad | Fase |
 |---|---|---|---|
-| | | | | 
-| | | | | 
-| | | | | 
-| | | | | 
-| | | | | 
+| CU01 | RF12 | Alta | 1 |
+| CU02 | RF13 | Alta | 1 |
+| CU03 | RF06 | Alta | 1 |
+| CU04 | RF10 | Alta | 1 |
+| CU05 | RF09 | Alta | 1 |
+| CU06 | RF01 | Alta | 2 |
+| CU07 | RF02 | Alta | 2 |
+| CU08 | RF03 | Alta | 2 |
+| CU09 | RF08 | Media | 2 |
+| CU10 | RF14 | Media | 2 |
+| CU11 | RF15 | Media | 2 |
+| CU12 | RF04 | Media | 3 |
+| CU13 | RF05 | Media | 3 |
+| CU14 | RF07 | Media | 3 |
+| CU15 | RF16 | Baja | 3 |
+| CU16 | RF18 | Baja | 3 |
+| CU17 | RF19 | Baja | 3 |
+| CU18 | RF20 | Baja | 3 |
+| CU19 | RF21 | Baja | 4 |
+| CU20 | RF17 | Baja | 4 |
