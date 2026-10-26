@@ -7,9 +7,9 @@ Resumen: coste It0 1.000 €, coste ItN 2.000 €, 40 h/semana, entrega 15/12.
 
 ## Fases e iteraciones
 | It. | Fase | Caso de uso |
+|---|---|---|
 | R | A | D | I | P |
 | Horas | Días | Coste (€) |
-|---|---|---|---|---|---|---|---|---|---|---|
 | 0 | (Solo va a ser Elaboración y Construcción)| | | | | | | | | |
 | 1 | | | | | | | | | | |
 | 2 | | | | | | | | | | |
