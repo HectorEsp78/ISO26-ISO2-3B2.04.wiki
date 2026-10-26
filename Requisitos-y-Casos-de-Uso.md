@@ -46,6 +46,7 @@
 | CU12 | RF04 | Media | 3 |
 | CU13 | RF05 | Media | 3 |
 | CU14 | RF07 | Media | 3 |
+| CU15 | RF11 | Baja | 3 |
 | CU15 | RF16 | Baja | 3 |
 | CU16 | RF18 | Baja | 3 |
 | CU17 | RF19 | Baja | 3 |
