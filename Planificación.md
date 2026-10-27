@@ -12,35 +12,37 @@
 
 ## Fases e iteraciones
 
-| It. | Fase | Caso de uso (prioridad) | Requisitos | Análisis | Diseño | Implementación | Pruebas | 
-|---|---|---|---|---|---|---|---|---|---|---|
+| It. | Fase | Caso de uso (prioridad) | R | A | D | I | P |
+|---|---|---|---|---|---|---|---|
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
-| 1 | | CU01 (1) | 5 | 13 | 60 | 90 | 15 | 
-| 2 | | CU02 (2) | 4 | 11 | 20 | 50 | 10 | 
-| 3 | | CU04 (3) | 2 | 10 | 25 | 20 | 5 | 
-| 4 | | CU03 (4) | 4 | 8 | 23 | 35 | 7 | 
-| 5 | | CU05 (5) | | | | | | 
-| 6 | | CU06 (6) | | | | | | 
-| 7 | | CU07 (7) | | | | | | 
-| 8 | | CU08 (8) | | | | | | 
-| 9 | | CU09 (9) | | | | | | 
-| 10 | | CU10 (10) | | | | | | 
-| 11 | | CU11 (11) | | | | | | 
-| 12 | | CU12 (12) | | | | | | 
-| 13 | | CU13 (13) | | | | | | 
-| 14 | | CU14 (14) | | | | | | 
-| 15 | | CU15 (15) | | | | | | 
-| 16 | | CU16 (16) | | | | | | 
-| 17 | | CU17 (17) | | | | | | 
-| 18 | | CU18 (18) | | | | | | 
-| 19 | | CU19 (19) | | | | | | 
-| 20 | | CU20 (20) | | | | | | 
+| 1 | | CU01 (1) | 5 | 13 | 60 | 90 | 15 |
+| 2 | | CU02 (2) | 4 | 11 | 20 | 50 | 10 |
+| 3 | | CU04 (3) | 2 | 10 | 25 | 20 | 5 |
+| 4 | | CU03 (4) | 4 | 8 | 23 | 35 | 7 |
+| 5 | | CU05 (5) | | | | | |
+| 6 | | CU06 (6) | | | | | |
+| 7 | | CU07 (7) | | | | | |
+| 8 | | CU08 (8) | | | | | |
+| 9 | | CU09 (9) | | | | | |
+| 10 | | CU10 (10) | | | | | |
+| 11 | | CU11 (11) | | | | | |
+| 12 | | CU12 (12) | | | | | |
+| 13 | | CU13 (13) | | | | | |
+| 14 | | CU14 (14) | | | | | |
+| 15 | | CU15 (15) | | | | | |
+| 16 | | CU16 (16) | | | | | |
+| 17 | | CU17 (17) | | | | | |
+| 18 | | CU18 (18) | | | | | |
+| 19 | | CU19 (19) | | | | | |
+| 20 | | CU20 (20) | | | | | |
 | N | Transición | Integración, despliegue y manual | — | — | — | — | — |
-| | | **Total** | | | | | |
 
-**Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)
+---
 
-## Reparto por persona
+## Detalle por iteración
+
+### It0: Inicio
+**Días:** 5 · **Coste:** 1.000 €
 
 ### It1: CU01 (183 h)
 
@@ -54,7 +56,7 @@
 | Persona 6 | 0 | 3 | 10 | 15 | 2 | 30 |
 | **Total** | 5 | 13 | 60 | 90 | 15 | **183** |
 
-Días: 4
+**Horas:** 183 · **Días:** 4 · **Coste:** 4.575 €
 
 ### It2: CU02 (95 h)
 
@@ -68,7 +70,7 @@ Días: 4
 | Persona 6 | 0 | 2 | 3 | 9 | 1 | 15 |
 | **Total** | 4 | 11 | 20 | 50 | 10 | **95** |
 
-Días: 2
+**Horas:** 95 · **Días:** 2 · **Coste:** 2.375 €
 
 ### It3: CU04 (62 h)
 
@@ -82,7 +84,7 @@ Días: 2
 | Persona 6 | 0 | 2 | 4 | 3 | 1 | 10 |
 | **Total** | 2 | 10 | 25 | 20 | 5 | **62** |
 
-Días: 2
+**Horas:** 62 · **Días:** 2 · **Coste:** 1.550 €
 
 ### It4: CU03 (77 h)
 
@@ -96,8 +98,33 @@ Días: 2
 | Persona 6 | 0 | 2 | 3 | 6 | 1 | 12 |
 | **Total** | 4 | 8 | 23 | 35 | 7 | **77** |
 
-Días: 2
+**Horas:** 77 · **Días:** 2 · **Coste:** 1.925 €
 
-### It5 en adelante
-(Copiar la estructura de arriba para cada caso de uso)
+### It5: CU05 (… h)
+
+| Persona | R | A | D | I | P | Total |
+|---|---|---|---|---|---|---|
+| Persona 1 | | | | | | |
+| Persona 2 | | | | | | |
+| Persona 3 | | | | | | |
+| Persona 4 | | | | | | |
+| Persona 5 | | | | | | |
+| Persona 6 | | | | | | |
+| **Total** | | | | | | |
+
+**Horas:** · **Días:** · **Coste:**
+
+(Copiar este bloque para It6 hasta It20)
+
+### ItN: Transición
+**Días:** 10 · **Coste:** 2.000 €
+
+---
+
+## Total del proyecto
+- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)
+- **Total horas:**
+- **Total coste:**
+
+
 ## Calendario y versiones
