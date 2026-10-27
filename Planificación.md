@@ -43,7 +43,7 @@
 ## Detalle por iteración
 
 ### It0: Inicio
-**Días:**  · **Coste:** 
+**Días:** 5  · **Coste:** 1000€
 
 ### It1: CU01 ( X horas)
 
