@@ -54,7 +54,7 @@
 | Persona 4 |  |  |  |  |  |  |
 | Persona 5 |  |  |  |  |  |  |
 | Persona 6 |  |  |  |  |  |  |
-| **Total** |  |  |  |  |  |  |
+
 
 **Horas:**  · **Días:**  · **Coste:** 
 
@@ -68,7 +68,7 @@
 | Persona 4 |  |  |  |  |  |  |
 | Persona 5 |  |  |  |  |  |  |
 | Persona 6 |  |  |  |  |  |  |
-| **Total** |  |  |  |  |  |  |
+
 
 **Horas:**  · **Días:**  · **Coste:** 
 
@@ -82,7 +82,7 @@
 | Persona 4 |  |  |  |  |  |  |
 | Persona 5 |  |  |  |  |  |  |
 | Persona 6 |  |  |  |  |  |  |
-| **Total** |  |  |  |  |  |  |
+
 
 **Horas:**  · **Días:**  · **Coste:** 
 
@@ -96,7 +96,7 @@
 | Persona 4 |  |  |  |  |  |  |
 | Persona 5 |  |  |  |  |  |  |
 | Persona 6 |  |  |  |  |  |  |
-| **Total** |  |  |  |  |  |  |
+
 
 **Horas:**  · **Días:**  · **Coste:** 
 
@@ -110,7 +110,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -124,7 +124,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -138,7 +138,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -152,7 +152,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -166,7 +166,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -180,7 +180,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -194,7 +194,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -208,7 +208,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -222,7 +222,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -236,7 +236,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -250,7 +250,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -264,7 +264,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -278,7 +278,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -292,9 +292,9 @@
 | Persona 4 | 1| 2| 4| 8| 2| |
 | Persona 5 | 1| 2| 4| 8| 2| |
 | Persona 6 | 0| 2| 4| 8| 2| |
-| **Total** | | | | | | |
 
-**Horas:** 102 · **Días:** 18/8= 3· **Coste:** 2550€
+
+**Horas:** 102h · **Días:** 18/8= 3d · **Coste:** 2550€
 
 ### It19: CU19 (X Horas)
 
@@ -306,7 +306,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -320,7 +320,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
@@ -334,7 +334,7 @@
 | Persona 4 | | | | | | |
 | Persona 5 | | | | | | |
 | Persona 6 | | | | | | |
-| **Total** | | | | | | |
+
 
 **Horas:** · **Días:** · **Coste:**
 
