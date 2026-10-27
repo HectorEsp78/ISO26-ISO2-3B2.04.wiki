@@ -2,7 +2,7 @@
 
 ## Datos de la reunión
 
-- **Fecha:** 15 de octubre de 2026
+- **Fecha:** 27 de octubre de 2026
 - **Asistentes:**
   - Héctor Espinosa Navarro
   - Óscar Carrasco Ramírez
