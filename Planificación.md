@@ -46,14 +46,14 @@
 
 ### It1: CU01 ( X horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 |  |  |  |  |  |  |
-| Persona 2 |  |  |  |  |  |  |
-| Persona 3 |  |  |  |  |  |  |
-| Persona 4 |  |  |  |  |  |  |
-| Persona 5 |  |  |  |  |  |  |
-| Persona 6 |  |  |  |  |  |  |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 |  |  |  |  |  |  
+| Persona 2 |  |  |  |  |  |  
+| Persona 3 |  |  |  |  |  |  
+| Persona 4 |  |  |  |  |  |  
+| Persona 5 |  |  |  |  |  |  
+| Persona 6 |  |  |  |  |  |  
 
 
 **Horas:**  · **Días:**  · **Coste:** 
