@@ -315,8 +315,8 @@
 |---|---|---|---|---|---|
 | Persona 1 | 1| 1| | | | 
 | Persona 2 | 1| 1| | | | 
-| Persona 3 | 1| 2| | | | 
-| Persona 4 | 0| 2| | | | 
+| Persona 3 | 1| 1| | | | 
+| Persona 4 | 0| 1| | | | 
 | Persona 5 | 0| 2| | | | 
 | Persona 6 | 0| 2| | | | 
 
