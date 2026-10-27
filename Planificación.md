@@ -1,12 +1,12 @@
 # Planificación
 
 ## Restricciones del proyecto
-- Coste It0: 1.000 €
-- Coste ItN: 2.000 €
-- Dedicación: 40 h por semana
-- Trabajo de Teoría 1: 13/11
-- Fecha de terminación: 15/12
-- Equipo: 6 personas · Precio por hora: 25 €/h
+- Coste It0: Por definir
+- Coste ItN: Por definir
+- Dedicación: Por definir (Horas/Semana)
+- Trabajo de Teoría 1: 13/10
+- Fecha de terminación: Por Definir
+- Equipo: 6 personas · Precio por hora: Por Definir
 
 **Fórmulas:** Horas = R + A + D + I + P · Días = horas de la persona más cargada ÷ 8 (redondeado hacia arriba) · Coste = horas × 25 €/h
 
@@ -15,10 +15,10 @@
 | It. | Fase | Caso de uso (prioridad) | Requisitos | Análisis | Diseño | Implementación | Pruebas |
 |---|---|---|---|---|---|---|---|
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
-| 1 | | CU01 (1) | 5 | 13 | 60 | 90 | 15 |
-| 2 | | CU02 (1) | 4 | 11 | 20 | 50 | 10 |
-| 3 | | CU03 (1) | 2 | 10 | 25 | 20 | 5 |
-| 4 | | CU04 (1) | 4 | 8 | 23 | 35 | 7 |
+| 1 | | CU01 (1) | | | | | |
+| 2 | | CU02 (1) | | | | | |
+| 3 | | CU03 (1) | | | | | |
+| 4 | | CU04 (1) | | | | | |
 | 5 | | CU05 (1) | | | | | |
 | 6 | | CU06 (2) | | | | | |
 | 7 | | CU07 (2) | | | | | |
