@@ -8,8 +8,8 @@
   - Óscar Carrasco Ramírez
   - Pablo Pardo Sánchez
   - Carla Dacuña Fernández
-  - Álvaro Braojos
-  - Alberto
+  - Álvaro Braojos Martín
+  - Alberto Calvo de Mora Riballo
 
 - **Objetivo de la reunión:** organizar el inicio del proyecto, establecer herramientas y metodología de trabajo, definir la estructura inicial de la documentación y repartir los casos de uso correspondientes a la Iteración 0.
 
