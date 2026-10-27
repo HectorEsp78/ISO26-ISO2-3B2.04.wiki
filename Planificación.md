@@ -286,12 +286,12 @@
 
 | Persona | R | A | D | I | P | Total |
 |---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona 1 | 1| 1| 4| 9| 2| |
+| Persona 2 | 1| 2| 4| 9| 2| |
+| Persona 3 | 1| 2| 4| 8| 2| |
+| Persona 4 | 1| 2| 4| 8| 2| |
+| Persona 5 | 1| 2| 4| 8| 2| |
+| Persona 6 | 0| 2| 4| 8| 2| |
 | **Total** | | | | | | |
 
 **Horas:** · **Días:** · **Coste:**
