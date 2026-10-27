@@ -307,21 +307,21 @@
 | Persona 6 | 0| 2| 3| 6| 1| 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 70h · **Días:**14/8= 2d · **Coste:** 1750€
 
 ### It20: CU20 (X Horas)
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1| 1| | | | 
-| Persona 2 | 1| 1| | | | 
-| Persona 3 | 1| 1| | | | 
-| Persona 4 | 0| 1| | | | 
-| Persona 5 | 0| 2| | | | 
-| Persona 6 | 0| 2| | | | 
+| Persona 1 | 1| 1| 3| 5| 1| 
+| Persona 2 | 1| 1| 3| 5| 1| 
+| Persona 3 | 1| 1| 3| 5| 1| 
+| Persona 4 | 0| 1| 3| 5| 1| 
+| Persona 5 | 0| 2| 2| 5| 2| 
+| Persona 6 | 0| 2| 2| 5| 2| 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 65h · **Días:**13/8= 2d · **Coste:** 1625€
 
 ### It21: CU21 (X Horas)
 
