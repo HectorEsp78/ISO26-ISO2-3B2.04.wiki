@@ -294,7 +294,7 @@
 | Persona 6 | 0| 2| 4| 8| 2| |
 | **Total** | | | | | | |
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 102 · **Días:** 18/8= 3· **Coste:** 2550€
 
 ### It19: CU19 (X Horas)
 
