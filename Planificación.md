@@ -8,7 +8,6 @@
 - Fecha de terminación: 
 - Equipo: 6 personas · Precio por hora: Por Definir
 
-**Fórmulas:** Horas = R + A + D + I + P · Días = horas de la persona más cargada ÷ 8 (redondeado hacia arriba) · Coste = horas × 25 €/h
 
 ## Fases e iteraciones
 
