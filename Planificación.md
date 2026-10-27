@@ -12,7 +12,7 @@
 
 ## Fases e iteraciones
 
-| It. | Fase | Caso de uso (prioridad) | R | A | D | I | P |
+| It. | Fase | Caso de uso (prioridad) | Requisitos | Análisis | Diseño | Implementación | Pruebas |
 |---|---|---|---|---|---|---|---|
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
 | 1 | | CU01 (1) | 5 | 13 | 60 | 90 | 15 |
