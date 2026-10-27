@@ -299,12 +299,12 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | |
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 | 1| 1| 3| 5| 2| 
+| Persona 2 | 1| 1| 3| 5| 2| 
+| Persona 3 | 1| 1| 3| 5| 2|
+| Persona 4 | 0| 1| 3| 5| 1| 
+| Persona 5 | 0| 2| 3| 6| 1| 
+| Persona 6 | 0| 2| 3| 6| 1| 
 
 
 **Horas:** · **Días:** · **Coste:**
@@ -313,12 +313,12 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 | 1| 1| | | | 
+| Persona 2 | 1| 1| | | | 
+| Persona 3 | 1| 2| | | | 
+| Persona 4 | 0| 2| | | | 
+| Persona 5 | 0| 2| | | | 
+| Persona 6 | 0| 2| | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
