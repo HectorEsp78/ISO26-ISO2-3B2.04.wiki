@@ -1,11 +1,11 @@
 # Planificación
 
 ## Restricciones del proyecto
-- Coste It0: Por definir
-- Coste ItN: Por definir
-- Dedicación: Por definir (Horas/Semana)
+- Coste It0: 1000€
+- Coste ItN: 2000€
+- Dedicación: 40 (Horas/Semana)
 - Trabajo de Teoría 1: 13/10
-- Fecha de terminación: Por Definir
+- Fecha de terminación: 
 - Equipo: 6 personas · Precio por hora: Por Definir
 
 **Fórmulas:** Horas = R + A + D + I + P · Días = horas de la persona más cargada ÷ 8 (redondeado hacia arriba) · Coste = horas × 25 €/h
