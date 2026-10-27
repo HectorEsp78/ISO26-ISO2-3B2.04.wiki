@@ -116,224 +116,223 @@
 
 ### It6: CU06 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It7: CU07 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It8: CU08 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It9: CU09 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It10: CU10 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It11: CU11 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It12: CU12 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It13: CU13 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | |
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It14: CU14 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
-
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | |
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It15: CU15 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It16: CU16 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It17: CU17 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It18: CU18 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | 1| 1| 4| 9| 2| |
-| Persona 2 | 1| 2| 4| 9| 2| |
-| Persona 3 | 1| 2| 4| 8| 2| |
-| Persona 4 | 1| 2| 4| 8| 2| |
-| Persona 5 | 1| 2| 4| 8| 2| |
-| Persona 6 | 0| 2| 4| 8| 2| |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | 1| 1| 4| 9| 2| 
+| Persona 2 | 1| 2| 4| 9| 2| 
+| Persona 3 | 1| 2| 4| 8| 2| 
+| Persona 4 | 1| 2| 4| 8| 2| 
+| Persona 5 | 1| 2| 4| 8| 2| 
+| Persona 6 | 0| 2| 4| 8| 2| 
 
 
 **Horas:** 102h · **Días:** 18/8= 3d · **Coste:** 2550€
 
 ### It19: CU19 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | |
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It20: CU20 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
 
 ### It21: CU21 (X Horas)
 
-| Persona | R | A | D | I | P | Total |
-|---|---|---|---|---|---|---|
-| Persona 1 | | | | | | |
-| Persona 2 | | | | | | |
-| Persona 3 | | | | | | |
-| Persona 4 | | | | | | |
-| Persona 5 | | | | | | |
-| Persona 6 | | | | | | |
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
 
 
 **Horas:** · **Días:** · **Coste:**
