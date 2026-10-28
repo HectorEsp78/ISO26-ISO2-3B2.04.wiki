@@ -30,8 +30,8 @@
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
 
-| CU | RF | Prioridad | Fase |
-|---|---|---|---|
+| CU | RF | Prioridad | Fase | Duración estimada | Fase PUD |
+|---|---|---|---|---|---|
 | CU01 | RF12 | Alta | 1 |
 | CU02 | RF13 | Alta | 1 |
 | CU03 | RF06 | Alta | 1 |
@@ -42,16 +42,16 @@
 | CU08 | RF03 | Alta | 2 |
 | CU09 | RF08 | Media | 2 |
 | CU10 | RF14 | Media | 2 |
-| CU11 | RF15 | Media | 2 |
+| CU11 | RF15 | Media | 2 | 41 | Elaboración |
 | CU12 | RF04 | Media | 3 |
 | CU13 | RF05 | Media | 3 |
 | CU14 | RF07 | Media | 3 |
 | CU15 | RF11 | Baja | 3 |
-| CU16 | RF16 | Baja | 3 |
+| CU16 | RF16 | Baja | 3 | 21 | Construcción |
 | CU17 | RF18 | Baja | 3 |
-| CU18 | RF19 | Baja | 3 |
-| CU19 | RF20 | Baja | 3 |
-| CU20 | RF21 | Baja | 4 |
+| CU18 | RF19 | Baja | 3 | 33 | Elaboración |
+| CU19 | RF20 | Baja | 3 | 29 | Elaboración |
+| CU20 | RF21 | Baja | 4 | 25 | Construcción |
 | CU21 | RF17 | Baja | 4 |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
