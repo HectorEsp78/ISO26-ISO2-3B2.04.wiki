@@ -14,8 +14,8 @@
 | It. | Fase | Caso de uso (prioridad) | Requisitos | Análisis | Diseño | Implementación | Pruebas |
 |---|---|---|---|---|---|---|---|
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
-| 1 | | CU01 (1) | | | | | |
-| 2 | | CU02 (1) | | | | | |
+| 1 | Elaboración | CU01 (1) | 2 | 4 | 4 | 7 | 3 |
+| 2 | Elaboración | CU02 (1) | 2 | 5 | 5 | 10 | 3 |
 | 3 | | CU03 (1) | | | | | |
 | 4 | | CU04 (1) | | | | | |
 | 5 | | CU05 (1) | | | | | |
@@ -23,8 +23,8 @@
 | 7 | Construcción | CU07 (2) | 1 | 3 | 4 | 6 | 2 |
 | 8 | Construcción | CU08 (2) | 1 | 1 | 2 | 3 | 1 |
 | 9 | | CU09 (2) | | | | | |
-| 10 | | CU10 (2) | | | | | |
-| 11 | | CU11 (2) | | | | | |
+| 10 | Construcción | CU10 (2) | 2 | 4 | 5 | 8 | 3 |
+| 11 | Construcción | CU11 (2) | 2 | 5 | 5 | 9 | 3 |
 | 12 | Construcción | CU12 (3) | 1 | 2 | 1 | 4 | 2 |
 | 13 | | CU13 (3) | | | | | |
 | 14 | | CU14 (3) | | | | | |
