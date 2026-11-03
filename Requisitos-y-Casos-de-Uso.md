@@ -51,7 +51,7 @@
 | CU17 | RF18 | Baja | 3 |
 | CU18 | RF19 | Baja | 3 | 102 | Elaboración |
 | CU19 | RF20 | Baja | 3 | 70 | Elaboración |
-| CU20 | RF21 | Baja | 4 | 25 | Construcción |
+| CU20 | RF21 | Baja | 4 | 65 | Construcción |
 | CU21 | RF17 | Baja | 4 |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
