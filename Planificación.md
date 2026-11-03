@@ -44,7 +44,7 @@
 ### It0: Inicio
 **Días:** 5  · **Coste:** 1000€
 
-### It1: CU01 ( X horas)
+### It1: CU01 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@
 
 **Horas:**  · **Días:**  · **Coste:** 
 
-### It2: CU02 ( X Horas)
+### It2: CU02 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -72,7 +72,7 @@
 
 **Horas:**  · **Días:**  · **Coste:** 
 
-### It3: CU03 ( X Horas)
+### It3: CU03 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -86,7 +86,7 @@
 
 **Horas:**  · **Días:**  · **Coste:** 
 
-### It4: CU04 (X Horas)
+### It4: CU04
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -100,7 +100,20 @@
 
 **Horas:**  · **Días:**  · **Coste:** 
 
-### It5: CU05 (X Horas)
+### It5: CU05 
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 | | | | | | 
+| Persona 2 | | | | | | 
+| Persona 3 | | | | | | 
+| Persona 4 | | | | | | 
+| Persona 5 | | | | | | 
+| Persona 6 | | | | | | 
+
+
+**Horas:** · **Días:** · **Coste:**
+
+### It6: CU06 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -114,7 +127,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It6: CU06 (X Horas)
+### It7: CU07 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -128,7 +141,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It7: CU07 (X Horas)
+### It8: CU08 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -142,7 +155,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It8: CU08 (X Horas)
+### It9: CU09 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -156,7 +169,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It9: CU09 (X Horas)
+### It10: CU10 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -170,7 +183,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It10: CU10 (X Horas)
+### It11: CU11 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -184,7 +197,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It11: CU11 (X Horas)
+### It12: CU12 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -198,21 +211,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It12: CU12 (X Horas)
-
-| Persona | R | A | D | I | P | 
-|---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
-
-
-**Horas:** · **Días:** · **Coste:**
-
-### It13: CU13 (X Horas)
+### It13: CU13
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -226,7 +225,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It14: CU14 (X Horas)
+### It14: CU14 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -239,7 +238,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It15: CU15 (X Horas)
+### It15: CU15 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -253,7 +252,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It16: CU16 (X Horas)
+### It16: CU16
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -267,7 +266,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It17: CU17 (X Horas)
+### It17: CU17 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -281,7 +280,7 @@
 
 **Horas:** · **Días:** · **Coste:**
 
-### It18: CU18 (X Horas)
+### It18: CU18 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -295,7 +294,7 @@
 
 **Horas:** 102h · **Días:** 18/8= 3d · **Coste:** 2550€
 
-### It19: CU19 (X Horas)
+### It19: CU19 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -309,7 +308,7 @@
 
 **Horas:** 70h · **Días:**14/8= 2d · **Coste:** 1750€
 
-### It20: CU20 (X Horas)
+### It20: CU20 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -323,7 +322,7 @@
 
 **Horas:** 65h · **Días:**13/8= 2d · **Coste:** 1625€
 
-### It21: CU21 (X Horas)
+### It21: CU21 
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
