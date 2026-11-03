@@ -48,15 +48,15 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |  |  |  |  |  |  
-| Persona 2 |  |  |  |  |  |  
-| Persona 3 |  |  |  |  |  |  
-| Persona 4 |  |  |  |  |  |  
-| Persona 5 |  |  |  |  |  |  
-| Persona 6 |  |  |  |  |  |  
+| Persona 1 | 1 | 0 | 1 | 1 | 0 |  
+| Persona 2 | 1 | 0 | 1 | 1 | 0 |  
+| Persona 3 | 0 | 1 | 1 | 1 | 0 |  
+| Persona 4 | 0 | 1 | 1 | 1 | 1 | 
+| Persona 5 | 0 | 1 | 0 | 1 | 1 |  
+| Persona 6 | 0 | 1 | 0 | 2 | 1 |  
 
 
-**Horas:**  · **Días:**  · **Coste:** 
+**Horas:** 20h  · **Días:** 6/8= 1d  · **Coste:** 500€
 
 ### It2: CU02 
 
