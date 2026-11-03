@@ -37,13 +37,13 @@
 | CU03 | RF06 | Alta | 1 |
 | CU04 | RF10 | Alta | 1 |
 | CU05 | RF09 | Alta | 1 |
-| CU06 | RF01 | Alta | 2 |
-| CU07 | RF02 | Alta | 2 |
-| CU08 | RF03 | Alta | 2 |
+| CU06 | RF01 | Alta | 2 | 12 |
+| CU07 | RF02 | Alta | 2 | 16 | 
+| CU08 | RF03 | Alta | 2 | 8 |
 | CU09 | RF08 | Media | 2 |
 | CU10 | RF14 | Media | 2 | 22 | Construcción |
 | CU11 | RF15 | Media | 2 | 24 | Construcción |
-| CU12 | RF04 | Media | 3 |
+| CU12 | RF04 | Media | 3 | 10 |
 | CU13 | RF05 | Media | 3 |
 | CU14 | RF07 | Media | 3 |
 | CU15 | RF11 | Baja | 3 |
