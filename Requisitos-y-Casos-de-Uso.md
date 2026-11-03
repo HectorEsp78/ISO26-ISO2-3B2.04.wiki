@@ -43,7 +43,7 @@
 | CU09 | RF08 | Media | 2 |
 | CU10 | RF14 | Media | 2 | 22 | Construcción |
 | CU11 | RF15 | Media | 2 | 24 | Construcción |
-| CU12 | RF04 | Media | 3 | 10 |
+| CU12 | RF04 | Media | 3 | 10 | Construcción |
 | CU13 | RF05 | Media | 3 |
 | CU14 | RF07 | Media | 3 |
 | CU15 | RF11 | Baja | 3 |
