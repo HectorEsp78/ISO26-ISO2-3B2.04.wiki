@@ -49,7 +49,7 @@
 | CU15 | RF11 | Baja | 3 |
 | CU16 | RF16 | Baja | 3 | 21 | Construcción |
 | CU17 | RF18 | Baja | 3 |
-| CU18 | RF19 | Baja | 3 | 33 | Elaboración |
+| CU18 | RF19 | Baja | 3 | 102 | Elaboración |
 | CU19 | RF20 | Baja | 3 | 29 | Elaboración |
 | CU20 | RF21 | Baja | 4 | 25 | Construcción |
 | CU21 | RF17 | Baja | 4 |
