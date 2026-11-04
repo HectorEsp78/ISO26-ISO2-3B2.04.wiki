@@ -34,7 +34,7 @@
 |---|---|---|---|---|---|
 | CU01 | RF12 | Alta | 1 | 20 | Elaboración |
 | CU02 | RF13 | Alta | 1 | 25 | Elaboración |
-| CU03 | RF06 | Alta | 1 |
+| CU03 | RF06 | Alta | 1 | 29 | Elaboración |
 | CU04 | RF10 | Alta | 1 | 21 | Elaboración |
 | CU05 | RF09 | Alta | 1 | 35 | Elaboración |
 | CU06 | RF01 | Alta | 2 | 12 |
@@ -44,8 +44,8 @@
 | CU10 | RF14 | Media | 2 | 22 | Construcción |
 | CU11 | RF15 | Media | 2 | 24 | Construcción |
 | CU12 | RF04 | Media | 3 | 10 | Construcción |
-| CU13 | RF05 | Media | 3 |
-| CU14 | RF07 | Media | 3 |
+| CU13 | RF05 | Media | 3 | 14 | Construcción |
+| CU14 | RF07 | Media | 3 | 24 | Construcción |
 | CU15 | RF11 | Baja | 3 | 26 | Construcción |
 | CU16 | RF16 | Baja | 3 | 21 | Construcción |
 | CU17 | RF18 | Baja | 3 |
