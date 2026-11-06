@@ -5,8 +5,8 @@
 - Coste ItN: 2000€
 - Dedicación: 40 (Horas/Semana)
 - Trabajo de Teoría 1: 13/10
-- Fecha de terminación: 
-- Equipo: 6 personas · Precio por hora: Por Definir
+- Fecha de terminación: 15/12
+- Equipo: 6 personas · Precio por hora: 25€
 
 
 ## Fases e iteraciones
