@@ -16,7 +16,7 @@
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
 | 1 | Elaboración | CU01 (1) | 2 | 4 | 4 | 7 | 3 |
 | 2 | Elaboración | CU02 (1) | 2 | 5 | 5 | 10 | 3 |
-| 3 | Elaboración | CU03 (1) | | | | | |
+| 3 | Elaboración | CU03 (1) | 4 | 6 | 8 | 8 | 3 |
 | 4 | Elaboración | CU04 (1) | 2 | 3 | 5 | 8 | 3 |
 | 5 | Elaboración | CU05 (1) | 3 | 5 | 8 | 14 | 5 |
 | 6 | Construcción | CU06 (2) | 1 | 2 | 3 | 5 | 1 |
@@ -76,15 +76,15 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |  |  |  |  |  |  
-| Persona 2 |  |  |  |  |  |  
-| Persona 3 |  |  |  |  |  |  
-| Persona 4 |  |  |  |  |  |  
-| Persona 5 |  |  |  |  |  |  
-| Persona 6 |  |  |  |  |  |  
+| Persona 1 | 1 | 1 | 1 | 2 | 0 |  
+| Persona 2 | 1 | 1 | 1 | 2 | 0 |  
+| Persona 3 | 1 | 1 | 1 | 1 | 0 |  
+| Persona 4 | 1 | 1 | 1 | 1 | 1 |  
+| Persona 5 | 0 | 1 | 2 | 1 | 1 |  
+| Persona 6 | 0 | 1 | 2 | 1 | 1 |  
 
 
-**Horas:**  · **Días:**  · **Coste:** 
+**Horas:** 29h  · **Días:**7/8= 1d  · **Coste:** 725€
 
 ### It4: CU04
 
