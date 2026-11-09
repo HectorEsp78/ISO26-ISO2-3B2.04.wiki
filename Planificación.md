@@ -26,7 +26,7 @@
 | 10 | Construcción | CU10 (2) | 2 | 4 | 5 | 8 | 3 |
 | 11 | Construcción | CU11 (2) | 2 | 5 | 5 | 9 | 3 |
 | 12 | Construcción | CU12 (3) | 1 | 2 | 1 | 4 | 2 |
-| 13 | Construcción | CU13 (3) | | | | | |
+| 13 | Construcción | CU13 (3) | 1 | 3 | 6 | 3 | 1 |
 | 14 | Construcción | CU14 (3) | | | | | |
 | 15 | Construcción | CU15 (3) | 2 | 4 | 6 | 10 | 4 |
 | 16 | | CU16 (3) | | | | | |
@@ -215,15 +215,15 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | |
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 |1 |0 |1 |1 |1 |
+| Persona 2 |0 |0 |1 |1 |0 | 
+| Persona 3 |0 |0 |1 |1 |0 | 
+| Persona 4 |0 |1 |1 |0 |0 | 
+| Persona 5 |0 |1 |1 |0 |0 | 
+| Persona 6 |0 |1 |1 |0 |0 | 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 14h · **Días:**5/8= 1d · **Coste:** 350€
 
 ### It14: CU14 
 
