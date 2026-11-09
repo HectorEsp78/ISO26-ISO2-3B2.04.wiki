@@ -48,7 +48,7 @@
 | CU13 | RF13 | Alta | 1 | 2 | 25 | Elaboración |
 | CU14 | RF14 | Media | 2 | 10 | 22 | Construcción |
 | CU15 | RF15 | Media | 2 | 11 | 24 | Construcción |
-| CU16 | RF16 | Baja | 3 | 16 | 21 | Construcción |
+| CU16 | RF16 | Baja | 3 | 16 | 24 | Construcción |
 | CU17 | RF17 | Baja | 3 | 18 | 102 | Elaboración |
 | CU18 | RF18 | Baja | 3 | 19 | 70 | Elaboración |
 | CU19 | RF19 | Baja | 4 | 20 | 65 | Construcción |
