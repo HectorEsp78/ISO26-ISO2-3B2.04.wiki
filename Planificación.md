@@ -108,10 +108,10 @@
 | Persona 3 |1 |1 |1 |2 |1 | 
 | Persona 4 |0 |1 |1 |2 |1 | 
 | Persona 5 |0 |1 |1 |3 |1 | 
-| Persona 6 |0 |1 |1 |3 |2 | 
+| Persona 6 |0 |1 |1 |3 |0 | 
 
 
-**Horas:**35h · **Días:**9/8= 2d · **Coste:** 875€
+**Horas:**35h · **Días:**8/8= 1d · **Coste:** 875€
 
 ### It6: CU01
 
