@@ -159,15 +159,15 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 |1 |0 |2 |2 |0 | 
+| Persona 2 |1 |0 |1 |2 |0 | 
+| Persona 3 |1 |1 |1 |2 |1 | 
+| Persona 4 |0 |1 |1 |2 |1 | 
+| Persona 5 |0 |1 |1 |2 |1 | 
+| Persona 6 |0 |1 |1 |2 |1 | 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 30 · **Días:**7/8= 1d · **Coste:** 750€
 
 ### It10: CU10 
 
