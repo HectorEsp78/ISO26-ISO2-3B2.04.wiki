@@ -48,10 +48,10 @@
 | CU14 | RF07 | Media | 3 | 24 | Construcción |
 | CU15 | RF11 | Baja | 3 | 26 | Construcción |
 | CU16 | RF16 | Baja | 3 | 21 | Construcción |
-| CU17 | RF18 | Baja | 3 |
+| CU17 | RF18 | Baja | 3 |56| Construcción|
 | CU18 | RF19 | Baja | 3 | 102 | Elaboración |
 | CU19 | RF20 | Baja | 3 | 70 | Elaboración |
 | CU20 | RF21 | Baja | 4 | 65 | Construcción |
-| CU21 | RF17 | Baja | 4 |
+| CU21 | RF17 | Baja | 4 | 31|Construcción|
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
