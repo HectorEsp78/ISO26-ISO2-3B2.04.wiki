@@ -18,7 +18,7 @@
 | 2 | Elaboración | CU13 (1) | 2 | 5 | 5 | 10 | 3 |
 | 3 | Elaboración | CU06 (1) | 4 | 6 | 8 | 8 | 3 |
 | 4 | Elaboración | CU10 (1) | 2 | 3 | 5 | 8 | 3 |
-| 5 | Elaboración | CU09 (1) | 3 | 5 | 8 | 14 | 7 |
+| 5 | Elaboración | CU09 (1) | 3 | 5 | 8 | 14 | 5 |
 | 6 | Construcción | CU01 (2) | 1 | 2 | 3 | 5 | 1 |
 | 7 | Construcción | CU02 (2) | 1 | 3 | 4 | 6 | 2 |
 | 8 | Construcción | CU03 (2) | 1 | 1 | 2 | 3 | 1 |
