@@ -90,28 +90,28 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |  |  |  |  |  |  
-| Persona 2 |  |  |  |  |  |  
-| Persona 3 |  |  |  |  |  |  
-| Persona 4 |  |  |  |  |  |  
-| Persona 5 |  |  |  |  |  |  
-| Persona 6 |  |  |  |  |  |  
+| Persona 1 | 1 | 0 | 1 | 1 | 1 |  
+| Persona 2 | 1 | 0 | 1 | 1 | 1 |  
+| Persona 3 | 0 | 0 | 1 | 1 | 1 |  
+| Persona 4 | 0 | 1 | 1 | 1 | 0 |  
+| Persona 5 | 0 | 1 | 1 | 2 | 0 |  
+| Persona 6 | 0 | 1 | 0 | 2 | 0 |  
 
 
-**Horas:**  · **Días:**  · **Coste:** 
+**Horas:** 21h · **Días:** 6/8= 1d · **Coste:** 525€
 
 ### It5: CU05 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 |1 |0 |2 |2 |1 | 
+| Persona 2 |1 |1 |2 |2 |1 | 
+| Persona 3 |1 |1 |1 |2 |1 | 
+| Persona 4 |0 |1 |1 |2 |1 | 
+| Persona 5 |0 |1 |1 |3 |1 | 
+| Persona 6 |0 |1 |1 |3 |2 | 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:**35h · **Días:**9/8= 2d · **Coste:** 875€
 
 ### It6: CU06 
 
