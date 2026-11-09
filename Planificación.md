@@ -16,7 +16,7 @@
 | 0 | Inicio | Visión, casos de uso y plan | — | — | — | — | — |
 | 1 | Elaboración | CU01 (1) | 2 | 4 | 4 | 7 | 3 |
 | 2 | Elaboración | CU02 (1) | 2 | 5 | 5 | 10 | 3 |
-| 3 | | CU03 (1) | | | | | |
+| 3 | Elaboración | CU03 (1) | | | | | |
 | 4 | Elaboración | CU04 (1) | 2 | 3 | 5 | 8 | 3 |
 | 5 | Elaboración | CU05 (1) | 3 | 5 | 8 | 14 | 5 |
 | 6 | Construcción | CU06 (2) | 1 | 2 | 3 | 5 | 1 |
