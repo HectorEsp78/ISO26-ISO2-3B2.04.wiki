@@ -31,28 +31,28 @@
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
 
-| CU | RF | Prioridad | Fase | Duración estimada | Fase PUD |
-|---|---|---|---|---|---|
-| CU01 | RF12 | Alta | 1 | 20 | Elaboración |
-| CU02 | RF13 | Alta | 1 | 25 | Elaboración |
-| CU03 | RF06 | Alta | 1 | 29 | Elaboración |
-| CU04 | RF10 | Alta | 1 | 21 | Elaboración |
-| CU05 | RF09 | Alta | 1 | 35 | Elaboración |
-| CU06 | RF01 | Alta | 2 | 12 | Construcción |
-| CU07 | RF02 | Alta | 2 | 16 | Construcción |
-| CU08 | RF03 | Alta | 2 | 8 | Construcción |
-| CU09 | RF08 | Media | 2 | 30 | Construcción |
-| CU10 | RF14 | Media | 2 | 22 | Construcción |
-| CU11 | RF15 | Media | 2 | 24 | Construcción |
-| CU12 | RF04 | Media | 3 | 10 | Construcción |
-| CU13 | RF05 | Media | 3 | 14 | Construcción |
-| CU14 | RF07 | Media | 3 | 24 | Construcción |
-| CU15 | RF11 | Baja | 3 | 26 | Construcción |
-| CU16 | RF16 | Baja | 3 | 21 | Construcción |
-| CU17 | RF18 | Baja | 3 |56| Construcción|
-| CU18 | RF19 | Baja | 3 | 102 | Elaboración |
-| CU19 | RF20 | Baja | 3 | 70 | Elaboración |
-| CU20 | RF21 | Baja | 4 | 65 | Construcción |
-| CU21 | RF17 | Baja | 4 | 31|Construcción|
+| CU | RF | Prioridad | Fase | It. | Horas estimadas | Fase PUD |
+|---|---|---|---|---|---|---|
+| CU01 | RF01 | Alta | 2 | 6 | 12 | Construcción |
+| CU02 | RF02 | Alta | 2 | 7 | 16 | Construcción |
+| CU03 | RF03 | Alta | 2 | 8 | 8 | Construcción |
+| CU04 | RF04 | Media | 3 | 12 | 10 | Construcción |
+| CU05 | RF05 | Media | 3 | 13 | 14 | Construcción |
+| CU06 | RF06 | Alta | 1 | 3 | 29 | Elaboración |
+| CU07 | RF07 | Media | 3 | 14 | 24 | Construcción |
+| CU08 | RF08 | Media | 2 | 9 | 30 | Construcción |
+| CU09 | RF09 | Alta | 1 | 5 | 35 | Elaboración |
+| CU10 | RF10 | Alta | 1 | 4 | 21 | Elaboración |
+| CU11 | RF11 | Baja | 3 | 15 | 26 | Construcción |
+| CU12 | RF12 | Alta | 1 | 1 | 20 | Elaboración |
+| CU13 | RF13 | Alta | 1 | 2 | 25 | Elaboración |
+| CU14 | RF14 | Media | 2 | 10 | 22 | Construcción |
+| CU15 | RF15 | Media | 2 | 11 | 24 | Construcción |
+| CU16 | RF16 | Baja | 3 | 16 | 21 | Construcción |
+| CU17 | RF17 | Baja | 4 | 21 | 31 | Construcción |
+| CU18 | RF18 | Baja | 3 | 17 | 56 | Construcción |
+| CU19 | RF19 | Baja | 3 | 18 | 102 | Elaboración |
+| CU20 | RF20 | Baja | 3 | 19 | 70 | Elaboración |
+| CU21 | RF21 | Baja | 4 | 20 | 65 | Construcción |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
