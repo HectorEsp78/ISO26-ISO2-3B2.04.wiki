@@ -29,7 +29,7 @@
 | 13 | Construcción | CU13 (3) | 1 | 3 | 6 | 3 | 1 |
 | 14 | Construcción | CU14 (3) | 3 | 5 | 7 | 8 | 1 |
 | 15 | Construcción | CU15 (3) | 2 | 4 | 6 | 10 | 4 |
-| 16 | | CU16 (3) | | | | | |
+| 16 | Construcción | CU16 (3) | 1 | 6 | 6 | 9 | 2 |
 | 17 | | CU17 (3) | | | | | |
 | 18 | Elaboración | CU18 (3) | 5 | 11 | 24 | 50 | 12 |
 | 19 | Elaboración | CU19 (3) | 3 | 8 | 18 | 32 | 9 |
@@ -256,15 +256,15 @@
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | | | | | | 
-| Persona 2 | | | | | | 
-| Persona 3 | | | | | | 
-| Persona 4 | | | | | | 
-| Persona 5 | | | | | | 
-| Persona 6 | | | | | | 
+| Persona 1 |1 |1 |1 |1 |1 | 
+| Persona 2 |0 |1 |1 |1 |1 | 
+| Persona 3 |0 |1 |1 |1 |0 | 
+| Persona 4 |0 |1 |1 |2 |0 | 
+| Persona 5 |0 |1 |1 |2 |0 | 
+| Persona 6 |0 |1 |1 |2 |0 | 
 
 
-**Horas:** · **Días:** · **Coste:**
+**Horas:** 24h · **Días:**6/8= 1d · **Coste:** 600€
 
 ### It17: CU17 
 
