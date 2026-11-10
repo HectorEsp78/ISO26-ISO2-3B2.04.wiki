@@ -27,6 +27,7 @@
 | RF20 | El sistema permitirá a los administradores integrar otros sistemas hospitalarios. | Administradores del Sistema |
 | RF21 | El sistema permitirá a los administradores generar estadísticas globales y reportes de uso. | Administradores del Sistema |
 | RF22 | El sistema guardará copias temporales o estados en progreso de operaciones complejas antes de confirmar | Personal Administrativo |
+| RF23 | El sistema exigirá a los usuarios autenticarse de forma segura mediante credenciales (o un proveedor de identidad centralizado) antes de acceder a cualquier funcionalidad, de modo que los datos clínicos solo sean accesibles por usuarios autorizados. | Todos los usuarios |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
