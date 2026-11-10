@@ -28,6 +28,7 @@
 | RF21 | El sistema permitirá a los administradores generar estadísticas globales y reportes de uso. | Administradores del Sistema |
 | RF22 | El sistema guardará copias temporales o estados en progreso de operaciones complejas antes de confirmar | Personal Administrativo |
 | RF23 | El sistema exigirá a los usuarios autenticarse de forma segura mediante credenciales antes de acceder a cualquier funcionalidad, de modo que los datos clínicos solo sean accesibles por usuarios autorizados. | Todos los usuarios |
+| RF24 | El sistema permitirá a los Administradores del Sistema crear una copia de seguridad de la base de datos en cualquier momento | Administradores del Sistema |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
@@ -58,5 +59,6 @@
 | CU21 | RF21 | Baja | 3 | 17 | 56 | Construcción |
 | CU22 | RF22 | Media | 2 | 12 | 31 | Construcción |
 | CU23 | RF23 | Baja | 4 | 23 | 16 | Construcción |
+| CU24 | RF24 | Baja | 4 | 24 | 20 | Construcción |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
