@@ -1,7 +1,7 @@
 # Planificación
 
 ## Restricciones del proyecto
-docs/Restricciones_del_proyecto.pdf
+https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a79922f4b7074e0255b/docs/Restricciones_del_proyecto.pdf
 - Coste It0: 1000€
 - Coste ItN: 2000€
 - Dedicación: 40 (Horas/Semana)
