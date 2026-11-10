@@ -36,6 +36,7 @@
 | 20 | Elaboración | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
 | 21 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
 | 22 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
+| 23 | Construcción | CU23 (4) | 2 | 3 | 5 | 3 | 3 |
 | N | Transición | Integración, despliegue y manual | — | — | — | — | — |
 
 ---
@@ -350,6 +351,20 @@
 
 
 **Horas:** 35h · **Días:**8/8= 1d · **Coste:** 875€
+
+### It23: CU23
+
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 |1 |0 |1 |0 |1 | 
+| Persona 2 |1 |0 |0 |1 |0 | 
+| Persona 3 |0 |1 |1 |0 |0 | 
+| Persona 4 |0 |1 |1 |0 |1 | 
+| Persona 5 |0 |1 |1 |1 |0 | 
+| Persona 6 |0 |0 |1 |1 |1 | 
+
+
+**Horas:** 16h · **Días:**3/8= 1d · **Coste:** 400€
 
 ### ItN: Transición
 **Días:** 10 · **Coste:** 2.000 €
