@@ -1,6 +1,7 @@
 # Planificación
 
 ## Restricciones del proyecto
+docs/Restricciones_del_proyecto.pdf
 - Coste It0: 1000€
 - Coste ItN: 2000€
 - Dedicación: 40 (Horas/Semana)
