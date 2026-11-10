@@ -25,16 +25,17 @@
 | 9 | Construcción | CU08 (2) | 3 | 4 | 7 | 12 | 4 |
 | 10 | Construcción | CU14 (2) | 2 | 4 | 5 | 8 | 3 |
 | 11 | Construcción | CU15 (2) | 2 | 5 | 5 | 9 | 3 |
-| 12 | Construcción | CU04 (3) | 1 | 2 | 1 | 4 | 2 |
-| 13 | Construcción | CU05 (3) | 1 | 3 | 6 | 3 | 1 |
-| 14 | Construcción | CU07 (3) | 3 | 5 | 7 | 8 | 1 |
-| 15 | Construcción | CU11 (3) | 2 | 4 | 6 | 10 | 4 |
-| 16 | Construcción | CU16 (3) | 1 | 6 | 6 | 9 | 2 |
-| 17 | Construcción | CU21 (3) | 4 | 10 | 15 | 17 | 10 |
-| 18 | Elaboración | CU17 (3) | 5 | 11 | 24 | 50 | 12 |
-| 19 | Elaboración | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
-| 20 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
-| 21 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
+| 12 | Construcción | CU22 (2) | 3 | 6 | 6 | 12 | 4 |
+| 13 | Construcción | CU04 (3) | 1 | 2 | 1 | 4 | 2 |
+| 14 | Construcción | CU05 (3) | 1 | 3 | 6 | 3 | 1 |
+| 15 | Construcción | CU07 (3) | 3 | 5 | 7 | 8 | 1 |
+| 16 | Construcción | CU11 (3) | 2 | 4 | 6 | 10 | 4 |
+| 17 | Construcción | CU16 (3) | 1 | 6 | 6 | 9 | 2 |
+| 18 | Construcción | CU21 (3) | 4 | 10 | 15 | 17 | 10 |
+| 19 | Elaboración | CU17 (3) | 5 | 11 | 24 | 50 | 12 |
+| 20 | Elaboración | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
+| 21 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
+| 22 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
 | N | Transición | Integración, despliegue y manual | — | — | — | — | — |
 
 ---
