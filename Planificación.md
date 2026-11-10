@@ -168,7 +168,7 @@
 | Persona 6 |0 |1 |1 |2 |1 | 
 
 
-**Horas:** 30 · **Días:**7/8= 1d · **Coste:** 750€
+**Horas:** 30h · **Días:**7/8= 1d · **Coste:** 750€
 
 ### It10: CU14
 
@@ -357,9 +357,9 @@
 ---
 
 ## Total del proyecto
-- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)
-- **Total horas:**
-- **Total coste:**
+- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 27 + 5 + 10= 42 dias
+- **Total horas:** 699 horas 
+- **Total coste:** 24465€
 
 
 ## Calendario y versiones
