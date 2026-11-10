@@ -37,6 +37,7 @@
 | 21 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
 | 22 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
 | 23 | Construcción | CU23 (4) | 2 | 3 | 5 | 3 | 3 |
+| 24 | Construcción | CU24 (4) | 2 | 4 | 7 | 4 | 3 |
 | N | Transición | Integración, despliegue y manual | — | — | — | — | — |
 
 ---
@@ -366,15 +367,29 @@
 
 **Horas:** 16h · **Días:**3/8= 1d · **Coste:** 400€
 
+### It24: CU24
+
+| Persona | R | A | D | I | P | 
+|---|---|---|---|---|---|
+| Persona 1 |1 |0 |2 |0 |1 | 
+| Persona 2 |1 |0 |1 |0 |0 | 
+| Persona 3 |0 |1 |1 |1 |0 | 
+| Persona 4 |0 |1 |1 |1 |1 | 
+| Persona 5 |0 |1 |1 |1 |0 | 
+| Persona 6 |0 |1 |1 |1 |1 | 
+
+
+**Horas:** 20h · **Días:**6/8= 1d · **Coste:** 500€
+
 ### ItN: Transición
 **Días:** 10 · **Coste:** 2.000 €
 
 ---
 
 ## Total del proyecto
-- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 27 + 5 + 10= 42 dias
-- **Total horas:** 699 horas 
-- **Total coste:** 24465€
+- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 29 + 5 + 10= 44 dias
+- **Total horas:** 735 horas 
+- **Total coste:** 25365€
 
 
 ## Calendario y versiones
