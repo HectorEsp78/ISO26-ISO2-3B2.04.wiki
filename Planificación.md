@@ -4,7 +4,7 @@
 - Coste It0: 1000€
 - Coste ItN: 2000€
 - Dedicación: 40 (Horas/Semana)
-- Trabajo de Teoría 1: 13/10
+- Trabajo de Teoría 1: 13/11
 - Fecha de terminación: 15/12
 - Equipo: 6 personas · Precio por hora: 25€
 
