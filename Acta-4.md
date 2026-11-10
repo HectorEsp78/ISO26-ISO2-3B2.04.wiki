@@ -9,7 +9,7 @@
   - Pablo Pardo Sánchez
   - Carla Dacuña Fernández
   - Álvaro Braojos Martín
-  - Alberto
+  - Alberto Calvo De Mora Riballo
 
 - **Objetivo de la reunión:** revisar el estado de la documentación necesaria para la primera entrega, coordinar la finalización de los documentos pendientes y repartir las tareas necesarias para completar la planificación, la gestión de configuración y la gestión de calidad.
 
@@ -116,7 +116,7 @@ El equipo comenzó a valorar el reparto futuro de responsabilidades relacionadas
 |---------|---------|---------|
 | Finalizar la documentación de planificación del proyecto | Equipo completo | Antes de la entrega |
 | Completar el documento de gestión de configuración | Óscar Carrasco Ramírez y Alberto | Antes de la entrega |
-| Completar el documento de gestión de calidad | Alberto | Antes de la entrega |
+| Completar el documento de gestión de calidad | Álvaro Braojos Martín| Antes de la entrega |
 | Revisar y completar la documentación de requisitos y casos de uso | Equipo completo | Antes de la entrega |
 | Actualizar los diagramas en función de la documentación final | Héctor Espinosa Navarro | Antes de la entrega |
 | Mantener actualizada la wiki del proyecto | Equipo completo | Continuo |
