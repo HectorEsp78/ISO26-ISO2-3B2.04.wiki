@@ -55,6 +55,6 @@
 | CU19 | RF19 | Baja | 4 | 20 | 65 | Construcción |
 | CU20 | RF20 | Baja | 4 | 21 | 35 | Construcción |
 | CU21 | RF21 | Baja | 3 | 17 | 56 | Construcción |
-| CU22 | RF22 | Media | 2 | 12 | 34 | Construcción |
+| CU22 | RF22 | Media | 2 | 12 | 31 | Construcción |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
