@@ -26,6 +26,7 @@
 | RF19 | El sistema permitirá a los administradores auditar las actividades realizadas en el sistema y los accesos a datos clínicos. | Administradores del Sistema |
 | RF20 | El sistema permitirá a los administradores integrar otros sistemas hospitalarios. | Administradores del Sistema |
 | RF21 | El sistema permitirá a los administradores generar estadísticas globales y reportes de uso. | Administradores del Sistema |
+| RF22 | El sistema guardará copias temporales o estados en progreso de operaciones complejas antes de confirmar | Personal Administrativo |
 
 ## Diagrama general de casos de uso – Cliente
 ## Diagrama general de casos de uso – Servidor
@@ -54,5 +55,6 @@
 | CU19 | RF19 | Baja | 4 | 20 | 65 | Construcción |
 | CU20 | RF20 | Baja | 4 | 21 | 35 | Construcción |
 | CU21 | RF21 | Baja | 3 | 17 | 56 | Construcción |
+| CU22 | RF22 |      |   |    |    | Construcción |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
