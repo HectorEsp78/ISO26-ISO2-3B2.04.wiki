@@ -33,8 +33,8 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 | 16 | Construcción | CU11 (3) | 2 | 4 | 6 | 10 | 4 |
 | 17 | Construcción | CU16 (3) | 1 | 6 | 6 | 9 | 2 |
 | 18 | Construcción | CU21 (3) | 4 | 10 | 15 | 17 | 10 |
-| 19 | Elaboración | CU17 (3) | 5 | 11 | 24 | 50 | 12 |
-| 20 | Elaboración | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
+| 19 | Construcción | CU17 (3) | 5 | 11 | 24 | 50 | 12 |
+| 20 | Construcción | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
 | 21 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
 | 22 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
 | 23 | Construcción | CU23 (4) | 2 | 3 | 5 | 3 | 3 |
