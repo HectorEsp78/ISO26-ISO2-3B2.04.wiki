@@ -203,6 +203,13 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 
 ### It12: CU22
 
+R 3 · A 6 · D 6 · I 12 · P 4
+- R y A: decidir qué operaciones se consideran complejas (por ejemplo, reprogramar varias citas o asignar huecos de la lista de espera) y qué pasa si se abandona (caducidad, recuperación).
+- D: cómo se guarda el estado intermedio y cómo se aplica o se revierte al confirmar.
+- I: persistencia del estado temporal, confirmación, cancelación y recuperación.
+- P: probar confirmar, cancelar y recuperar tras un fallo.
+- Riesgo: si hay que aplicarlo a muchas operaciones distintas, las horas suben.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |1 |1 |2 |1 | 
@@ -300,6 +307,11 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 
 ### It19: CU17 
 
+R 5 · A 11 · D 24 · I 50 · P 12
+- Es la base de otros CU (citas, listas de espera, pruebas), así que hay que modelarla bien y definir cómo lo usan los demás.
+- Implementación: unas 10 h por parámetro (modelo, persistencia, API del servidor y pantalla del cliente), de ahí las 50 h de I.
+- Pruebas: reglas de validación y combinaciones (por ejemplo, horarios que se solapan).
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 | 1| 1| 4| 9| 2| 
@@ -314,6 +326,12 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 
 ### It20: CU18 
 
+R 3 · A 8 · D 18 · I 32 · P 9
+- Hay que definir los roles (paciente, médico, personal administrativo, administrador) y lo qué puede hacer cada uno.
+- Es **transversal**: el diseño debe decidir cómo cada operación del servidor comprueba los permisos. Eso explica que D sea alto.
+- Implementación: unas 16 h para usuarios, roles y permisos con sus pantallas, y otras 16 h para aplicar las comprobaciones en el resto del sistema.
+- Pruebas: acceso permitido y denegado por rol en las operaciones principales.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 | 1| 1| 3| 5| 2| 
@@ -327,6 +345,11 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 **Horas:** 70h · **Días:**14/8= 2d · **Coste:** 1750€
 
 ### It21: CU19 
+
+R 3 · A 8 · D 16 · I 30 · P 8
+- Hay que decidir qué eventos se registran (quién, qué, cuándo y sobre qué paciente) y cómo se registran **sin tocar cada CU a mano**.
+- Implementación: unas 15 h para el registro automático de eventos y otras 15 h para la consulta con filtros y su pantalla.
+- Algo menor que roles porque el modelo es más simple, pero depende de engancharse a las operaciones de los demás CU.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
