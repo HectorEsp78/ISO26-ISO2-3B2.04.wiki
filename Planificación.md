@@ -99,6 +99,15 @@ Crea la entidad central Solicitud, de la que dependen el estado de las solicitud
 
 ### It4: CU10
 
+R 2 · A 3 · D 5 · I 8 · P 3
+
+Este caso de uso permite registrar la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas.
+-R es bajo porque los datos básicos de una prueba y de una solicitud ya proceden de CU06 y están definidos previamente.
+-A y D se dedican principalmente a decidir qué información debe quedar registrada tras la realización de la prueba (fecha, estado, incidencias y observaciones) y cómo se relaciona con las solicitudes existentes.
+-I es la parte principal, ya que incluye las pantallas de registro, persistencia de los resultados y actualización automática del estado de la solicitud diagnóstica.
+-P contempla la comprobación de pruebas realizadas correctamente, pruebas canceladas e incidencias registradas por el médico.
+-Riesgo: cualquier cambio posterior en la estructura de las solicitudes o los informes podría obligar a modificar este módulo.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 | 1 | 0 | 1 | 1 | 1 |  
@@ -112,6 +121,16 @@ Crea la entidad central Solicitud, de la que dependen el estado de las solicitud
 **Horas:** 21h · **Días:** 6/8= 1d · **Coste:** 525€
 
 ### It5: CU09 
+
+R 3 · A 5 · D 8 · I 14 · P 5
+
+Este caso de uso permite la creación de informes y la consulta de informes e imágenes diagnósticas asociadas a los pacientes.
+-R es algo superior porque hay que identificar los tipos de informes que pueden gestionarse y la información que debe mostrarse a cada rol autorizado.
+-A y D tienen un peso importante debido al diseño de la estructura de los informes y la relación entre informes, pruebas diagnósticas e imágenes médicas.
+-I es la actividad más costosa porque incluye formularios de creación, edición y consulta, persistencia de datos, servicios de búsqueda y visualización de la documentación clínica.
+-P requiere verificar permisos de acceso, correcta asociación entre informes y pacientes y visualización de imágenes vinculadas a las pruebas.
+-Riesgo: la gestión de imágenes diagnósticas puede verse afectada por futuras decisiones de integración con sistemas externos (RIS/PACS).
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |0 |2 |2 |1 | 
@@ -167,6 +186,14 @@ Crea la entidad central Solicitud, de la que dependen el estado de las solicitud
 **Horas:** 8h · **Días:**5/8= 1d · **Coste:** 200€
 
 ### It9: CU08
+
+R 3 · A 4 · D 7 · I 12 · P 4
+Este caso de uso permite al médico consultar y gestionar el estado de sus solicitudes diagnósticas y consultar las agendas disponibles.
+-R se emplea en definir los distintos estados que puede tener una solicitud y las acciones permitidas sobre cada uno.
+-A y D se centran en la representación del ciclo de vida de una solicitud y en el contrato de comunicación entre cliente y servidor para las consultas de estado.
+-I concentra la mayor carga de trabajo porque deben implementarse búsquedas, filtros, cambios de estado y visualización de agendas relacionadas.
+-P incluye pruebas sobre transición correcta de estados, consultas por médico y coherencia entre solicitudes y agendas mostradas.
+-Riesgo: depende directamente del correcto funcionamiento de CU06, que genera las solicitudes sobre las que trabaja este caso de uso.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -294,6 +321,14 @@ R 3 · A 5 · D 7 · I 8 · P 1
 **Horas:** 24h · **Días:** 7/8= 1d · **Coste:** 600€
 
 ### It16: CU11 
+
+R 2 · A 4 · D 6 · I 10 · P 4
+Este caso de uso proporciona estadísticas sobre solicitudes realizadas, tiempos de espera, utilización de recursos y seguimiento de pacientes.
+-R es relativamente bajo porque los indicadores están descritos de forma general en el requisito.
+-A y D se centran en definir qué métricas se calculan, de qué datos proceden y cómo se presentan al médico.
+-I es la actividad principal porque requiere consultas agregadas sobre múltiples módulos del sistema y generación de vistas estadísticas.
+-P es superior al de otros casos de lectura porque es necesario validar que los cálculos obtenidos coinciden con los datos reales almacenados.
+-Riesgo: cualquier modificación posterior en los modelos de citas, solicitudes o seguimientos puede afectar al cálculo de las estadísticas.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
