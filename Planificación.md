@@ -102,16 +102,11 @@ Crea la entidad central Solicitud, de la que dependen el estado de las solicitud
 R 2 · A 3 · D 5 · I 8 · P 3
 
 Este caso de uso permite registrar la realización de las pruebas diagnósticas y las incidencias ocurridas durante las mismas.
-
--R es bajo porque los datos básicos de una prueba y de una solicitud ya proceden de CU06 y están definidos previamente.
-
--A y D se dedican principalmente a decidir qué información debe quedar registrada tras la realización de la prueba (fecha, estado, incidencias y observaciones) y cómo se relaciona con las solicitudes existentes.
-
--I es la parte principal, ya que incluye las pantallas de registro, persistencia de los resultados y actualización automática del estado de la solicitud diagnóstica.
-
--P contempla la comprobación de pruebas realizadas correctamente, pruebas canceladas e incidencias registradas por el médico.
-
--Riesgo: cualquier cambio posterior en la estructura de las solicitudes o los informes podría obligar a modificar este módulo.
+* R es bajo porque los datos básicos de una prueba y de una solicitud ya proceden de CU06 y están definidos previamente.
+* A y D se dedican principalmente a decidir qué información debe quedar registrada tras la realización de la prueba (fecha, estado, incidencias y observaciones) y cómo se relaciona con las solicitudes existentes.
+* I es la parte principal, ya que incluye las pantallas de registro, persistencia de los resultados y actualización automática del estado de la solicitud diagnóstica.
+* P contempla la comprobación de pruebas realizadas correctamente, pruebas canceladas e incidencias registradas por el médico.
+* Riesgo: cualquier cambio posterior en la estructura de las solicitudes o los informes podría obligar a modificar este módulo.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
