@@ -175,6 +175,11 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 
 ### It10: CU14
 
+R 2 · A 4 · D 5 · I 8 · P 3
+- Reutiliza el modelo de citas de CU13 (ya resuelto en Elaboración), por eso R y A son bajos.
+- I: vista de la agenda diaria de cada médico y gestión de huecos de disponibilidad (alta, modificación y bloqueo).
+- P: comprobar que no se solapan huecos con citas ya asignadas.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |0 |1 |1 |1 | 
@@ -188,6 +193,11 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 **Horas:** 22h · **Días:**6/8= 1d · **Coste:** 550€
 
 ### It11: CU15 
+
+R 2 · A 5 · D 5 · I 9 · P 3
+- Algo más que CU14 porque, además de la lista de espera, hay que ordenar por prioridad (urgente, preferente, ordinario, de CU06).
+- I: gestión de la lista, cambio de prioridad y asignación de huecos libres de la agenda (CU14) a pacientes.
+- P: orden correcto por prioridad y que un hueco no se asigne dos veces.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -279,6 +289,11 @@ R 3 · A 6 · D 6 · I 12 · P 4
 
 ### It17: CU16
 
+R 1 · A 6 · D 6 · I 9 · P 2
+- El requisito está claro (ocupación, tiempos de espera y cancelaciones), por eso R es mínimo.
+- A y D: definir cómo se calcula cada indicador a partir de los datos de citas (CU13), agendas (CU14) y lista de espera (CU15).
+- I: consultas agregadas y pantalla del informe. P bajo porque es una funcionalidad de solo lectura.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |1 |1 |1 |1 | 
@@ -292,6 +307,12 @@ R 3 · A 6 · D 6 · I 12 · P 4
 **Horas:** 24h · **Días:**6/8= 1d · **Coste:** 600€
 
 ### It18: CU21 
+
+R 4 · A 10 · D 15 · I 17 · P 10
+- Generaliza los informes de CU11 y CU16 a **todo el sistema**, así que depende de los datos de casi todos los CU anteriores.
+- D alto: diseñar consultas agregadas eficientes sobre todos los módulos y un formato común de reportes.
+- P alto: verificar que los cálculos son correctos con muchos datos y distintos filtros (fechas, servicio, médico).
+- Es la iteración de prioridad 3 más costosa tras CU17 y CU18, de ahí los 2 días.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -365,6 +386,12 @@ R 3 · A 8 · D 16 · I 30 · P 8
 
 ### It22: CU20 
 
+R 5 · A 8 · D 10 · I 7 · P 5
+- R y A altos por **incertidumbre**: los sistemas hospitalarios externos no están definidos y hay que acordar qué datos se intercambian y con qué formato.
+- D: interfaz de integración desacoplada (adaptador) para no atar el sistema a un proveedor concreto.
+- I baja respecto al diseño: solo se implementa el punto de integración genérico, no cada sistema externo.
+- P: pruebas contra un sistema externo simulado. Riesgo: si se exige integrar un sistema real, las horas suben.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |1 |2 |1 |1 | 
@@ -392,6 +419,11 @@ R 3 · A 8 · D 16 · I 30 · P 8
 **Horas:** 16h · **Días:**3/8= 1d · **Coste:** 400€
 
 ### It24: CU24
+
+R 2 · A 4 · D 7 · I 4 · P 3
+- I baja porque el volcado se apoya en las herramientas del propio gestor de base de datos.
+- D es la parte principal: dónde y con qué nombre se guarda la copia, cómo se lanza desde el cliente y cómo garantizar que sea consistente sin parar el servidor.
+- P: comprobar que la copia generada se puede restaurar correctamente.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
