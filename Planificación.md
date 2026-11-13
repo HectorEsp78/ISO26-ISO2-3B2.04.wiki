@@ -256,11 +256,11 @@ R 3 · A 6 · D 6 · I 12 · P 4
 ### It14: CU05
 R 1 · A 3 · D 6 · I 3 · P 1
 
-Es de solo lectura y el requisito está claro (periodicidad y próxima revisión), por eso R e I son bajos.
-A y D: qué se muestra de cada seguimiento (tipo de prueba, periodicidad, última realización, próxima revisión y si tiene cita) y cómo se calcula el estado "pendiente de cita" cruzando seguimientos y citas. D es lo más alto porque define el contrato de consulta entre cliente y servidor.
-I: listado y detalle, sin lógica de escritura.
-P: paciente con y sin seguimientos, y revisión vencida sin cita.
-Riesgo: se implementa antes que CU07, que es el que crea las prescripciones, así que se prueba con prescripciones simuladas.
+* Es de solo lectura y el requisito está claro (periodicidad y próxima revisión), por eso R e I son bajos.
+* A y D: qué se muestra de cada seguimiento (tipo de prueba, periodicidad, última realización, próxima revisión y si tiene cita) y cómo se calcula el estado "pendiente de cita" cruzando seguimientos y citas. D es lo más alto porque define el contrato de consulta entre cliente y servidor.
+* I: listado y detalle, sin lógica de escritura.
+* P: paciente con y sin seguimientos, y revisión vencida sin cita.
+* Riesgo: se implementa antes que CU07, que es el que crea las prescripciones, así que se prueba con prescripciones simuladas.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -276,11 +276,11 @@ Riesgo: se implementa antes que CU07, que es el que crea las prescripciones, as�
 ### It15: CU07
 R 3 · A 5 · D 7 · I 8 · P 1
 
-Parte de la solicitud de CU06 y añade la periodicidad: qué intervalos se admiten, cuándo termina un seguimiento y qué pasa si se finaliza antes de tiempo.
-A y D: modelo del seguimiento activo y cómo se generan automáticamente las siguientes necesidades de cita según la periodicidad (apoyado en el temporizador del sistema).
-I: prescripción del seguimiento, cálculo de las próximas fechas y generación de las necesidades de cita.
-P: periodicidad válida y fechas generadas correctamente.
-Riesgo: P es bajo para lógica de fechas; si aparecen errores de cálculo, las horas suben.
+* Parte de la solicitud de CU06 y añade la periodicidad: qué intervalos se admiten, cuándo termina un seguimiento y qué pasa si se finaliza antes de tiempo.
+* A y D: modelo del seguimiento activo y cómo se generan automáticamente las siguientes necesidades de cita según la periodicidad (apoyado en el temporizador del sistema).
+* I: prescripción del seguimiento, cálculo de las próximas fechas y generación de las necesidades de cita.
+* P: periodicidad válida y fechas generadas correctamente.
+* Riesgo: P es bajo para lógica de fechas; si aparecen errores de cálculo, las horas suben.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
