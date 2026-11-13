@@ -186,13 +186,13 @@ Este caso de uso permite al médico crear informes y consultar los informes e im
 
 ### It9: CU08
 
-R 3 · A 4 · D 7 · I 12 · P 4
-Este caso de uso permite al médico consultar y gestionar el estado de sus solicitudes diagnósticas y consultar las agendas disponibles.
--R se emplea en definir los distintos estados que puede tener una solicitud y las acciones permitidas sobre cada uno.
--A y D se centran en la representación del ciclo de vida de una solicitud y en el contrato de comunicación entre cliente y servidor para las consultas de estado.
--I concentra la mayor carga de trabajo porque deben implementarse búsquedas, filtros, cambios de estado y visualización de agendas relacionadas.
--P incluye pruebas sobre transición correcta de estados, consultas por médico y coherencia entre solicitudes y agendas mostradas.
--Riesgo: depende directamente del correcto funcionamiento de CU06, que genera las solicitudes sobre las que trabaja este caso de uso.
+R 3 · A 4 · D 7 · I 12 · P 4 
+Este caso de uso permite al médico consultar y gestionar el estado de las solicitudes de pruebas diagnósticas y acceder a las agendas disponibles.
+* R se dedica a definir los estados que puede adoptar una solicitud y las operaciones permitidas sobre cada uno de ellos.
+* A y D se centran en el flujo de estados de las solicitudes y en la definición de los servicios necesarios para consultar y actualizar la información.
+* I concentra la mayor parte del esfuerzo porque es necesario implementar búsquedas, filtros, cambios de estado y la consulta de agendas relacionadas.
+* P verifica que las transiciones entre estados sean correctas y que las solicitudes mostradas correspondan realmente al médico que las consulta.
+* Riesgo: depende directamente del modelo de solicitudes definido en CU06; cualquier cambio en este podría afectar al funcionamiento del caso de uso.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -321,13 +321,13 @@ R 3 · A 5 · D 7 · I 8 · P 1
 
 ### It16: CU11 
 
-R 2 · A 4 · D 6 · I 10 · P 4
-Este caso de uso proporciona estadísticas sobre solicitudes realizadas, tiempos de espera, utilización de recursos y seguimiento de pacientes.
--R es relativamente bajo porque los indicadores están descritos de forma general en el requisito.
--A y D se centran en definir qué métricas se calculan, de qué datos proceden y cómo se presentan al médico.
--I es la actividad principal porque requiere consultas agregadas sobre múltiples módulos del sistema y generación de vistas estadísticas.
--P es superior al de otros casos de lectura porque es necesario validar que los cálculos obtenidos coinciden con los datos reales almacenados.
--Riesgo: cualquier modificación posterior en los modelos de citas, solicitudes o seguimientos puede afectar al cálculo de las estadísticas.
+R 2 · A 4 · D 6 · I 10 · P 4 
+Este caso de uso permite al médico consultar estadísticas relacionadas con sus solicitudes diagnósticas, tiempos de espera, utilización de recursos y seguimiento de pacientes.
+* R es relativamente bajo porque los indicadores generales vienen definidos en el requisito funcional.
+* A y D se destinan principalmente a determinar qué métricas deben calcularse, cómo se obtienen a partir de los datos existentes y cómo presentarlas al usuario.
+* I es la parte principal al requerir consultas agregadas sobre diferentes módulos del sistema y la generación de paneles de información estadística.
+* P incluye la validación de los cálculos obtenidos y la comprobación de que los valores mostrados coinciden con los datos almacenados.
+* Riesgo: las modificaciones futuras en los módulos de citas, solicitudes o seguimientos pueden obligar a revisar los algoritmos de cálculo de las estadísticas.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
