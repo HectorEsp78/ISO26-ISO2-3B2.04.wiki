@@ -77,18 +77,25 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 **Horas:** 25h  · **Días:** 6/8= 1d  · **Coste:** 625€
 
 ### It3: CU06
+R 4 · A 6 · D 8 · I 8 · P 3
+
+Crea la entidad central Solicitud, de la que dependen el estado de las solicitudes (CU08), las agendas (CU14) y la lista de espera (CU15). Por eso es de Elaboración.
+R: cerrar los datos de la solicitud (indicación clínica, justificación y prioridad urgente, preferente u ordinario) y qué requisitos del catálogo se muestran al médico.
+A y D: modelo de Solicitud, su estado inicial (pendiente de citar) y el contrato cliente/servidor para crearla, pensado para que lo reutilicen los CU posteriores.
+I: formulario, validaciones, persistencia y API del servidor.
+P: campos obligatorios, prioridad válida y tipo de prueba inactivo.
+Riesgo: la configuración del catálogo de pruebas llega en una iteración posterior, así que hasta entonces se usa un catálogo de ejemplo.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1 | 1 | 1 | 2 | 0 |  
-| Persona 2 | 1 | 1 | 1 | 2 | 0 |  
-| Persona 3 | 1 | 1 | 1 | 1 | 0 |  
-| Persona 4 | 1 | 1 | 1 | 1 | 1 |  
-| Persona 5 | 0 | 1 | 2 | 1 | 1 |  
-| Persona 6 | 0 | 1 | 2 | 1 | 1 |  
+| Persona 1 |1 |1 |1 |2 |0 | 
+| Persona 2 |1 |1 |1 |2 |0 | 
+| Persona 3 |1 |1 |1 |1 |0 | 
+| Persona 4 |1 |1 |1 |1 |1 | 
+| Persona 5 |0 |1 |2 |1 |1 | 
+| Persona 6 |0 |1 |2 |1 |1 | 
 
-
-**Horas:** 29h  · **Días:**7/8= 1d  · **Coste:** 725€
+**Horas:** 29h · **Días:** 7/8= 1d · **Coste:** 725€
 
 ### It4: CU10
 
@@ -247,6 +254,13 @@ R 3 · A 6 · D 6 · I 12 · P 4
 **Horas:** 10h · **Días:** 5/8= 1d · **Coste:** 250€
 
 ### It14: CU05
+R 1 · A 3 · D 6 · I 3 · P 1
+
+Es de solo lectura y el requisito está claro (periodicidad y próxima revisión), por eso R e I son bajos.
+A y D: qué se muestra de cada seguimiento (tipo de prueba, periodicidad, última realización, próxima revisión y si tiene cita) y cómo se calcula el estado "pendiente de cita" cruzando seguimientos y citas. D es lo más alto porque define el contrato de consulta entre cliente y servidor.
+I: listado y detalle, sin lógica de escritura.
+P: paciente con y sin seguimientos, y revisión vencida sin cita.
+Riesgo: se implementa antes que CU07, que es el que crea las prescripciones, así que se prueba con prescripciones simuladas.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -257,10 +271,16 @@ R 3 · A 6 · D 6 · I 12 · P 4
 | Persona 5 |0 |1 |1 |0 |0 | 
 | Persona 6 |0 |1 |1 |0 |0 | 
 
+**Horas:** 14h · **Días:** 5/8= 1d · **Coste:** 350€
 
-**Horas:** 14h · **Días:**5/8= 1d · **Coste:** 350€
+### It15: CU07
+R 3 · A 5 · D 7 · I 8 · P 1
 
-### It15: CU07 
+Parte de la solicitud de CU06 y añade la periodicidad: qué intervalos se admiten, cuándo termina un seguimiento y qué pasa si se finaliza antes de tiempo.
+A y D: modelo del seguimiento activo y cómo se generan automáticamente las siguientes necesidades de cita según la periodicidad (apoyado en el temporizador del sistema).
+I: prescripción del seguimiento, cálculo de las próximas fechas y generación de las necesidades de cita.
+P: periodicidad válida y fechas generadas correctamente.
+Riesgo: P es bajo para lógica de fechas; si aparecen errores de cálculo, las horas suben.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -271,7 +291,7 @@ R 3 · A 6 · D 6 · I 12 · P 4
 | Persona 5 |0 |1 |1 |2 |0 | 
 | Persona 6 |0 |1 |1 |2 |0 | 
 
-**Horas:** 24h · **Días:**7/8= 1d · **Coste:** 600€
+**Horas:** 24h · **Días:** 7/8= 1d · **Coste:** 600€
 
 ### It16: CU11 
 
