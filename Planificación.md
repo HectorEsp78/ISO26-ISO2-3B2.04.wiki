@@ -510,6 +510,14 @@ R 5 · A 8 · D 10 · I 7 · P 5
 
 ### It23: CU23
 
+**R 2 · A 3 · D 5 · I 3 · P 3**
+
+* R baja porque el requisito está muy acotado: todo acceso pasa por un login previo con credenciales.
+* A: decidir dónde se valida la autenticación (cliente o servidor) y cómo se controla la sesión antes de permitir el acceso a las funcionalidades.
+* D es la parte principal. Hay que definir cómo se almacenan las credenciales de forma segura (hash con sal), qué pasa cuando el login falla o se bloquea la cuenta, y cómo se impide entrar a cualquier pantalla sin estar autenticado.
+* I se queda contenida porque se usan librerías estándar de hashing y de gestión de sesión.
+* P: comprobar que con credenciales válidas se entra, que con credenciales inválidas se rechaza el acceso y que no se puede llegar a ningún dato clínico sin autenticarse.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |0 |1 |0 |1 | 
