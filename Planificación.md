@@ -158,6 +158,15 @@ Este caso de uso permite al médico crear informes y consultar los informes e im
 
 ### It6: CU01
 
+R 1 · A 2 · D 3 · I 5 · P 1 
+Este caso de uso permite al paciente consultar sus citas programadas y realizar acciones sobre ellas, incluyendo la confirmación, la solicitud de cambio o la cancelación de una cita.
+* R es reducido porque los requisitos del proceso de gestión de citas están claramente definidos en el requisito funcional.
+* A se dedica a identificar las validaciones necesarias para cada acción (confirmación, modificación y cancelación) y las restricciones de agenda asociadas.
+* D se centra en diseñar las pantallas de consulta y gestión de citas, así como las interacciones con el sistema de planificación.
+* I constituye la mayor parte del esfuerzo al requerir el desarrollo de operaciones de consulta, actualización del estado de las citas y comunicación con los módulos de agenda.
+* P consiste en verificar que las modificaciones realizadas por el paciente se registran correctamente y que las agendas mantienen la coherencia.
+* Riesgo: posibles conflictos de disponibilidad y sincronización cuando varios usuarios o administrativos intentan modificar una misma cita.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 |1 |0 |1 |0 |1 | 
@@ -172,6 +181,15 @@ Este caso de uso permite al médico crear informes y consultar los informes e im
 
 ### It7: CU02
 
+R 1 · A 3 · D 4 · I 6 · P 2 
+Este caso de uso permite al paciente recibir y consultar notificaciones relacionadas con próximas citas, preparación previa de pruebas y disponibilidad de informes médicos.
+* R es bajo porque los tipos de notificaciones requeridos están definidos desde el inicio.
+* A se destina a determinar los eventos que generan avisos y las reglas de envío y visualización.
+* D incluye el diseño del mecanismo de notificaciones y la presentación de avisos dentro de la aplicación.
+* I representa la mayor carga de trabajo al requerir la generación automática de recordatorios y su integración con citas, pruebas e informes.
+* P verifica que las notificaciones se generan en los momentos adecuados y contienen la información correcta.
+* Riesgo: dependencias con otros módulos del sistema, ya que cualquier cambio en citas o informes puede afectar al funcionamiento de los avisos.
+
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
 | Persona 1 | 1|0 |1 |1 |0 | 
@@ -185,6 +203,15 @@ Este caso de uso permite al médico crear informes y consultar los informes e im
 **Horas:** 16h · **Días:**5/8= 1d · **Coste:**400€
 
 ### It8: CU03
+
+R 1 · A 1 · D 2 · I 3 · P 1
+Este caso de uso permite al paciente consultar el historial de pruebas diagnósticas realizadas y la información asociada a cada una de ellas.
+* R es mínimo porque la funcionalidad está claramente definida y tiene poco impacto sobre otros módulos.
+* A se centra en determinar qué información debe mostrarse y los criterios de filtrado o consulta.
+* D consiste en diseñar la interfaz de visualización y la estructura de acceso a los datos históricos.
+* I requiere desarrollar las consultas necesarias para recuperar la información almacenada y presentarla al usuario.
+* P incluye la validación de la información mostrada y la comprobación de la integridad de los datos recuperados.
+* Riesgo: acceso a información incompleta o inconsistente debido a errores de registro en sistemas anteriores.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -280,6 +307,15 @@ R 3 · A 6 · D 6 · I 12 · P 4
 **Horas:** 31h · **Días:** 6/8= 1d · **Coste:** 775€
 
 ### It13: CU04
+
+R 1 · A 2 · D 1 · I 4 · P 2
+Este caso de uso permite al paciente registrar incidencias relacionadas con el servicio y cumplimentar encuestas de satisfacción sobre la atención recibida.
+* R es reducido porque las funcionalidades de incidencias y encuestas están claramente definidas.
+* A se dedica a identificar los datos que deben almacenarse y el flujo de comunicación de incidencias.
+* D tiene un esfuerzo moderado al tratarse de formularios sencillos y procesos de registro básicos.
+* I representa la mayor carga al requerir el desarrollo de formularios, almacenamiento de respuestas y gestión de incidencias.
+* P consiste en verificar el correcto registro de la información y el tratamiento adecuado de las respuestas enviadas.
+* Riesgo: crecimiento del volumen de incidencias o respuestas que obligue a revisar los mecanismos de almacenamiento y gestión.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
