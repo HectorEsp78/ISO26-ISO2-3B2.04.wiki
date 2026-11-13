@@ -49,6 +49,13 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 **Días:** 5  · **Coste:** 1000€
 
 ### It1: CU12
+R 2 · A 4 · D 4 · I 7 · P 3
+
+Constituye la base del sistema, ya que el resto de funcionalidades requieren disponer de pacientes registrados.
+* A moderado: requiere identificar la información clínica y administrativa que debe almacenarse.
+* D moderado: diseño de formularios, validaciones y acceso a la base de datos.
+* I baja: se compone principalmente de operaciones CRUD y persistencia de datos.
+* P moderada: es necesario verificar la integridad y consistencia de la información gestionada.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
@@ -63,6 +70,13 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 **Horas:** 20h  · **Días:** 6/8= 1d  · **Coste:** 500€
 
 ### It2: CU13 
+R 2 · A 5 · D 5 · I 10 · P 3
+
+Implementa la funcionalidad principal del sistema al permitir asignar, modificar y cancelar citas.
+* A alto: requiere definir reglas de negocio relacionadas con disponibilidad y conflictos de horarios.
+* D alto: debe coordinar la interacción entre pacientes, agendas y citas médicas.
+* I alta: incorpora una mayor cantidad de lógica de negocio que el resto de iteraciones.
+* P moderada: es necesario validar escenarios alternativos y evitar solapamientos de citas.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
