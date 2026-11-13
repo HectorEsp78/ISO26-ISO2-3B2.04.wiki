@@ -80,11 +80,11 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 R 4 · A 6 · D 8 · I 8 · P 3
 
 Crea la entidad central Solicitud, de la que dependen el estado de las solicitudes (CU08), las agendas (CU14) y la lista de espera (CU15). Por eso es de Elaboración.
-R: cerrar los datos de la solicitud (indicación clínica, justificación y prioridad urgente, preferente u ordinario) y qué requisitos del catálogo se muestran al médico.
-A y D: modelo de Solicitud, su estado inicial (pendiente de citar) y el contrato cliente/servidor para crearla, pensado para que lo reutilicen los CU posteriores.
-I: formulario, validaciones, persistencia y API del servidor.
-P: campos obligatorios, prioridad válida y tipo de prueba inactivo.
-Riesgo: la configuración del catálogo de pruebas llega en una iteración posterior, así que hasta entonces se usa un catálogo de ejemplo.
+* R: cerrar los datos de la solicitud (indicación clínica, justificación y prioridad urgente, preferente u ordinario) y qué requisitos del catálogo se muestran al médico.
+* A y D: modelo de Solicitud, su estado inicial (pendiente de citar) y el contrato cliente/servidor para crearla, pensado para que lo reutilicen los CU posteriores.
+* I: formulario, validaciones, persistencia y API del servidor.
+* P: campos obligatorios, prioridad válida y tipo de prueba inactivo.
+* Riesgo: la configuración del catálogo de pruebas llega en una iteración posterior, así que hasta entonces se usa un catálogo de ejemplo.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
