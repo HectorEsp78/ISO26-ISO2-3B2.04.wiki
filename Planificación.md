@@ -122,14 +122,13 @@ Este caso de uso permite registrar la realización de las pruebas diagnósticas 
 
 ### It5: CU09 
 
-R 3 · A 5 · D 8 · I 14 · P 5
-
-Este caso de uso permite la creación de informes y la consulta de informes e imágenes diagnósticas asociadas a los pacientes.
--R es algo superior porque hay que identificar los tipos de informes que pueden gestionarse y la información que debe mostrarse a cada rol autorizado.
--A y D tienen un peso importante debido al diseño de la estructura de los informes y la relación entre informes, pruebas diagnósticas e imágenes médicas.
--I es la actividad más costosa porque incluye formularios de creación, edición y consulta, persistencia de datos, servicios de búsqueda y visualización de la documentación clínica.
--P requiere verificar permisos de acceso, correcta asociación entre informes y pacientes y visualización de imágenes vinculadas a las pruebas.
--Riesgo: la gestión de imágenes diagnósticas puede verse afectada por futuras decisiones de integración con sistemas externos (RIS/PACS).
+R 3 · A 5 · D 8 · I 14 · P 5 
+Este caso de uso permite al médico crear informes y consultar los informes e imágenes diagnósticas asociadas a sus pacientes.
+* R es superior al de otros casos porque es necesario determinar qué información clínica debe incluirse en los informes y qué datos pueden visualizar los diferentes usuarios.
+* A y D tienen un peso importante porque hay que definir la estructura de los informes diagnósticos, la relación con las pruebas realizadas y el modelo de acceso a imágenes asociadas.
+* I es la actividad principal, ya que incluye la creación, edición y consulta de informes, además de los mecanismos de almacenamiento y recuperación de la información.
+* P contempla la validación de la asociación entre pacientes, pruebas e informes, así como la correcta visualización de las imágenes vinculadas.
+* Riesgo: futuras integraciones con sistemas externos de imagen médica pueden requerir ajustes en el diseño inicial.
 
 | Persona | R | A | D | I | P | 
 |---|---|---|---|---|---|
