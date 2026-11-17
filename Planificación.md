@@ -60,14 +60,14 @@ Constituye la base del sistema, ya que el resto de funcionalidades requieren dis
 * I baja: se compone principalmente de operaciones CRUD y persistencia de datos.
 * P moderada: es necesario verificar la integridad y consistencia de la información gestionada.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1 | 0 | 1 | 1 | 0 |  
-| Persona 2 | 1 | 0 | 1 | 1 | 0 |  
-| Persona 3 | 0 | 1 | 1 | 1 | 0 |  
-| Persona 4 | 0 | 1 | 1 | 1 | 1 | 
-| Persona 5 | 0 | 1 | 0 | 1 | 1 |  
-| Persona 6 | 0 | 1 | 0 | 2 | 1 |  
+| Héctor Espinosa | 1 | 0 | 1 | 1 | 0 |  
+| Carla Dacuña | 1 | 0 | 1 | 1 | 0 |  
+| Pablo Pardo | 0 | 1 | 1 | 1 | 0 |  
+| Álvaro Braojos | 0 | 1 | 1 | 1 | 1 | 
+| Óscar Carrasco | 0 | 1 | 0 | 1 | 1 |  
+| Alberto Calvo de Mora | 0 | 1 | 0 | 2 | 1 |  
 
 
 **Horas:** 20h  · **Días:** 6/8= 1d  · **Coste:** 500€
@@ -81,14 +81,14 @@ Implementa la funcionalidad principal del sistema al permitir asignar, modificar
 * I alta: incorpora una mayor cantidad de lógica de negocio que el resto de iteraciones.
 * P moderada: es necesario validar escenarios alternativos y evitar solapamientos de citas.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1 | 0 | 0 | 1 | 1 |  
-| Persona 2 | 1 | 1 | 1 | 1 | 1 |  
-| Persona 3 | 0 | 1 | 1 | 2 | 1 |  
-| Persona 4 | 0 | 1 | 1 | 2 | 0 | 
-| Persona 5 | 0 | 1 | 1 | 2 | 0 |  
-| Persona 6 | 0 | 1 | 1 | 2 | 0 |  
+| Héctor Espinosa | 1 | 0 | 0 | 1 | 1 |  
+| Carla Dacuña | 1 | 1 | 1 | 1 | 1 |  
+| Pablo Pardo | 0 | 1 | 1 | 2 | 1 |  
+| Álvaro Braojos | 0 | 1 | 1 | 2 | 0 | 
+| Óscar Carrasco | 0 | 1 | 1 | 2 | 0 |  
+| Alberto Calvo de Mora | 0 | 1 | 1 | 2 | 0 |  
 
 
 **Horas:** 25h  · **Días:** 6/8= 1d  · **Coste:** 625€
@@ -103,14 +103,14 @@ Crea la entidad central Solicitud, de la que dependen el estado de las solicitud
 * P: campos obligatorios, prioridad válida y tipo de prueba inactivo.
 * Riesgo: la configuración del catálogo de pruebas llega en una iteración posterior, así que hasta entonces se usa un catálogo de ejemplo.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |1 |1 |2 |0 | 
-| Persona 2 |1 |1 |1 |2 |0 | 
-| Persona 3 |1 |1 |1 |1 |0 | 
-| Persona 4 |1 |1 |1 |1 |1 | 
-| Persona 5 |0 |1 |2 |1 |1 | 
-| Persona 6 |0 |1 |2 |1 |1 | 
+| Héctor Espinosa |1 |1 |1 |2 |0 | 
+| Carla Dacuña |1 |1 |1 |2 |0 | 
+| Pablo Pardo |1 |1 |1 |1 |0 | 
+| Álvaro Braojos |1 |1 |1 |1 |1 | 
+| Óscar Carrasco |0 |1 |2 |1 |1 | 
+| Alberto Calvo de Mora |0 |1 |2 |1 |1 | 
 
 **Horas:** 29h · **Días:** 7/8= 1d · **Coste:** 725€
 
@@ -125,14 +125,14 @@ Este caso de uso permite registrar la realización de las pruebas diagnósticas 
 * P contempla la comprobación de pruebas realizadas correctamente, pruebas canceladas e incidencias registradas por el médico.
 * Riesgo: cualquier cambio posterior en la estructura de las solicitudes o los informes podría obligar a modificar este módulo.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1 | 0 | 1 | 1 | 1 |  
-| Persona 2 | 1 | 0 | 1 | 1 | 1 |  
-| Persona 3 | 0 | 0 | 1 | 1 | 1 |  
-| Persona 4 | 0 | 1 | 1 | 1 | 0 |  
-| Persona 5 | 0 | 1 | 1 | 2 | 0 |  
-| Persona 6 | 0 | 1 | 0 | 2 | 0 |  
+| Héctor Espinosa | 1 | 0 | 1 | 1 | 1 |  
+| Carla Dacuña | 1 | 0 | 1 | 1 | 1 |  
+| Pablo Pardo | 0 | 0 | 1 | 1 | 1 |  
+| Álvaro Braojos | 0 | 1 | 1 | 1 | 0 |  
+| Óscar Carrasco | 0 | 1 | 1 | 2 | 0 |  
+| Alberto Calvo de Mora | 0 | 1 | 0 | 2 | 0 |  
 
 
 **Horas:** 21h · **Días:** 6/8= 1d · **Coste:** 525€
@@ -147,14 +147,14 @@ Este caso de uso permite al médico crear informes y consultar los informes e im
 * P contempla la validación de la asociación entre pacientes, pruebas e informes, así como la correcta visualización de las imágenes vinculadas.
 * Riesgo: futuras integraciones con sistemas externos de imagen médica pueden requerir ajustes en el diseño inicial.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |2 |2 |1 | 
-| Persona 2 |1 |1 |2 |2 |1 | 
-| Persona 3 |1 |1 |1 |2 |1 | 
-| Persona 4 |0 |1 |1 |2 |1 | 
-| Persona 5 |0 |1 |1 |3 |1 | 
-| Persona 6 |0 |1 |1 |3 |0 | 
+| Héctor Espinosa |1 |0 |2 |2 |1 | 
+| Carla Dacuña |1 |1 |2 |2 |1 | 
+| Pablo Pardo |1 |1 |1 |2 |1 | 
+| Álvaro Braojos |0 |1 |1 |2 |1 | 
+| Óscar Carrasco |0 |1 |1 |3 |1 | 
+| Alberto Calvo de Mora |0 |1 |1 |3 |0 | 
 
 
 **Horas:**35h · **Días:**8/8= 1d · **Coste:** 875€
@@ -170,14 +170,14 @@ Este caso de uso permite al paciente consultar sus citas programadas y realizar 
 * P consiste en verificar que las modificaciones realizadas por el paciente se registran correctamente y que las agendas mantienen la coherencia.
 * Riesgo: posibles conflictos de disponibilidad y sincronización cuando varios usuarios o administrativos intentan modificar una misma cita.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |0 |1 | 
-| Persona 2 |0 |0 |1 |1 |0 | 
-| Persona 3 |0 |0 |1 |1 |0 | 
-| Persona 4 |0 |0 |0 |1 |0 | 
-| Persona 5 |0 |1 |0 |1 |0 | 
-| Persona 6 |0 |1 |0 |1 |0 | 
+| Héctor Espinosa |1 |0 |1 |0 |1 | 
+| Carla Dacuña |0 |0 |1 |1 |0 | 
+| Pablo Pardo |0 |0 |1 |1 |0 | 
+| Álvaro Braojos |0 |0 |0 |1 |0 | 
+| Óscar Carrasco |0 |1 |0 |1 |0 | 
+| Alberto Calvo de Mora |0 |1 |0 |1 |0 | 
 
 
 **Horas:** 12h · **Días:** 5/8= 1d · **Coste:** 300€
@@ -193,14 +193,14 @@ Este caso de uso permite al paciente recibir y consultar notificaciones relacion
 * P verifica que las notificaciones se generan en los momentos adecuados y contienen la información correcta.
 * Riesgo: dependencias con otros módulos del sistema, ya que cualquier cambio en citas o informes puede afectar al funcionamiento de los avisos.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1|0 |1 |1 |0 | 
-| Persona 2 | 0|0 |1 |1 |0 | 
-| Persona 3 | 0|0 |1 |1 |0 | 
-| Persona 4 | 0|1 |1 |1 |0 | 
-| Persona 5 | 0|1 |0 |1 |1 | 
-| Persona 6 | 0|1 |0 |1 |1 | 
+| Héctor Espinosa | 1|0 |1 |1 |0 | 
+| Carla Dacuña | 0|0 |1 |1 |0 | 
+| Pablo Pardo | 0|0 |1 |1 |0 | 
+| Álvaro Braojos | 0|1 |1 |1 |0 | 
+| Óscar Carrasco | 0|1 |0 |1 |1 | 
+| Alberto Calvo de Mora | 0|1 |0 |1 |1 | 
 
 
 **Horas:** 16h · **Días:**5/8= 1d · **Coste:**400€
@@ -216,14 +216,14 @@ Este caso de uso permite al paciente consultar el historial de pruebas diagnóst
 * P incluye la validación de la información mostrada y la comprobación de la integridad de los datos recuperados.
 * Riesgo: acceso a información incompleta o inconsistente debido a errores de registro en sistemas anteriores.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |0 |1 | 
-| Persona 2 |0 |0 |1 |0 |0 | 
-| Persona 3 |0 |0 |0 |0 |0 | 
-| Persona 4 |0 |0 |0 |1 |0 | 
-| Persona 5 |0 |0 |0 |1 |0 | 
-| Persona 6 |0 |1 |0 |1 |0 | 
+| Héctor Espinosa |1 |0 |1 |0 |1 | 
+| Carla Dacuña |0 |0 |1 |0 |0 | 
+| Pablo Pardo |0 |0 |0 |0 |0 | 
+| Álvaro Braojos |0 |0 |0 |1 |0 | 
+| Óscar Carrasco |0 |0 |0 |1 |0 | 
+| Alberto Calvo de Mora |0 |1 |0 |1 |0 | 
 
 
 **Horas:** 8h · **Días:**5/8= 1d · **Coste:** 200€
@@ -238,14 +238,14 @@ Este caso de uso permite al médico consultar y gestionar el estado de las solic
 * P verifica que las transiciones entre estados sean correctas y que las solicitudes mostradas correspondan realmente al médico que las consulta.
 * Riesgo: depende directamente del modelo de solicitudes definido en CU06; cualquier cambio en este podría afectar al funcionamiento del caso de uso.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |2 |2 |0 | 
-| Persona 2 |1 |0 |1 |2 |0 | 
-| Persona 3 |1 |1 |1 |2 |1 | 
-| Persona 4 |0 |1 |1 |2 |1 | 
-| Persona 5 |0 |1 |1 |2 |1 | 
-| Persona 6 |0 |1 |1 |2 |1 | 
+| Héctor Espinosa |1 |0 |2 |2 |0 | 
+| Carla Dacuña |1 |0 |1 |2 |0 | 
+| Pablo Pardo |1 |1 |1 |2 |1 | 
+| Álvaro Braojos |0 |1 |1 |2 |1 | 
+| Óscar Carrasco |0 |1 |1 |2 |1 | 
+| Alberto Calvo de Mora |0 |1 |1 |2 |1 | 
 
 
 **Horas:** 30h · **Días:**7/8= 1d · **Coste:** 750€
@@ -257,14 +257,14 @@ R 2 · A 4 · D 5 · I 8 · P 3
 - I: vista de la agenda diaria de cada médico y gestión de huecos de disponibilidad (alta, modificación y bloqueo).
 - P: comprobar que no se solapan huecos con citas ya asignadas.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |1 |1 | 
-| Persona 2 |1 |0 |1 |1 |1 | 
-| Persona 3 |0 |1 |1 |1 |1 | 
-| Persona 4 |0 |1 |1 |1 |0 | 
-| Persona 5 |0 |1 |1 |2 |0 | 
-| Persona 6 |0 |1 |0 |2 |0 | 
+| Héctor Espinosa |1 |0 |1 |1 |1 | 
+| Carla Dacuña |1 |0 |1 |1 |1 | 
+| Pablo Pardo |0 |1 |1 |1 |1 | 
+| Álvaro Braojos |0 |1 |1 |1 |0 | 
+| Óscar Carrasco |0 |1 |1 |2 |0 | 
+| Alberto Calvo de Mora |0 |1 |0 |2 |0 | 
 
 
 **Horas:** 22h · **Días:**6/8= 1d · **Coste:** 550€
@@ -276,14 +276,14 @@ R 2 · A 5 · D 5 · I 9 · P 3
 - I: gestión de la lista, cambio de prioridad y asignación de huecos libres de la agenda (CU14) a pacientes.
 - P: orden correcto por prioridad y que un hueco no se asigne dos veces.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |1 |1 | 
-| Persona 2 |1 |1 |1 |1 |1 | 
-| Persona 3 |0 |1 |1 |1 |1 | 
-| Persona 4 |0 |1 |1 |2 |0 | 
-| Persona 5 |0 |1 |1 |2 |0 | 
-| Persona 6 |0 |1 |0 |2 |0 | 
+| Héctor Espinosa |1 |0 |1 |1 |1 | 
+| Carla Dacuña |1 |1 |1 |1 |1 | 
+| Pablo Pardo |0 |1 |1 |1 |1 | 
+| Álvaro Braojos |0 |1 |1 |2 |0 | 
+| Óscar Carrasco |0 |1 |1 |2 |0 | 
+| Alberto Calvo de Mora |0 |1 |0 |2 |0 | 
 
 
 **Horas:** 24h · **Días:**6/8= 1d · **Coste:** 600€
@@ -297,14 +297,14 @@ R 3 · A 6 · D 6 · I 12 · P 4
 - P: probar confirmar, cancelar y recuperar tras un fallo.
 - Riesgo: si hay que aplicarlo a muchas operaciones distintas, las horas suben.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |1 |1 |2 |1 | 
-| Persona 2 |1 |1 |1 |2 |1 | 
-| Persona 3 |1 |1 |1 |2 |1 | 
-| Persona 4 |0 |1 |1 |2 |1 | 
-| Persona 5 |0 |1 |1 |2 |0 | 
-| Persona 6 |0 |1 |1 |2 |0 | 
+| Héctor Espinosa |1 |1 |1 |2 |1 | 
+| Carla Dacuña |1 |1 |1 |2 |1 | 
+| Pablo Pardo |1 |1 |1 |2 |1 | 
+| Álvaro Braojos |0 |1 |1 |2 |1 | 
+| Óscar Carrasco |0 |1 |1 |2 |0 | 
+| Alberto Calvo de Mora |0 |1 |1 |2 |0 | 
 
 
 **Horas:** 31h · **Días:** 6/8= 1d · **Coste:** 775€
@@ -320,14 +320,14 @@ Este caso de uso permite al paciente registrar incidencias relacionadas con el s
 * P consiste en verificar el correcto registro de la información y el tratamiento adecuado de las respuestas enviadas.
 * Riesgo: crecimiento del volumen de incidencias o respuestas que obligue a revisar los mecanismos de almacenamiento y gestión.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |0 |1 | 
-| Persona 2 |0 |0 |0 |0 |1 | 
-| Persona 3 |0 |0 |0 |1 |0 | 
-| Persona 4 |0 |0 |0 |1 |0 | 
-| Persona 5 |0 |1 |0 |1 |0 | 
-| Persona 6 |0 |1 |0 |1 |0 | 
+| Héctor Espinosa |1 |0 |1 |0 |1 | 
+| Carla Dacuña |0 |0 |0 |0 |1 | 
+| Pablo Pardo |0 |0 |0 |1 |0 | 
+| Álvaro Braojos |0 |0 |0 |1 |0 | 
+| Óscar Carrasco |0 |1 |0 |1 |0 | 
+| Alberto Calvo de Mora |0 |1 |0 |1 |0 | 
 
 
 **Horas:** 10h · **Días:** 5/8= 1d · **Coste:** 250€
@@ -341,14 +341,14 @@ R 1 · A 3 · D 6 · I 3 · P 1
 * P: paciente con y sin seguimientos, y revisión vencida sin cita.
 * Riesgo: se implementa antes que CU07, que es el que crea las prescripciones, así que se prueba con prescripciones simuladas.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |1 |1 |
-| Persona 2 |0 |0 |1 |1 |0 | 
-| Persona 3 |0 |0 |1 |1 |0 | 
-| Persona 4 |0 |1 |1 |0 |0 | 
-| Persona 5 |0 |1 |1 |0 |0 | 
-| Persona 6 |0 |1 |1 |0 |0 | 
+| Héctor Espinosa |1 |0 |1 |1 |1 |
+| Carla Dacuña |0 |0 |1 |1 |0 | 
+| Pablo Pardo |0 |0 |1 |1 |0 | 
+| Álvaro Braojos |0 |1 |1 |0 |0 | 
+| Óscar Carrasco |0 |1 |1 |0 |0 | 
+| Alberto Calvo de Mora |0 |1 |1 |0 |0 | 
 
 **Horas:** 14h · **Días:** 5/8= 1d · **Coste:** 350€
 
@@ -361,14 +361,14 @@ R 3 · A 5 · D 7 · I 8 · P 1
 * P: periodicidad válida y fechas generadas correctamente.
 * Riesgo: P es bajo para lógica de fechas; si aparecen errores de cálculo, las horas suben.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |2 |1 |1 | 
-| Persona 2 |1 |1 |1 |1 |0 | 
-| Persona 3 |1 |1 |1 |1 |0 |
-| Persona 4 |0 |1 |1 |1 |0 | 
-| Persona 5 |0 |1 |1 |2 |0 | 
-| Persona 6 |0 |1 |1 |2 |0 | 
+| Héctor Espinosa |1 |0 |2 |1 |1 | 
+| Carla Dacuña |1 |1 |1 |1 |0 | 
+| Pablo Pardo |1 |1 |1 |1 |0 |
+| Álvaro Braojos |0 |1 |1 |1 |0 | 
+| Óscar Carrasco |0 |1 |1 |2 |0 | 
+| Alberto Calvo de Mora |0 |1 |1 |2 |0 | 
 
 **Horas:** 24h · **Días:** 7/8= 1d · **Coste:** 600€
 
@@ -382,14 +382,14 @@ Este caso de uso permite al médico consultar estadísticas relacionadas con sus
 * P incluye la validación de los cálculos obtenidos y la comprobación de que los valores mostrados coinciden con los datos almacenados.
 * Riesgo: las modificaciones futuras en los módulos de citas, solicitudes o seguimientos pueden obligar a revisar los algoritmos de cálculo de las estadísticas.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |2 |0 | 
-| Persona 2 |1 |0 |1 |2 |0 | 
-| Persona 3 |0 |1 |1 |2 |1 | 
-| Persona 4 |0 |1 |1 |2 |1 | 
-| Persona 5 |0 |1 |1 |1 |1 | 
-| Persona 6 |0 |1 |1 |1 |1 | 
+| Héctor Espinosa |1 |0 |1 |2 |0 | 
+| Carla Dacuña |1 |0 |1 |2 |0 | 
+| Pablo Pardo |0 |1 |1 |2 |1 | 
+| Álvaro Braojos |0 |1 |1 |2 |1 | 
+| Óscar Carrasco |0 |1 |1 |1 |1 | 
+| Alberto Calvo de Mora |0 |1 |1 |1 |1 | 
 
 
 **Horas:** 26h · **Días:** 6/8= 1d · **Coste:** 650€
@@ -401,14 +401,14 @@ R 1 · A 6 · D 6 · I 9 · P 2
 - A y D: definir cómo se calcula cada indicador a partir de los datos de citas (CU13), agendas (CU14) y lista de espera (CU15).
 - I: consultas agregadas y pantalla del informe. P bajo porque es una funcionalidad de solo lectura.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |1 |1 |1 |1 | 
-| Persona 2 |0 |1 |1 |1 |1 | 
-| Persona 3 |0 |1 |1 |1 |0 | 
-| Persona 4 |0 |1 |1 |2 |0 | 
-| Persona 5 |0 |1 |1 |2 |0 | 
-| Persona 6 |0 |1 |1 |2 |0 | 
+| Héctor Espinosa |1 |1 |1 |1 |1 | 
+| Carla Dacuña |0 |1 |1 |1 |1 | 
+| Pablo Pardo |0 |1 |1 |1 |0 | 
+| Álvaro Braojos |0 |1 |1 |2 |0 | 
+| Óscar Carrasco |0 |1 |1 |2 |0 | 
+| Alberto Calvo de Mora |0 |1 |1 |2 |0 | 
 
 
 **Horas:** 24h · **Días:**6/8= 1d · **Coste:** 600€
@@ -421,14 +421,14 @@ R 4 · A 10 · D 15 · I 17 · P 10
 - P alto: verificar que los cálculos son correctos con muchos datos y distintos filtros (fechas, servicio, médico).
 - Es la iteración de prioridad 3 más costosa tras CU17 y CU18, de ahí los 2 días.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |1 |3 |2 |2 | 
-| Persona 2 |1 |1 |3 |3 |2 | 
-| Persona 3 |1 |2 |3 |3 |2 | 
-| Persona 4 |1 |2 |2 |3 |2 | 
-| Persona 5 |0 |2 |2 |3 |1 | 
-| Persona 6 |0 |2 |2 |3 |1 | 
+| Héctor Espinosa |1 |1 |3 |2 |2 | 
+| Carla Dacuña |1 |1 |3 |3 |2 | 
+| Pablo Pardo |1 |2 |3 |3 |2 | 
+| Álvaro Braojos |1 |2 |2 |3 |2 | 
+| Óscar Carrasco |0 |2 |2 |3 |1 | 
+| Alberto Calvo de Mora |0 |2 |2 |3 |1 | 
 
 
 **Horas:**56h · **Días:**11/8= 2d · **Coste:** 1400€
@@ -440,14 +440,14 @@ R 5 · A 11 · D 24 · I 50 · P 12
 - Implementación: unas 10 h por parámetro (modelo, persistencia, API del servidor y pantalla del cliente), de ahí las 50 h de I.
 - Pruebas: reglas de validación y combinaciones (por ejemplo, horarios que se solapan).
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1| 1| 4| 9| 2| 
-| Persona 2 | 1| 2| 4| 9| 2| 
-| Persona 3 | 1| 2| 4| 8| 2| 
-| Persona 4 | 1| 2| 4| 8| 2| 
-| Persona 5 | 1| 2| 4| 8| 2| 
-| Persona 6 | 0| 2| 4| 8| 2| 
+| Héctor Espinosa | 1| 1| 4| 9| 2| 
+| Carla Dacuña | 1| 2| 4| 9| 2| 
+| Pablo Pardo | 1| 2| 4| 8| 2| 
+| Álvaro Braojos | 1| 2| 4| 8| 2| 
+| Óscar Carrasco | 1| 2| 4| 8| 2| 
+| Alberto Calvo de Mora | 0| 2| 4| 8| 2| 
 
 
 **Horas:** 102h · **Días:** 18/8= 3d · **Coste:** 2550€
@@ -460,14 +460,14 @@ R 3 · A 8 · D 18 · I 32 · P 9
 - Implementación: unas 16 h para usuarios, roles y permisos con sus pantallas, y otras 16 h para aplicar las comprobaciones en el resto del sistema.
 - Pruebas: acceso permitido y denegado por rol en las operaciones principales.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1| 1| 3| 5| 2| 
-| Persona 2 | 1| 1| 3| 5| 2| 
-| Persona 3 | 1| 1| 3| 5| 2|
-| Persona 4 | 0| 1| 3| 5| 1| 
-| Persona 5 | 0| 2| 3| 6| 1| 
-| Persona 6 | 0| 2| 3| 6| 1| 
+| Héctor Espinosa | 1| 1| 3| 5| 2| 
+| Carla Dacuña | 1| 1| 3| 5| 2| 
+| Pablo Pardo | 1| 1| 3| 5| 2|
+| Álvaro Braojos | 0| 1| 3| 5| 1| 
+| Óscar Carrasco | 0| 2| 3| 6| 1| 
+| Alberto Calvo de Mora | 0| 2| 3| 6| 1| 
 
 
 **Horas:** 70h · **Días:**14/8= 2d · **Coste:** 1750€
@@ -479,14 +479,14 @@ R 3 · A 8 · D 16 · I 30 · P 8
 - Implementación: unas 15 h para el registro automático de eventos y otras 15 h para la consulta con filtros y su pantalla.
 - Algo menor que roles porque el modelo es más simple, pero depende de engancharse a las operaciones de los demás CU.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 | 1| 1| 3| 5| 1| 
-| Persona 2 | 1| 1| 3| 5| 1| 
-| Persona 3 | 1| 1| 3| 5| 1| 
-| Persona 4 | 0| 1| 3| 5| 1| 
-| Persona 5 | 0| 2| 2| 5| 2| 
-| Persona 6 | 0| 2| 2| 5| 2| 
+| Héctor Espinosa | 1| 1| 3| 5| 1| 
+| Carla Dacuña | 1| 1| 3| 5| 1| 
+| Pablo Pardo | 1| 1| 3| 5| 1| 
+| Álvaro Braojos | 0| 1| 3| 5| 1| 
+| Óscar Carrasco | 0| 2| 2| 5| 2| 
+| Alberto Calvo de Mora | 0| 2| 2| 5| 2| 
 
 
 **Horas:** 65h · **Días:**13/8= 2d · **Coste:** 1625€
@@ -499,14 +499,14 @@ R 5 · A 8 · D 10 · I 7 · P 5
 - I baja respecto al diseño: solo se implementa el punto de integración genérico, no cada sistema externo.
 - P: pruebas contra un sistema externo simulado. Riesgo: si se exige integrar un sistema real, las horas suben.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |1 |2 |1 |1 | 
-| Persona 2 |1 |1 |2 |1 |1 | 
-| Persona 3 |1 |1 |2 |1 |1 | 
-| Persona 4 |1 |1 |2 |1 |1 | 
-| Persona 5 |1 |2 |1 |1 |1 | 
-| Persona 6 |0 |2 |1 |2 |0 | 
+| Héctor Espinosa |1 |1 |2 |1 |1 | 
+| Carla Dacuña |1 |1 |2 |1 |1 | 
+| Pablo Pardo |1 |1 |2 |1 |1 | 
+| Álvaro Braojos |1 |1 |2 |1 |1 | 
+| Óscar Carrasco |1 |2 |1 |1 |1 | 
+| Alberto Calvo de Mora |0 |2 |1 |2 |0 | 
 
 
 **Horas:** 35h · **Días:**8/8= 1d · **Coste:** 875€
@@ -521,14 +521,14 @@ R 5 · A 8 · D 10 · I 7 · P 5
 * I se queda contenida porque se usan librerías estándar de hashing y de gestión de sesión.
 * P: comprobar que con credenciales válidas se entra, que con credenciales inválidas se rechaza el acceso y que no se puede llegar a ningún dato clínico sin autenticarse.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |1 |0 |1 | 
-| Persona 2 |1 |0 |0 |1 |0 | 
-| Persona 3 |0 |1 |1 |0 |0 | 
-| Persona 4 |0 |1 |1 |0 |1 | 
-| Persona 5 |0 |1 |1 |1 |0 | 
-| Persona 6 |0 |0 |1 |1 |1 | 
+| Héctor Espinosa |1 |0 |1 |0 |1 | 
+| Carla Dacuña |1 |0 |0 |1 |0 | 
+| Pablo Pardo |0 |1 |1 |0 |0 | 
+| Álvaro Braojos |0 |1 |1 |0 |1 | 
+| Óscar Carrasco |0 |1 |1 |1 |0 | 
+| Alberto Calvo de Mora |0 |0 |1 |1 |1 | 
 
 
 **Horas:** 16h · **Días:**5/8= 1d · **Coste:** 400€
@@ -540,14 +540,14 @@ R 2 · A 4 · D 7 · I 4 · P 3
 - D es la parte principal: dónde y con qué nombre se guarda la copia, cómo se lanza desde el cliente y cómo garantizar que sea consistente sin parar el servidor.
 - P: comprobar que la copia generada se puede restaurar correctamente.
 
-| Persona | R | A | D | I | P | 
+| Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Persona 1 |1 |0 |2 |0 |1 | 
-| Persona 2 |1 |0 |1 |0 |0 | 
-| Persona 3 |0 |1 |1 |1 |0 | 
-| Persona 4 |0 |1 |1 |1 |1 | 
-| Persona 5 |0 |1 |1 |1 |0 | 
-| Persona 6 |0 |1 |1 |1 |1 | 
+| Héctor Espinosa |1 |0 |2 |0 |1 | 
+| Carla Dacuña |1 |0 |1 |0 |0 | 
+| Pablo Pardo |0 |1 |1 |1 |0 | 
+| Álvaro Braojos |0 |1 |1 |1 |1 | 
+| Óscar Carrasco |0 |1 |1 |1 |0 | 
+| Alberto Calvo de Mora |0 |1 |1 |1 |1 | 
 
 
 **Horas:** 20h · **Días:**6/8= 1d · **Coste:** 500€

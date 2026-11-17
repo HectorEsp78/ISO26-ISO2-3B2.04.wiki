@@ -8,15 +8,13 @@
 En esta wiki publicamos los documentos y las actas de las reuniones de la
 asignatura Ingeniería del Software II. El trabajo consiste en simular la
 gestión de un proyecto con el Proceso Unificado de Desarrollo (PUD).
-Repositorio del proyecto: [ISO26-ISO2-3B2.04](URL)
+Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04)
 
 
 ## Guía de lectura
-| Página | Qué encontrarás |
+| Apartado | Qué encontrarás |
 |---|---|
 | [Equipo y roles](Equipo-y-roles) | Quién es quién y quién coordina |
 | [Actas](Actas-de-reuniones) | Una por reunión, con decisiones y compromisos |
-| [Requisitos y casos de uso](Requisitos-y-casos-de-uso) | RF, actores, CU y diagramas |
-| [Planificación](Planificacion) | Fases, iteraciones, costes, fechas y versiones |
-| [Decisiones](Decisiones) | Registro DECISIONS.md |
-| [Autoevaluación y experiencia](Autoevaluacion-y-experiencia) | Una por persona |
+| [Planificación](Documentos-de-planificación) | Requisitos, casos de uso, PUD, decisiones, gestión de la configuración y gestión de la calidad (PDF) |
+| [Tecnologías utilizadas](Tecnologías-utilizadas) | Cliente JavaFX, servidor Java, MySQL, Maven, JUnit, GitHub y demás herramientas |
