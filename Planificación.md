@@ -528,7 +528,7 @@ R 5 · A 8 · D 10 · I 7 · P 5
 | Persona 6 |0 |0 |1 |1 |1 | 
 
 
-**Horas:** 16h · **Días:**3/8= 1d · **Coste:** 400€
+**Horas:** 16h · **Días:**5/8= 1d · **Coste:** 400€
 
 ### It24: CU24
 
@@ -557,7 +557,7 @@ R 2 · A 4 · D 7 · I 4 · P 3
 ## Total del proyecto
 - **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 29 + 5 + 10= 44 dias
 - **Total horas:** 735 horas 
-- **Total coste:** 25365€ + 1000€ (Inicio) + 2000€ (Transicion) = 28365€
+- **Total coste:** 18375€ + 1000€ (Inicio) + 2000€ (Transicion) = 21375€
 
 
 ## Calendario y versiones
