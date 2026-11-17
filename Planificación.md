@@ -35,10 +35,10 @@ https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_
 | 15 | Construcción | CU07 (3) | 3 | 5 | 7 | 8 | 1 |
 | 16 | Construcción | CU11 (3) | 2 | 4 | 6 | 10 | 4 |
 | 17 | Construcción | CU16 (3) | 1 | 6 | 6 | 9 | 2 |
-| 18 | Construcción | CU21 (3) | 4 | 10 | 15 | 17 | 10 |
-| 19 | Construcción | CU17 (3) | 5 | 11 | 24 | 50 | 12 |
-| 20 | Construcción | CU18 (3) | 3 | 8 | 18 | 32 | 9 |
-| 21 | Construcción | CU19 (4) | 3 | 8 | 16 | 30 | 8 |
+| 18 | Construcción | CU21 (3) | 2 | 5 | 8 | 8 | 5 |
+| 19 | Construcción | CU17 (3) | 2 | 6 | 10 | 10 | 4 |
+| 20 | Construcción | CU18 (3) | 3 | 5 | 8 | 12 | 6 |
+| 21 | Construcción | CU19 (4) | 3 | 5 | 8 | 10 | 4 |
 | 22 | Construcción | CU20 (4) | 5 | 8 | 10 | 7 | 5 |
 | 23 | Construcción | CU23 (4) | 2 | 3 | 5 | 3 | 3 |
 | 24 | Construcción | CU24 (4) | 2 | 4 | 7 | 4 | 3 |
@@ -415,81 +415,80 @@ R 1 · A 6 · D 6 · I 9 · P 2
 
 ### It18: CU21 
 
-R 4 · A 10 · D 15 · I 17 · P 10
+R 2 · A 5 · D 8 · I 8 · P 5
 - Generaliza los informes de CU11 y CU16 a **todo el sistema**, así que depende de los datos de casi todos los CU anteriores.
-- D alto: diseñar consultas agregadas eficientes sobre todos los módulos y un formato común de reportes.
-- P alto: verificar que los cálculos son correctos con muchos datos y distintos filtros (fechas, servicio, médico).
-- Es la iteración de prioridad 3 más costosa tras CU17 y CU18, de ahí los 2 días.
+- D medio: diseñar consultas agregadas eficientes sobre todos los módulos y un formato común de reportes.
+- P medio: verificar que los cálculos son correctos con muchos datos y distintos filtros (fechas, servicio, médico).
 
 | Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Héctor Espinosa |1 |1 |3 |2 |2 | 
-| Carla Dacuña |1 |1 |3 |3 |2 | 
-| Pablo Pardo |1 |2 |3 |3 |2 | 
-| Álvaro Braojos |1 |2 |2 |3 |2 | 
-| Óscar Carrasco |0 |2 |2 |3 |1 | 
-| Alberto Calvo de Mora |0 |2 |2 |3 |1 | 
+| Héctor Espinosa |1 |0 |2 |1 |1 | 
+| Carla Dacuña |1 |1 |2 |1 |1 | 
+| Pablo Pardo |0 |1 |1 |1 |1 | 
+| Álvaro Braojos |0 |1 |1 |1 |1 | 
+| Óscar Carrasco |0 |1 |1 |2 |1 | 
+| Alberto Calvo de Mora |0 |1 |1 |2 |0 | 
 
 
-**Horas:**56h · **Días:**11/8= 2d · **Coste:** 1400€
+**Horas:**28h · **Días:**7/8= 1d · **Coste:** 700€
 
 ### It19: CU17 
 
-R 5 · A 11 · D 24 · I 50 · P 12
+R 2 · A 6 · D 10 · I 10 · P 4
 - Es la base de otros CU (citas, listas de espera, pruebas), así que hay que modelarla bien y definir cómo lo usan los demás.
-- Implementación: unas 10 h por parámetro (modelo, persistencia, API del servidor y pantalla del cliente), de ahí las 50 h de I.
+- Implementación: unas 2 h por parámetro (modelo, persistencia, API del servidor y pantalla del cliente), de ahí las 10 h de I.
 - Pruebas: reglas de validación y combinaciones (por ejemplo, horarios que se solapan).
 
 | Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Héctor Espinosa | 1| 1| 4| 9| 2| 
-| Carla Dacuña | 1| 2| 4| 9| 2| 
-| Pablo Pardo | 1| 2| 4| 8| 2| 
-| Álvaro Braojos | 1| 2| 4| 8| 2| 
-| Óscar Carrasco | 1| 2| 4| 8| 2| 
-| Alberto Calvo de Mora | 0| 2| 4| 8| 2| 
+| Héctor Espinosa | 1| 1| 1| 2| 0| 
+| Carla Dacuña | 1| 1| 1| 2| 0| 
+| Pablo Pardo | 0| 1| 2| 2| 1| 
+| Álvaro Braojos | 0| 1| 2| 2| 1| 
+| Óscar Carrasco | 0| 1| 2| 1| 1| 
+| Alberto Calvo de Mora | 0| 1| 2| 1| 1| 
 
 
-**Horas:** 102h · **Días:** 18/8= 3d · **Coste:** 2550€
+**Horas:** 32h · **Días:** 7/8= 1d · **Coste:** 800€
 
 ### It20: CU18 
 
-R 3 · A 8 · D 18 · I 32 · P 9
+R 3 · A 5 · D 8 · I 12 · P 6
 - Hay que definir los roles (paciente, médico, personal administrativo, administrador) y lo qué puede hacer cada uno.
-- Es **transversal**: el diseño debe decidir cómo cada operación del servidor comprueba los permisos. Eso explica que D sea alto.
-- Implementación: unas 16 h para usuarios, roles y permisos con sus pantallas, y otras 16 h para aplicar las comprobaciones en el resto del sistema.
+- Es transversal: el diseño debe decidir cómo cada operación del servidor comprueba los permisos. Eso explica que D sea alto.
+- Implementación: unas 6 h para usuarios, roles y permisos con sus pantallas, y otras 6 h para aplicar las comprobaciones en el resto del sistema.
 - Pruebas: acceso permitido y denegado por rol en las operaciones principales.
 
 | Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Héctor Espinosa | 1| 1| 3| 5| 2| 
-| Carla Dacuña | 1| 1| 3| 5| 2| 
-| Pablo Pardo | 1| 1| 3| 5| 2|
-| Álvaro Braojos | 0| 1| 3| 5| 1| 
-| Óscar Carrasco | 0| 2| 3| 6| 1| 
-| Alberto Calvo de Mora | 0| 2| 3| 6| 1| 
+| Héctor Espinosa | 1| 0| 2| 2| 1| 
+| Carla Dacuña | 1| 1| 2| 2| 1| 
+| Pablo Pardo | 1| 1| 1| 2| 1|
+| Álvaro Braojos | 0| 1| 1| 2| 1| 
+| Óscar Carrasco | 0| 1| 1| 2| 1| 
+| Alberto Calvo de Mora | 0| 1| 1| 2| 1| 
 
 
-**Horas:** 70h · **Días:**14/8= 2d · **Coste:** 1750€
+**Horas:** 34h · **Días:**7/8= 1d · **Coste:** 850€
 
 ### It21: CU19 
 
-R 3 · A 8 · D 16 · I 30 · P 8
-- Hay que decidir qué eventos se registran (quién, qué, cuándo y sobre qué paciente) y cómo se registran **sin tocar cada CU a mano**.
-- Implementación: unas 15 h para el registro automático de eventos y otras 15 h para la consulta con filtros y su pantalla.
+R 3 · A 5 · D 8 · I 10 · P 4
+- Hay que decidir qué eventos se registran (quién, qué, cuándo y sobre qué paciente) y cómo se registran sin tocar cada CU a mano.
+- Implementación: unas 5 h para el registro automático de eventos y otras 5 h para la consulta con filtros y su pantalla.
 - Algo menor que roles porque el modelo es más simple, pero depende de engancharse a las operaciones de los demás CU.
 
 | Integrante | R | A | D | I | P | 
 |---|---|---|---|---|---|
-| Héctor Espinosa | 1| 1| 3| 5| 1| 
-| Carla Dacuña | 1| 1| 3| 5| 1| 
-| Pablo Pardo | 1| 1| 3| 5| 1| 
-| Álvaro Braojos | 0| 1| 3| 5| 1| 
-| Óscar Carrasco | 0| 2| 2| 5| 2| 
-| Alberto Calvo de Mora | 0| 2| 2| 5| 2| 
+| Héctor Espinosa | 1| 0| 2| 1| 1| 
+| Carla Dacuña | 1| 1| 2| 1| 1| 
+| Pablo Pardo | 1| 1| 1| 2| 1| 
+| Álvaro Braojos | 0| 1| 1| 2| 1| 
+| Óscar Carrasco | 0| 1| 1| 2| 0| 
+| Alberto Calvo de Mora | 0| 1| 1| 2| 0| 
 
 
-**Horas:** 65h · **Días:**13/8= 2d · **Coste:** 1625€
+**Horas:** 30h · **Días:**7/8= 1d · **Coste:** 750€
 
 ### It22: CU20 
 
