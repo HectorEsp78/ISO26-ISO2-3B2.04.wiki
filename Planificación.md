@@ -9,6 +9,9 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 - Fecha de terminación: 15/12
 - Equipo: 6 personas · Precio por hora: 25€
 
+Horas Reales en el siguiente enlace:
+
+
 
 ## Fases e iteraciones
 
