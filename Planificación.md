@@ -558,8 +558,8 @@ R 2 · A 4 · D 7 · I 4 · P 3
 
 ## Total del proyecto
 - **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 24 + 5 + 2= 31 dias
-- **Total horas:**  horas 
-- **Total coste:** € + 500€ (Inicio) + 1000€ (Transicion) = 21375€
+- **Total horas:** 566 horas 
+- **Total coste:** 14150€ + 500€ (Inicio) + 1000€ (Transicion) = 15650€
 
 
 ## Calendario y versiones
