@@ -552,14 +552,14 @@ R 2 · A 4 · D 7 · I 4 · P 3
 **Horas:** 20h · **Días:**6/8= 1d · **Coste:** 500€
 
 ### ItN: Transición
-**Días:** 10 · **Coste:** 2.000 €
+**Días:** 5 · **Coste:** 1.000 €
 
 ---
 
 ## Total del proyecto
-- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 29 + 5 + 10= 44 dias
-- **Total horas:** 735 horas 
-- **Total coste:** 18375€ + 1000€ (Inicio) + 2000€ (Transicion) = 21375€
+- **Total días** = Σ días de los CU + Fase Inicio (5) + Fase Transición (10)= 24 + 5 + 2= 31 dias
+- **Total horas:**  horas 
+- **Total coste:** € + 500€ (Inicio) + 1000€ (Transicion) = 21375€
 
 
 ## Calendario y versiones
