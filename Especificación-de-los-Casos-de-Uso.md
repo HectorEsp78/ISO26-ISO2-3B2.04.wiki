@@ -1,0 +1,48 @@
+# Especificación de casos de uso
+
+Recopilatorio de los documentos Word con la especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación. Los casos de uso aparecen en el orden de las iteraciones del [Plan de desarrollo (PUD)](Documentos-de-planificación).
+
+Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nombre `CUxx_Nombre_del_caso_de_uso.docx`.
+
+## Elaboración
+
+| It. | CU | Nombre | Actor | RF | Especificación |
+|:---:|---|---|---|---|:---:|
+| 1 | CU12 | Gestionar pacientes | Personal Administrativo | RF12 | Pendiente |
+| 2 | CU13 | Gestionar citas médicas | Personal Administrativo | RF13 | Pendiente |
+| 3 | CU06 | Solicitar prueba diagnóstica | Médicos | RF06 | Pendiente |
+| 4 | CU10 | Registrar realización de prueba | Médicos | RF10 | Pendiente |
+| 5 | CU09 | Gestionar informes | Médicos | RF09 | Pendiente |
+
+## Construcción
+
+| It. | CU | Nombre | Actor | RF | Especificación |
+|:---:|---|---|---|---|:---:|
+| 6 | CU01 | Gestionar citas | Pacientes | RF01 | Pendiente |
+| 7 | CU02 | Enviar notificación | Pacientes | RF02 | Pendiente |
+| 8 | CU03 | Consultar historial de pruebas | Pacientes | RF03 | Pendiente |
+| 9 | CU08 | Gestionar solicitudes de pruebas | Médicos | RF08 | Pendiente |
+| 10 | CU14 | Administrar agendas | Personal Administrativo | RF14 | Pendiente |
+| 11 | CU15 | Administrar listas de espera | Personal Administrativo | RF15 | Pendiente |
+| 12 | CU22 | Guardar estado de operaciones en curso | Personal Administrativo | RF22 | Pendiente |
+| 13 | CU04 | Registrar incidencias y encuestas | Pacientes | RF04 | Pendiente |
+| 14 | CU05 | Consultar pruebas de seguimiento | Pacientes | RF05 | Pendiente |
+| 15 | CU07 | Prescribir prueba de seguimiento | Médicos | RF07 | Pendiente |
+| 16 | CU11 | Consultar estadísticas | Médicos | RF11 | Pendiente |
+| 17 | CU16 | Generar informes operativos | Personal Administrativo | RF16 | Pendiente |
+| 18 | CU21 | Generar estadísticas globales | Administradores del Sistema | RF21 | Pendiente |
+| 19 | CU17 | Configurar parámetros del sistema | Administradores del Sistema | RF17 | Pendiente |
+| 20 | CU18 | Gestionar roles y permisos | Administradores del Sistema | RF18 | Pendiente |
+| 21 | CU19 | Auditar actividades | Administradores del Sistema | RF19 | Pendiente |
+| 22 | CU20 | Integrar sistemas hospitalarios | Administradores del Sistema | RF20 | Pendiente |
+| 23 | CU23 | Autenticarse | Todos los usuarios | RF23 | Pendiente |
+| 24 | CU24 | Crear copia de seguridad | Administradores del Sistema | RF24 | Pendiente |
+
+<!--
+Cuando exista el Word de un caso de uso, sustituir «Pendiente» por su enlace. Ejemplo para CU12:
+[Word](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU12_Gestionar_pacientes.docx)
+-->
+
+Ver también: [Requisitos y casos de uso](Requisitos-y-Casos-de-Uso) · [Documentos de planificación](Documentos-de-planificación)
+
+[← Volver al inicio](Home)
