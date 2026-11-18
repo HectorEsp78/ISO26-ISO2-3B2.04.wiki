@@ -18,3 +18,4 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 | [Actas](Actas-de-reuniones) | Una por reunión, con decisiones y compromisos |
 | [Planificación](Documentos-de-planificación) | Requisitos, casos de uso, PUD, decisiones, gestión de la configuración y gestión de la calidad (PDF) |
 | [Tecnologías utilizadas](Tecnologías-utilizadas) | Cliente JavaFX, servidor Java, MySQL, Maven, JUnit, GitHub y demás herramientas |
+| [Especificación de los Casos de Uso](Especificación-de-los-Casos-de-Uso) | Especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación |
