@@ -34,31 +34,31 @@
 ## Diagrama general de casos de uso – Servidor
 ## Casos de uso priorizados
 
-| CU | RF | Prioridad | Fase | It. | Horas estimadas | Fase PUD |
-|---|---|---|---|---|---|---|
-| CU01 | RF01 | Alta | 2 | 6 | 12 | Construcción |
-| CU02 | RF02 | Alta | 2 | 7 | 16 | Construcción |
-| CU03 | RF03 | Alta | 2 | 8 | 8 | Construcción |
-| CU04 | RF04 | Media | 3 | 13 | 10 | Construcción |
-| CU05 | RF05 | Media | 3 | 14 | 14 | Construcción |
-| CU06 | RF06 | Alta | 1 | 3 | 29 | Elaboración |
-| CU07 | RF07 | Media | 3 | 15 | 24 | Construcción |
-| CU08 | RF08 | Media | 2 | 9 | 30 | Construcción |
-| CU09 | RF09 | Alta | 1 | 5 | 35 | Elaboración |
-| CU10 | RF10 | Alta | 1 | 4 | 21 | Elaboración |
-| CU11 | RF11 | Baja | 3 | 16 | 26 | Construcción |
-| CU12 | RF12 | Alta | 1 | 1 | 20 | Elaboración |
-| CU13 | RF13 | Alta | 1 | 2 | 25 | Elaboración |
-| CU14 | RF14 | Media | 2 | 10 | 22 | Construcción |
-| CU15 | RF15 | Media | 2 | 11 | 24 | Construcción |
-| CU16 | RF16 | Baja | 3 | 17 | 24 | Construcción |
-| CU17 | RF17 | Baja | 3 | 19 | 32 | Construcción |
-| CU18 | RF18 | Baja | 3 | 20 | 34 | Construcción |
-| CU19 | RF19 | Baja | 4 | 21 | 30 | Construcción |
-| CU20 | RF20 | Baja | 4 | 22 | 35 | Construcción |
-| CU21 | RF21 | Baja | 3 | 18 | 28 | Construcción |
-| CU22 | RF22 | Media | 2 | 12 | 31 | Construcción |
-| CU23 | RF23 | Baja | 4 | 23 | 16 | Construcción |
-| CU24 | RF24 | Baja | 4 | 24 | 20 | Construcción |
+| CU | RF | Prioridad | Fase | It. | Horas estimadas | Fase PUD | Responsable |
+|---|---|---|---|---|---|---|---|
+| CU01 | RF01 | Alta | 2 | 6 | 12 | Construcción | Óscar Carrasco Ramírez |
+| CU02 | RF02 | Alta | 2 | 7 | 16 | Construcción | Carla Dacuña Fernández |
+| CU03 | RF03 | Alta | 2 | 8 | 8 | Construcción | Álvaro Braojos Martín |
+| CU04 | RF04 | Media | 3 | 13 | 10 | Construcción | Alberto Calvo de Mora Riballo |
+| CU05 | RF05 | Media | 3 | 14 | 14 | Construcción | Pablo Pardo Sánchez |
+| CU06 | RF06 | Alta | 1 | 3 | 29 | Elaboración | Pablo Pardo Sánchez |
+| CU07 | RF07 | Media | 3 | 15 | 24 | Construcción | Óscar Carrasco Ramírez |
+| CU08 | RF08 | Media | 2 | 9 | 30 | Construcción | Héctor Espinosa Navarro |
+| CU09 | RF09 | Alta | 1 | 5 | 35 | Elaboración | Carla Dacuña Fernández |
+| CU10 | RF10 | Alta | 1 | 4 | 21 | Elaboración | Alberto Calvo de Mora Riballo |
+| CU11 | RF11 | Baja | 3 | 16 | 26 | Construcción | Álvaro Braojos Martín |
+| CU12 | RF12 | Alta | 1 | 1 | 20 | Elaboración | Héctor Espinosa Navarro |
+| CU13 | RF13 | Alta | 1 | 2 | 25 | Elaboración | Álvaro Braojos Martín |
+| CU14 | RF14 | Media | 2 | 10 | 22 | Construcción | Pablo Pardo Sánchez |
+| CU15 | RF15 | Media | 2 | 11 | 24 | Construcción | Óscar Carrasco Ramírez |
+| CU16 | RF16 | Baja | 3 | 17 | 24 | Construcción | Héctor Espinosa Navarro |
+| CU17 | RF17 | Baja | 3 | 19 | 32 | Construcción | Alberto Calvo de Mora Riballo |
+| CU18 | RF18 | Baja | 3 | 20 | 34 | Construcción | Óscar Carrasco Ramírez |
+| CU19 | RF19 | Baja | 4 | 21 | 30 | Construcción | Pablo Pardo Sánchez |
+| CU20 | RF20 | Baja | 4 | 22 | 35 | Construcción | Álvaro Braojos Martín |
+| CU21 | RF21 | Baja | 3 | 18 | 28 | Construcción | Carla Dacuña Fernández |
+| CU22 | RF22 | Media | 2 | 12 | 31 | Construcción | Alberto Calvo de Mora Riballo |
+| CU23 | RF23 | Baja | 4 | 23 | 16 | Construcción | Carla Dacuña Fernández |
+| CU24 | RF24 | Baja | 4 | 24 | 20 | Construcción | Héctor Espinosa Navarro |
 
 ![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
