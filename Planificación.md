@@ -13,8 +13,7 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 - Equipo: 6 personas · Precio por hora: 25€
 
 Horas Reales en el siguiente enlace:
-
-https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_es/Documents/[Horas_reales_2_ISO2.xlsx](https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_es/Documents/Horas_reales_2_ISO2.xlsx?d=wcd85c3c9ac2e4128a53676aba44145a4&csf=1&web=1&e=MQnbIA)?d=wcd85c3c9ac2e4128a53676aba44145a4&csf=1&web=1&e=MQnbIA
+https://pruebasaluuclm-my.sharepoint.com/:x:/g/personal/alberto_calvo3_alu_uclm_es/IQDJw4XNLqwoQaU2dqukQUWkAS-jLp2F_E0nePucGCq378M?e=XbhMB8
 
 ## Cambio de planificación: un caso de uso por persona e iteración
 
