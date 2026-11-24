@@ -14,7 +14,7 @@ https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a7992
 
 Horas Reales en el siguiente enlace:
 
-https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_es/Documents/Horas%20ISO%202026.xlsx?d=w1392022da95c494abfb75d0cf707a035&csf=1&web=1&e=5XB2wJ
+https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_es/Documents/[Horas_reales_2_ISO2.xlsx](https://pruebasaluuclm-my.sharepoint.com/:x:/r/personal/alberto_calvo3_alu_uclm_es/Documents/Horas_reales_2_ISO2.xlsx?d=wcd85c3c9ac2e4128a53676aba44145a4&csf=1&web=1&e=MQnbIA)?d=wcd85c3c9ac2e4128a53676aba44145a4&csf=1&web=1&e=MQnbIA
 
 ## Cambio de planificación: un caso de uso por persona e iteración
 
