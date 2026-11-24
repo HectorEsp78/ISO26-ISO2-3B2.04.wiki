@@ -16,4 +16,4 @@
 ## Problema 3
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-|  |  |  |
+| [Repositorio Problema 3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3) |  |  |
