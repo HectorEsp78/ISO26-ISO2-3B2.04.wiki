@@ -8,7 +8,7 @@
 ## Problema 1
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 1] (https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1.git) |  |  |
+| [Repositorio Problema 1](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1.git) |  |  |
 ## Problema 2
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
