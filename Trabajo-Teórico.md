@@ -1,9 +1,17 @@
 ## Parejas
 |  | Integrante 1 | Integrante 2 |
 |---|---|---|
-| Problema 1 | Óscar Carrasco Ramírez | Carla Dacuña Fernández |
-| Problema 2 | Héctor Espinosa Navarro | Pablo Pardo Sánchez |
-| Problema 3 | Alberto Calvo De Mora Riballo | Álvaro Braojos Martín |
+| Pareja 1 | Óscar Carrasco Ramírez | Carla Dacuña Fernández |
+| Pareja 2 | Héctor Espinosa Navarro | Pablo Pardo Sánchez |
+| Pareja 3 | Alberto Calvo De Mora Riballo | Álvaro Braojos Martín |
+
+##Reparto
+|  | Pareja 1 | Pareja 2 | Pareja 3 |
+|---|---|---|
+| Problema 1 | Paso 1 (Implementa el programa) | Paso 2 (Ejercicio Teórico) | Paso 3 (Prácticas Laboratorio) |
+| Problema 2 | Paso 3 (Prácticas Laboratorio) | Paso 1 (Implementa el programa) | Paso 2 (Ejercicio Teórico) |
+| Problema 3 | Paso 2 (Ejercicio Teórico) | Paso 3 (Prácticas Laboratorio) | Paso 1 (Implementa el programa) |
+
 # Problemas
 ## Problema 1
 | Repositorio | Casos de Prueba | Informes de Testing |
