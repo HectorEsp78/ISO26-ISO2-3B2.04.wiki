@@ -4,7 +4,7 @@
 > **Planificación actualizada el 23/11/2026 (v2.0).** El Plan de desarrollo (PUD) v1.2 del 17/11/2026 queda **DESACTUALIZADO**. La planificación vigente es la de esta página, la hoja [Planificacion_del_Proyecto.xlsx](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/planificacion/Planificacion_del_Proyecto.xlsx) (actualizada) y el documento [Nueva_Planificacion_PUD.docx](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/planificacion/Nueva_Planificacion_PUD.docx) ([PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/planificacion/Nueva_Planificacion_PUD.pdf)).
 
 ## Restricciones del proyecto
-https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a79922f4b7074e0255b/docs/Restricciones_del_proyecto.pdf
+[Restricciones del proyecto](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/f1fe3393d97f6bdbf5d34a79922f4b7074e0255b/docs/Restricciones_del_proyecto.pdf)
 - Coste It0: 1000€
 - Coste ItN: 2000€
 - Dedicación: 40 (Horas/Semana)
