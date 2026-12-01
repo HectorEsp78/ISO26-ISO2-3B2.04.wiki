@@ -8,3 +8,4 @@
 | 4 | 10/11/2026 | Cuarta reunión |  [Acta 04](Acta-4)|
 | 5 | 17/11/2026 | Quinta reunión | [Acta 05](Acta-5)|
 | 6 | 24/11/2026 | Sexta reunión | [Acta 06](Acta-6)|
+| 7 | 01/12/2026 | Séptima reunión | [Acta 07](Acta-7)|
