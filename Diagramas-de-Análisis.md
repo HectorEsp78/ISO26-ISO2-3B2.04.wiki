@@ -50,4 +50,17 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ## CU13 · Gestionar citas médicas
 
-(Sección de su responsable)
+**Responsable:** Álvaro · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+![Secuencia de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.puml)
+
