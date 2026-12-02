@@ -33,19 +33,27 @@ Diseño del caso de uso CU09 Gestionar informes. Documento completo: [CU09_Disen
 #### Diagrama de clases de diseño
 ![CU09 Diagrama de clases de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.png?raw=true)
 
+Código PlantUML: [CU09_Diseno_Clases.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.puml)
+
 #### Diagramas de secuencia de diseño
 
 **Crear informe**
 
 ![CU09 Diseño: secuencia crear](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.png?raw=true)
 
+Código PlantUML: [CU09_Diseno_Secuencia_crear.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.puml)
+
 **Finalizar informe**
 
 ![CU09 Diseño: secuencia finalizar](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.png?raw=true)
 
+Código PlantUML: [CU09_Diseno_Secuencia_finalizar.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.puml)
+
 **Subir y ver imágenes diagnósticas**
 
 ![CU09 Diseño: secuencia imagen](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.png?raw=true)
+
+Código PlantUML: [CU09_Diseno_Secuencia_imagen.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.puml)
 
 #### Mockups
 
@@ -53,10 +61,16 @@ Diseño del caso de uso CU09 Gestionar informes. Documento completo: [CU09_Disen
 
 ![CU09 Mockup búsqueda](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.png?raw=true)
 
+Código PlantUML: [CU09_Mockup_Busqueda.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.puml)
+
 **Formulario de informe**
 
 ![CU09 Mockup formulario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.png?raw=true)
 
+Código PlantUML: [CU09_Mockup_Formulario.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.puml)
+
 **Visor de imágenes**
 
 ![CU09 Mockup visor](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.png?raw=true)
+
+Código PlantUML: [CU09_Mockup_Visor.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.puml)
