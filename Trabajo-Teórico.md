@@ -16,7 +16,7 @@
 ## Problema 1
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 1](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1.git) | [Casos de prueba P1 (PDF)](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/blob/develop/ISO2-2026-GrupoB04-Testing-P1.pdf) |  |
+| [Repositorio Problema 1](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1.git) | [Casos de prueba P1 (PDF)](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/blob/develop/ISO2-2026-GrupoB04-Testing-P1.pdf) | 103 tests, 0 fallos · cobertura 99 % instrucciones, 100 % ramas · [Informe JaCoCo](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/tree/hotfix/informes/jacoco) · [Informe Surefire](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/tree/hotfix/informes/surefire) |
 ## Problema 2
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
