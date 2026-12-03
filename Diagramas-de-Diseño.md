@@ -26,6 +26,28 @@ Diagramas de clases de diseño (con interfaces y DTO), diagramas de secuencia de
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.puml)
 
+## CU10 · Registrar Pruebas
+
+**Responsable:** Alberto · **Iteración:** 4 · **Issue:** #45 
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+![Secuencia de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.puml)
+
 ## CU09 · Gestionar informes
 
 Diseño del caso de uso CU09 Gestionar informes. Documento completo: [CU09_Diseno.md](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU09/CU09_Diseno.md) (capas, SOLID, reutilización y trazabilidad).
