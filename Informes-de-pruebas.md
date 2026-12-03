@@ -285,6 +285,269 @@ Las 2 ramas sin cubrir de `PacienteService` son los casos en que `dao.actualizar
 ### 4.4 Defectos / No conformidades detectadas
 - Ninguno: los 67 casos aprobados pasaron en verde a la primera, sin tocar código de producción.
 
-### 4.5 Rutas a los informes HTML generados
-- **Surefire:** `servidor/target/reports/surefire.html` y `cliente/target/reports/surefire.html`
-- **JaCoCo:** `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
+# Informe de pruebas — CU09: Gestionar informes
+
+- **Caso de uso:** CU09 — Gestionar informes (`RF09`)
+- **Responsable de las pruebas:** Óscar Carrasco Ramírez. Implementación del CU09: Carla Dacuña Fernández (DEC-052, DEC-096).
+- **Módulos probados:** `comun`, `servidor`, `cliente` *(excluyendo `es.uclm.esi.iso2.cliente.presentacion` según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-03
+- **Rama / PR:** `feature/C09-pruebas` · PR #87 · issue #40
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU09/CU09_Gestionar_informes.pdf`
+- Decisiones aplicables: `DEC-033`, `DEC-035`, `DEC-052`, `DEC-053`, `DEC-055`, `DEC-058`, `DEC-060`, `DEC-068`, `DEC-069`, `DEC-070`, `DEC-071`, `DEC-072`, `DEC-073`, `DEC-093`, `DEC-096`
+- Clases bajo prueba:
+  - `comun`: `ValidadorInforme`, `FormatoImagen`, `Informe`, `ImagenDiagnostica`, `EstadoInforme`, `ErrorInforme`, `ProtocoloInformes`
+  - `servidor`: `InformeService`, `InformeDAO`, `AlmacenImagenesEnDisco`, `AlmacenImagenesEnMemoria`, `InformeException`, `NotificadorSimulado`, `OperacionesInformes`
+  - `cliente`: `GestorInformesCliente`, `MensajesErrorInformes`, `ResultadoInformes`, `ServicioInformesEnMemoria`, `ServicioInformesSocket`, `FabricaServicioInformes`, `ExcepcionInformes`, `FiltroInformes`
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación 1: Validación de dominio (`ValidadorInforme`, `FormatoImagen`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `hallazgos` | `CEV-1`: texto no vacío tras normalizar (con/sin espacios extremos, `;`, `\n`, `\`) | `AVL-V1`: longitud = 1 carácter<br>`AVL-V2`: longitud = 4000 caracteres | `CEI-1`: `null`, `""` o solo espacios | `AVL-I1`: longitud = 4001 caracteres |
+| `conclusion` | `CEV-2`: texto no vacío tras normalizar | `AVL-V3`: longitud = 1 carácter<br>`AVL-V4`: longitud = 1000 caracteres | `CEI-2`: `null`, `""` o solo espacios | `AVL-I2`: longitud = 1001 caracteres |
+| `nombre` (fichero imagen) | `CEV-3`: nombre sin `/` ni `\` (con/sin espacios extremos) | `AVL-V5`: longitud = 1 carácter<br>`AVL-V6`: longitud = 100 caracteres | `CEI-3`: `null`, `""` o solo espacios<br>`CEI-4`: contiene `/` o `\` (p. ej. `../rx.png`, `a\b.png`) | `AVL-I3`: longitud = 101 caracteres |
+| `formato` / extensión | `CEV-4`: `JPG` (`.jpg` / `.jpeg`, insensible a mayúsculas)<br>`CEV-5`: `PNG` (`.png`, insensible a mayúsculas) | — | `CEI-5`: `null` o extensión no permitida (`.gif`, `.dcm`, sin extensión) | — |
+| `tamano` / `contenido` (bytes) | `CEV-6`: tamaño intermedio en `(1, 5 242 880)` | `AVL-V7`: 1 byte<br>`AVL-V8`: 5 MB (`5 242 880` bytes, `DEC-068`) | `CEI-6`: contenido `null` | `AVL-I4`: 0 bytes o negativo (`-1`)<br>`AVL-I5`: 5 MB + 1 (`5 242 881` bytes) |
+
+#### Operación 2: Creación de informe — Flujo 6.1 (`InformeService.crearInforme`, `InformeDAO`, `GestorInformesCliente.crear`, `ServicioInformesEnMemoria.crear`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idMedico` (`DEC-072`, RN-09) | `CEV-7`: identificador válido (con/sin espacios extremos) | `AVL-V9`: longitud = 1 carácter<br>`AVL-V10`: longitud = 20 caracteres | `CEI-7`: `null`, `""` o solo espacios | `AVL-I6`: longitud = 21 caracteres |
+| `idPrueba` (entrada) | `CEV-8`: entero positivo (`> 0`) | `AVL-V11`: `1` (entero positivo mínimo) | `CEI-8`: `null`, vacío o no numérico (`"abc"`) | `AVL-I7`: `0` o negativo (`-4`) en cliente |
+| Estado previo de la prueba (CU10 / BD) | `CEV-9`: prueba existente, `REALIZADA`, del médico y sin informe previo | — | `CEI-9`: prueba inexistente (FA-02)<br>`CEI-10`: prueba no realizada / `CANCELADA` (RN-01, FA-02)<br>`CEI-11`: prueba de paciente de otro médico (RN-02, FA-03)<br>`CEI-12`: ya existe informe para la prueba (RN-03, FA-04) | — |
+| `hallazgos`, `conclusion` | Reutiliza `CEV-1`, `CEV-2` | Reutiliza `AVL-V1..V4` | Reutiliza `CEI-1`, `CEI-2` | Reutiliza `AVL-I1`, `AVL-I2` |
+
+#### Operación 3: Edición y finalización de informe — Flujos 6.3 y 6.5 (`editarInforme`, `finalizarInforme`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idInforme` / `informe` | `CEV-10`: identificador de informe existente | — | `CEI-13`: `null` (servidor o cliente) | — |
+| Propiedad y estado del informe | `CEV-11`: informe del médico en estado `BORRADOR` (RN-05) | — | `CEI-14`: informe inexistente (FA-07)<br>`CEI-15`: informe de otro médico (RN-02, FA-03)<br>`CEI-16`: informe en estado `FINALIZADO` (RN-05, RN-06, FA-07) | — |
+| `hallazgos`, `conclusion` (edición) | Reutiliza `CEV-1`, `CEV-2` | Reutiliza `AVL-V1..V4` | Reutiliza `CEI-1`, `CEI-2` (FA-06) | Reutiliza `AVL-I1`, `AVL-I2` (FA-06) |
+| Servicio de notificaciones (CU02) | `CEV-12`: notificador disponible (RN-06)<br>`CEV-13`: notificador falla / lanza excepción (FA-11: finaliza igualmente) | — | — | — |
+
+#### Operación 4: Búsqueda y consulta de informes — Flujo 6.2 (`buscarInformes`, `obtenerInforme`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idMedico` | Reutiliza `CEV-7` | Reutiliza `AVL-V9`, `AVL-V10` | Reutiliza `CEI-7` | Reutiliza `AVL-I6` |
+| `dni` (filtro) | `CEV-14`: `null` / vacío (sin filtro)<br>`CEV-15`: DNI/NIE válido (mayúsculas o minúsculas/espacios, `DEC-055`) | — | `CEI-17`: DNI/NIE con formato o letra incorrectos | — |
+| `idPrueba` (filtro) | `CEV-16`: `null` / vacío (sin filtro)<br>`CEV-17`: entero positivo válido | — | `CEI-18`: texto no numérico o `≤ 0` | — |
+| `desde`, `hasta` (rango de fechas) | `CEV-18`: ambos `null` (sin filtro)<br>`CEV-19`: `desde < hasta` | `AVL-V12`: `desde == hasta` (día completo inclusivo)<br>`AVL-V13`: solo `desde` o solo `hasta` | `CEI-19`: fecha mal formada en protocolo (`"ayer"`) | `AVL-I8`: `desde > hasta` (`hasta = desde - 1 día`) |
+| `estado` (filtro) | `CEV-20`: `null` / vacío (sin filtro)<br>`CEV-21`: `BORRADOR`<br>`CEV-22`: `FINALIZADO` | — | `CEI-20`: estado desconocido en protocolo (`"PENDIENTE"`) | — |
+| Conjunto de resultados | `CEV-23`: ≥ 1 informe del médico (ordenado del más reciente al más antiguo; ocultando informes ajenos)<br>`CEV-24`: 0 coincidencias (FA-05) | — | — | — |
+
+#### Operación 5: Gestión de imágenes diagnósticas — Flujos 6.4 y 6.2 paso 4 (`adjuntarImagen`, `listarImagenes`, `obtenerImagen`, `AlmacenImagenes*`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idPrueba` / `idImagen` y propiedad | `CEV-25`: prueba `REALIZADA` del médico (adjuntar/listar) o imagen existente de prueba del médico | — | Reutiliza `CEI-8..11` (prueba nula, inexistente, no realizada o ajena)<br>`CEI-21`: `idImagen` `null` o inexistente | — |
+| Datos de imagen (`nombre`, `formato`, `contenido`) | Reutiliza `CEV-3..6` | Reutiliza `AVL-V5..V8` | Reutiliza `CEI-3..6` | Reutiliza `AVL-I3..I5` |
+| Estado del almacén físico (`IAlmacenImagenes`) | `CEV-26`: fichero accesible en disco/memoria (`<id>.<ext>`) | — | `CEI-22`: fallo de E/S al guardar (rollback de la fila en BD, `DEC-071`)<br>`CEI-23`: fichero ausente/borrado al leer (FA-09, CA-10) | — |
+
+#### Operación 6: Protocolo, sockets y fábrica (`ProtocoloInformes`, `OperacionesInformes`, `ServicioInformesSocket`, `FabricaServicioInformes`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Mensajes del protocolo (`DEC-070`) | `CEV-27`: petición y respuesta bien formadas (con escape `;`, `\n`, `\` y Base64) | `AVL-V14`: lista vacía (`OK;0`) | `CEI-24`: número de argumentos incorrecto (`PETICION_NO_VALIDA`)<br>`CEI-25`: Base64 corrupto o respuesta que incumple protocolo (`RESPUESTA_NO_VALIDA`) | `AVL-I9`: contador negativo (`-1`) en respuesta de lista |
+| Conexión TCP (`ServicioInformesSocket`) | `CEV-28`: servidor escuchando y respondiendo | — | `CEI-26`: servidor no disponible o cierre sin respuesta (FA-12 → `SIN_CONEXION`) | — |
+| Configuración (`FabricaServicioInformes`) | `CEV-29`: modo `socket` (defecto o personalizado)<br>`CEV-30`: modo `memoria` | `AVL-V15`: puerto = `1`<br>`AVL-V16`: puerto = `65535` | `CEI-27`: modo desconocido (`"nube"`) o puerto no numérico (`"abc"`) | `AVL-I10`: puerto = `0`<br>`AVL-I11`: puerto = `65536` |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01 / FA-02 / CA-03:** Solo se puede crear informe y adjuntar imagen sobre una prueba existente y en estado `REALIZADA`.
+- **RN-02 / FA-03 / CA-04:** Un médico solo puede operar sobre pruebas e informes de sus propios pacientes; los informes ajenos no se muestran ni se revela su existencia.
+- **RN-03 / FA-04 / CA-05:** Solo puede existir un informe vigente por prueba (`INFORME_YA_EXISTE` con el identificador del informe existente, garantizado también con `UNIQUE` en BD).
+- **RN-04 / FA-01 / FA-06 / CA-02:** Hallazgos (1..4000) y conclusión (1..1000) son obligatorios y respetan su longitud máxima; ante fallo no se modifica nada y se señala el campo.
+- **RN-05 / FA-07 / CA-06:** Solo se puede editar un informe en estado `BORRADOR` conservando su identificador; uno `FINALIZADO` devuelve `INFORME_NO_EDITABLE`.
+- **RN-06 / FA-10 / FA-11 / CA-07:** Finalizar es irreversible, asigna `fechaFinalizacion` y solicita aviso a CU02; si CU02 falla, el informe queda `FINALIZADO` igualmente.
+- **RN-07 / FA-08 / CA-08 (`DEC-068`):** Las imágenes solo pueden ser `JPG` o `PNG` de entre 1 byte y 5 MB (`5 242 880` bytes), con nombre de 1..100 caracteres sin `/` ni `\`.
+- **RN-08 / FA-09 / CA-10 (`DEC-071`):** La imagen pertenece a la prueba y se guarda como `<idImagen>.<ext>` fuera de BD; ante fallo de disco se revierte la fila en BD, y si falta el fichero al leer se devuelve `IMAGEN_NO_DISPONIBLE` sin impedir el resto de la consulta.
+- **RN-09 (`DEC-072`):** Identificación provisional del médico (1..20 caracteres) como primer campo de cada petición.
+- **FA-05 / CA-09 / FA-12 / CA-11 / CA-12:** Búsqueda combinable ordenada por fecha descendente, aviso sin coincidencias, comunicación exclusiva por sockets TCP y gestión de `SIN_CONEXION`.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos (20 casos válidos), y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros (42 casos inválidos/excepción), totalizando 62 casos de prueba trazables (`CP-CU09-01` a `CP-CU09-62`).
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU09-01` | `ValidadorInforme.validarTextos` (+ `normalizar`) | — | `hallazgos = "  Hallazgo; con\nsalto  "`, `conclusion = " Normal "` | `CEV-1`, `CEV-2` | Normaliza sin espacios extremos; `Optional.empty()` |
+| `CP-CU09-02` | `ValidadorInforme.validarTextos` | — | `hallazgos = "a"` (1 car.), `conclusion = "b"` (1 car.) | `AVL-V1`, `AVL-V3` | `Optional.empty()` |
+| `CP-CU09-03` | `ValidadorInforme.validarTextos` | — | `hallazgos = 4000 car.`, `conclusion = 1000 car.` | `AVL-V2`, `AVL-V4` | `Optional.empty()` |
+| `CP-CU09-04` | `ValidadorInforme.validarImagen` + `FormatoImagen` | — | `nombre = "torax.JPG"` (y `"rx.jpeg"`), `formato = JPG`, `tamano = 1024` | `CEV-3`, `CEV-4`, `CEV-6` | Formato `JPG` deducido; `Optional.empty()` |
+| `CP-CU09-05` | `ValidadorInforme.validarImagen` + `FormatoImagen` | — | `nombre = "x"` (1 car.) / `"a.png"`, `formato = PNG`, `tamano = 1` | `AVL-V5`, `CEV-5`, `AVL-V7` | Formato `PNG` deducido; `Optional.empty()` |
+| `CP-CU09-06` | `ValidadorInforme.validarImagen` | — | `nombre = 100 car.`, `formato = JPG`, `tamano = 5 242 880` | `AVL-V6`, `CEV-4`, `AVL-V8` | `Optional.empty()` |
+| `CP-CU09-07` | `InformeService.crearInforme` / `GestorInformesCliente.crear` | Prueba `1` `REALIZADA` de `MEDICO1`, sin informe previo | `idMedico = " MEDICO1 "`, `idPrueba = 1`, `hallazgos = "  Sin hallazgos; OK\nL2  "`, `conclusion = "Normal"` | `CEV-7`, `CEV-8`, `CEV-9`, `AVL-V11`, `CEV-1`, `CEV-2` | Crea informe `BORRADOR`, `dni` copiado (`12345678Z`), `fechaCreacion` fijada, `fechaFinalizacion = null`, persistido en BD |
+| `CP-CU09-08` | `InformeService.crearInforme` | Prueba `1` `REALIZADA` del médico `"M"`, sin informe | `idMedico = "M"` (1 car.), `idPrueba = 1`, `hallazgos = "h"`, `conclusion = "c"` | `AVL-V9`, `CEV-8`, `CEV-9`, `AVL-V1`, `AVL-V3` | Crea informe `BORRADOR` con `idMedico = "M"` |
+| `CP-CU09-09` | `InformeService.crearInforme` | Prueba `1` `REALIZADA` del médico de 20 car., sin informe | `idMedico = "M"*20`, `idPrueba = 1`, `hallazgos = "h"*4000`, `conclusion = "c"*1000` | `AVL-V10`, `CEV-8`, `CEV-9`, `AVL-V2`, `AVL-V4` | Crea informe `BORRADOR` con longitudes máximas |
+| `CP-CU09-10` | `InformeService.editarInforme` / `GestorInformesCliente.editar` | Informe `BORRADOR` existente de `MEDICO1` | `idInforme` existente, `hallazgos = "  Actualizado  "`, `conclusion = "Nueva conclusión"` | `CEV-10`, `CEV-11`, `CEV-1`, `CEV-2` | Actualiza textos conservando `id`, `idPrueba`, `dni`, `fechaCreacion` y estado `BORRADOR` |
+| `CP-CU09-11` | `InformeService.finalizarInforme` / `GestorInformesCliente.finalizar` | Informe `BORRADOR` de `MEDICO1`; notificador disponible | `idMedico = "MEDICO1"`, `idInforme` existente | `CEV-10`, `CEV-11`, `CEV-12` | Pasa a `FINALIZADO`, asigna `fechaFinalizacion`, invoca `avisarInformeDisponible(dni, id)` |
+| `CP-CU09-12` | `InformeService.finalizarInforme` | Informe `BORRADOR` de `MEDICO1`; notificador lanza excepción | `idMedico = "MEDICO1"`, `idInforme` existente | `CEV-10`, `CEV-11`, `CEV-13` | Queda `FINALIZADO` con `fechaFinalizacion` pese al fallo de CU02 (FA-11) |
+| `CP-CU09-13` | `InformeService.buscarInformes` + `obtenerInforme` / `GestorInformesCliente.buscar` | 2 informes de `MEDICO1` (en `T1` y `T2`) y 1 de `OTRO_MEDICO` | Sin filtros (`dni = null`, `idPrueba = null`, `desde = null`, `hasta = null`, `estado = null`) | `CEV-7`, `CEV-14`, `CEV-16`, `CEV-18`, `CEV-20`, `CEV-23` | Devuelve solo los 2 de `MEDICO1` ordenados del más reciente al más antiguo; `obtenerInforme` devuelve el propio |
+| `CP-CU09-14` | `InformeService.buscarInformes` / `ServicioInformesEnMemoria.buscar` | 2 informes de `MEDICO1` (prueba `1` `BORRADOR` DNI `12345678Z`, prueba `2` `FINALIZADO` DNI `X1234567L`) | `dni = " 12345678z "` (minúsculas/espacios), `idPrueba = 1`, `desde = T1-1d`, `hasta = T1+1d`, `estado = BORRADOR` | `CEV-15`, `CEV-17`, `CEV-19`, `CEV-21`, `CEV-23` | Normaliza DNI a mayúsculas y devuelve únicamente el informe de la prueba `1` |
+| `CP-CU09-15` | `InformeService.buscarInformes` / `InformeDAO.buscar` | Informe `FINALIZADO` creado el día `D` a las `18:30` | `desde = D`, `hasta = D`, `estado = FINALIZADO`, resto sin filtro | `AVL-V12`, `CEV-22`, `CEV-23` | Devuelve el informe del día `D` (rango inclusivo de día completo) |
+| `CP-CU09-16` | `InformeService.buscarInformes` / `GestorInformesCliente.buscar` | Informes creados el día `D` | `desde = D+1 día`, resto sin filtro | `AVL-V13`, `CEV-24`, `AVL-V14` | Lista vacía; en cliente mensaje `"No hay informes que cumplan los filtros."` (FA-05) |
+| `CP-CU09-17` | `InformeService.adjuntarImagen` + `listarImagenes` + `obtenerImagen` + `AlmacenImagenesEnDisco` | Prueba `1` `REALIZADA` de `MEDICO1`; almacén en disco | `nombre = " torax.png "`, `formato = PNG`, `contenido = {1,2,3,4,5}` | `CEV-25`, `CEV-3`, `CEV-5`, `CEV-6`, `CEV-26` | Crea fichero `<id>.png` en disco, `listarImagenes` devuelve metadatos en orden de alta, `obtenerImagen` devuelve bytes exactos |
+| `CP-CU09-18` | `InformeService.adjuntarImagen` + `listarImagenes` | Pruebas `1` y `2` `REALIZADA` de `MEDICO1` sin imágenes | En prueba `1`: JPG 1 byte (`AVL-V7`) y JPG 5 MB (`AVL-V8`); listar prueba `2` | `CEV-25`, `CEV-4`, `AVL-V7`, `AVL-V8`, `AVL-V14` | Ambas imágenes se guardan con tamaño `1` y `5 242 880`; `listarImagenes(2)` devuelve lista vacía |
+| `CP-CU09-19` | `ProtocoloInformes` + `OperacionesInformes` + `ServicioInformesSocket` + `Servidor` + `FabricaServicioInformes` | Servidor real en puerto efímero + H2 + disco | Peticiones crear/editar/finalizar/buscar/subir/obtener con `;`, `\n`, `\` y Base64; fábrica modo `socket` puerto `1` | `CEV-27`, `CEV-28`, `CEV-29`, `AVL-V15` | Ida y vuelta exacta por sockets TCP (`CA-11`, `CA-12`); fábrica crea `ServicioInformesSocket` con puerto `1` |
+| `CP-CU09-20` | `FabricaServicioInformes.crear` | — | Propiedades `modo = memoria` y `modo = socket` con `puerto = 65535` | `CEV-30`, `AVL-V16` | Crea `ServicioInformesEnMemoria` y `ServicioInformesSocket` en puerto `65535` respectivamente |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU09-21` | `ValidadorInforme.validarTextos` / `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `hallazgos = null` / `""` / `"   "`, `conclusion = "Normal"` | `CEI-1` (RN-04, FA-01, CA-02) | `CAMPO_OBLIGATORIO` (`hallazgos`); no persiste |
+| `CP-CU09-22` | `ValidadorInforme.validarTextos` / `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `hallazgos = "a"*4001`, `conclusion = "Normal"` | `AVL-I1` (RN-04) | `CAMPO_NO_VALIDO` (`hallazgos`); no persiste |
+| `CP-CU09-23` | `ValidadorInforme.validarTextos` / `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `hallazgos = "Normal"`, `conclusion = null` / `""` / `"  "` | `CEI-2` (RN-04, FA-01, CA-02) | `CAMPO_OBLIGATORIO` (`conclusion`); no persiste |
+| `CP-CU09-24` | `ValidadorInforme.validarTextos` / `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `hallazgos = "Normal"`, `conclusion = "a"*1001` | `AVL-I2` (RN-04) | `CAMPO_NO_VALIDO` (`conclusion`); no persiste |
+| `CP-CU09-25` | `ValidadorInforme.validarImagen` / `InformeService.adjuntarImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = null` / `""` / `"  "`, `formato = PNG`, `tamano = 10` | `CEI-3` | `CAMPO_OBLIGATORIO` (`nombre`) |
+| `CP-CU09-26` | `ValidadorInforme.validarImagen` / `InformeService.adjuntarImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "../rx.png"` y `"dir\\rx.png"`, `formato = PNG`, `tamano = 10` | `CEI-4` (`DEC-068`) | `CAMPO_NO_VALIDO` (`nombre`) |
+| `CP-CU09-27` | `ValidadorInforme.validarImagen` / `InformeService.adjuntarImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "a"*101`, `formato = PNG`, `tamano = 10` | `AVL-I3` (`DEC-068`) | `CAMPO_NO_VALIDO` (`nombre`) |
+| `CP-CU09-28` | `ValidadorInforme.validarImagen` + `FormatoImagen` / `GestorInformesCliente.subirImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "rx.gif"` / `"rx.dcm"`, `formato = null`, `contenido = {1,2}` | `CEI-5` (RN-07, FA-08, CA-08) | `IMAGEN_FORMATO_NO_VALIDO` |
+| `CP-CU09-29` | `InformeService.adjuntarImagen` / `GestorInformesCliente.subirImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "rx.png"`, `formato = PNG`, `contenido = null` | `CEI-6` | `CAMPO_OBLIGATORIO` (`contenido`) |
+| `CP-CU09-30` | `ValidadorInforme.validarImagen` / `InformeService.adjuntarImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "rx.png"`, `formato = PNG`, `tamano = 0` y `-1` (`byte[0]`) | `AVL-I4` | `CAMPO_OBLIGATORIO` (`contenido`) |
+| `CP-CU09-31` | `ValidadorInforme.validarImagen` / `InformeService.adjuntarImagen` | Prueba `1` `REALIZADA` de `MEDICO1` | `nombre = "rx.png"`, `formato = PNG`, `tamano = 5 242 881` | `AVL-I5` (RN-07, `DEC-068`, FA-08, CA-08) | `IMAGEN_DEMASIADO_GRANDE` |
+| `CP-CU09-32` | `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `idMedico = null` / `"   "`, `idPrueba = 1`, textos válidos | `CEI-7` (RN-09) | `CAMPO_OBLIGATORIO` (`medico`) |
+| `CP-CU09-33` | `InformeService.crearInforme` | Prueba `1` `REALIZADA` de `MEDICO1` | `idMedico = "M"*21`, `idPrueba = 1`, textos válidos | `AVL-I6` (`DEC-072`) | `CAMPO_NO_VALIDO` (`medico`) |
+| `CP-CU09-34` | `InformeService.crearInforme` / `GestorInformesCliente.crear` | — | `idPrueba = null` (servidor) / `""` / `"abc"` (cliente), textos válidos | `CEI-8` | `CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO` (`idPrueba`) |
+| `CP-CU09-35` | `GestorInformesCliente.crear` | — | `idPrueba = "0"` y `"-4"`, textos válidos | `AVL-I7` | `CAMPO_NO_VALIDO` (`idPrueba`) |
+| `CP-CU09-36` | `InformeService.crearInforme` / `ServicioInformesEnMemoria.crear` | No existe prueba `99` | `idMedico = "MEDICO1"`, `idPrueba = 99`, textos válidos | `CEI-9` (FA-02, CA-03) | `PRUEBA_NO_ENCONTRADA`; no persiste |
+| `CP-CU09-37` | `InformeService.crearInforme` / `ServicioInformesEnMemoria.crear` | Prueba `3` en estado `CANCELADA` de `MEDICO1` | `idMedico = "MEDICO1"`, `idPrueba = 3`, textos válidos | `CEI-10` (RN-01, FA-02, CA-03) | `PRUEBA_NO_REALIZADA`; no persiste |
+| `CP-CU09-38` | `InformeService.crearInforme` / `ServicioInformesEnMemoria.crear` | Prueba `4` `REALIZADA` de `OTRO_MEDICO` | `idMedico = "MEDICO1"`, `idPrueba = 4`, textos válidos | `CEI-11` (RN-02, FA-03, CA-04) | `PRUEBA_NO_PERMITIDA`; no persiste |
+| `CP-CU09-39` | `InformeService.crearInforme` + `InformeDAO.insertar` | Prueba `1` ya tiene informe con `id = k` | `idMedico = "MEDICO1"`, `idPrueba = 1`, textos válidos | `CEI-12` (RN-03, FA-04, CA-05) | `INFORME_YA_EXISTE` con detalle = `String.valueOf(k)` |
+| `CP-CU09-40` | `InformeService` / `GestorInformesCliente` | — | `idInforme = null` (servidor) / `informe = null` (cliente) | `CEI-13` | `CAMPO_OBLIGATORIO` (`idInforme`) en servidor; `INFORME_NO_EDITABLE` en cliente |
+| `CP-CU09-41` | `InformeService` (`editar` / `finalizar` / `obtener`) | No existe informe `99` | `idMedico = "MEDICO1"`, `idInforme = 99` | `CEI-14` (FA-07) | `INFORME_NO_ENCONTRADO` |
+| `CP-CU09-42` | `InformeService` (`editar` / `finalizar` / `obtener`) | Informe existente pertenece a `MEDICO1` | `idMedico = "OTRO_MEDICO"`, `idInforme` de `MEDICO1` | `CEI-15` (RN-02, FA-03, CA-04) | `INFORME_NO_ENCONTRADO` (sin revelar existencia) |
+| `CP-CU09-43` | `InformeService.editarInforme` / `GestorInformesCliente.editar` | Informe de `MEDICO1` ya `FINALIZADO` | `idMedico = "MEDICO1"`, `idInforme`, textos válidos nuevos | `CEI-16` (RN-05, FA-07, CA-06) | `INFORME_NO_EDITABLE`; textos intactos |
+| `CP-CU09-44` | `InformeService.finalizarInforme` / `ServicioInformesEnMemoria.finalizar` | Informe de `MEDICO1` ya `FINALIZADO` | `idMedico = "MEDICO1"`, `idInforme` | `CEI-16` (RN-06, FA-07) | `INFORME_NO_EDITABLE`; no envía segundo aviso |
+| `CP-CU09-45` | `InformeService.editarInforme` / `ServicioInformesEnMemoria.editar` | Informe `BORRADOR` de `MEDICO1` con hallazgos `"a"` y conclusión `"b"` | `hallazgos = ""` (y en otro caso `conclusion = "x"*1001`) | `CEI-1` / `AVL-I2` (FA-06) | `CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO`; el informe conserva `"a"` y `"b"` |
+| `CP-CU09-46` | `InformeService.buscarInformes` / `GestorInformesCliente.buscar` / `ServicioInformesEnMemoria.buscar` | — | `dni = "123"` (formato inválido), resto sin filtro | `CEI-17` (`DEC-055`, `DEC-070`) | `CAMPO_NO_VALIDO` (`dni`) |
+| `CP-CU09-47` | `GestorInformesCliente.buscar` / `OperacionesInformes` | — | `idPrueba = "abc"` (y `"0"` en cliente), resto sin filtro | `CEI-18` | `CAMPO_NO_VALIDO` (`idPrueba`) |
+| `CP-CU09-48` | `OperacionesInformes` (`BUSCAR_INFORMES`) | — | `desde = "ayer"`, resto sin filtro | `CEI-19` | `ERROR;CAMPO_NO_VALIDO;desde` |
+| `CP-CU09-49` | `InformeService.buscarInformes` / `GestorInformesCliente.buscar` | — | `desde = 2026-11-26`, `hasta = 2026-11-25` (`desde > hasta`) | `AVL-I8` | `CAMPO_NO_VALIDO` (`hasta`) |
+| `CP-CU09-50` | `OperacionesInformes` (`BUSCAR_INFORMES`) | — | `estado = "PENDIENTE"`, resto sin filtro | `CEI-20` | `ERROR;CAMPO_NO_VALIDO;estado` |
+| `CP-CU09-51` | `InformeService.adjuntarImagen` / `ServicioInformesEnMemoria.subirImagen` | Prueba `3` `CANCELADA` de `MEDICO1` | `idPrueba = 3`, `"rx.png"`, `PNG`, `{1,2,3}` | `CEI-10` (RN-01, `DEC-073`) | `PRUEBA_NO_REALIZADA`; no guarda imagen |
+| `CP-CU09-52` | `InformeService.adjuntarImagen` + `listarImagenes` | No existe prueba `99`; prueba `4` es de `OTRO_MEDICO` | `idPrueba = 99` (A) e `idPrueba = 4` (B) | `CEI-9`, `CEI-11` (RN-02, FA-03) | `PRUEBA_NO_ENCONTRADA` (A) y `PRUEBA_NO_PERMITIDA` (B) |
+| `CP-CU09-53` | `InformeService.adjuntarImagen` | `IAlmacenImagenes.guardar` lanza excepción | Prueba `1` `REALIZADA`, `"rx.png"`, `PNG`, `{1,2,3}` | `CEI-22` (`DEC-071`) | Propaga fallo y elimina la fila en tabla `imagen` (sin registros huérfanos) |
+| `CP-CU09-54` | `InformeService.obtenerImagen` / `ServicioInformesEnMemoria.obtenerImagen` | No existe imagen `99` | `idImagen = null` (servidor) e `idImagen = 99` | `CEI-21` | `CAMPO_OBLIGATORIO` (`idImagen`) / `IMAGEN_NO_DISPONIBLE` |
+| `CP-CU09-55` | `InformeService.obtenerImagen` / `ServicioInformesEnMemoria.obtenerImagen` | Imagen adjunta a prueba `1` de `MEDICO1` | `idMedico = "OTRO_MEDICO"`, `idImagen` de `MEDICO1` | `CEI-11` (RN-02, FA-03) | Acceso denegado sin devolver contenido (`PRUEBA_NO_PERMITIDA` / `IMAGEN_NO_DISPONIBLE`) |
+| `CP-CU09-56` | `InformeService.obtenerImagen` + `AlmacenImagenesEnDisco` | Imagen registrada en BD cuyo fichero fue borrado | `idMedico = "MEDICO1"`, `idImagen` sin fichero | `CEI-23` (FA-09, CA-10) | `IMAGEN_NO_DISPONIBLE`; `listarImagenes` y `obtenerInforme` siguen funcionando |
+| `CP-CU09-57` | `OperacionesInformes` | — | Las 8 operaciones de CU09 con número de campos incorrecto | `CEI-24` (`DEC-057`, `DEC-070`) | `ERROR;PETICION_NO_VALIDA` |
+| `CP-CU09-58` | `OperacionesInformes` + `ServicioInformesSocket` + `ProtocoloInformes` | — | Base64 inválido (`"###"`); respuesta `"OK;1;2"` o índice `-1` | `CEI-25` | `CAMPO_NO_VALIDO` (`contenido`) / `RESPUESTA_NO_VALIDA` / `IllegalArgumentException` |
+| `CP-CU09-59` | `ProtocoloInformes` (`informesDesdeCampos`, `imagenesDesdeCampos`) | — | Lista de campos con contador negativo `List.of("-1")` | `AVL-I9` | `IllegalArgumentException` |
+| `CP-CU09-60` | `ServicioInformesSocket` + `GestorInformesCliente` | Puerto sin servidor o servidor que cierra sin responder | Cualquier operación de informes | `CEI-26` (FA-12) | `SIN_CONEXION` (`sinConexion == true` en `ResultadoInformes`) |
+| `CP-CU09-61` | `FabricaServicioInformes.crear` | — | `modo = "nube"` (A); `puerto = "abc"` (B) | `CEI-27` | `IllegalArgumentException` |
+| `CP-CU09-62` | `FabricaServicioInformes.crear` | — | `puerto = "0"` (`AVL-I10`) y `puerto = "65536"` (`AVL-I11`) | `AVL-I10`, `AVL-I11` | `IllegalArgumentException` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU09-01..06` | `comun` | `ValidadorInformeTest` | `cpCu0901TextosNominalesValidos()` .. `cpCu0906ImagenJpgLimitesSuperiores()` | [`ValidadorInformeTest.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorInformeTest.java) |
+| `CP-CU09-21..31` | `comun` | `ValidadorInformeTest` | `cpCu0921A24TextosInvalidos(...)`, `cpCu0925A31ImagenInvalida(...)`, `cpCu0928ExtensionesNoPermitidas()` | [`ValidadorInformeTest.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorInformeTest.java) |
+| `CP-CU09-16`, `18`, `19`, `58`, `59` | `comun` | `ProtocoloInformesTest` | `cpCu0919ProtocoloIdaYVueltaConEscapeYBase64()`, `cpCu0916Y18ListasVacias()`, `cpCu0958ContenidoBase64Corrupto()`, `cpCu0959ContadorNegativoEnLista()` | [`ProtocoloInformesTest.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloInformesTest.java) |
+| `CP-CU09-07..18` | `servidor` | `InformeServiceTest` | `cpCu0907CrearInformeNominal()` .. `cpCu0918AdjuntarLimitesTamanoYListarVacia()` | [`InformeServiceTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/informes/InformeServiceTest.java) |
+| `CP-CU09-21..46`, `49`, `51..56` | `servidor` | `InformeServiceTest` | `cpCu0921A24*`, `cpCu0925A31*`, `cpCu0932A34*`, `cpCu0936A39*`, `cpCu0940A45*`, `cpCu0946BuscarConDniInvalido()`, `cpCu0949BuscarConRangoInvertido()`, `cpCu0951A56ErroresImagenes()` | [`InformeServiceTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/informes/InformeServiceTest.java) |
+| `CP-CU09-15`, `39` | `servidor` | `InformeDAOTest` | `cpCu0915BusquedaDiaCompletoInclusivo()`, `cpCu0939UnicidadEnBaseDeDatos()` | [`InformeDAOTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/informes/InformeDAOTest.java) |
+| `CP-CU09-17`, `56` | `servidor` | `AlmacenImagenesTest` | `cpCu0917AlmacenEnDiscoGuardaYLee()`, `cpCu0956AlmacenEnDiscoFicheroAusente()` | [`AlmacenImagenesTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/informes/AlmacenImagenesTest.java) |
+| `CP-CU09-19`, `47`, `48`, `50`, `57`, `58` | `servidor` | `OperacionesInformesTest` | `cpCu0919ProtocoloCompletoConEscape()`, `cpCu0947*`, `cpCu0948*`, `cpCu0950*`, `cpCu0957NumeroCamposIncorrecto(...)`, `cpCu0958SubirImagenBase64Corrupto()` | [`OperacionesInformesTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesInformesTest.java) |
+| `CP-CU09-19`, `56` | `servidor` | `ServidorInformesTest` | `crearFinalizarYSubirUnaImagenPorSocket()` | [`ServidorInformesTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorInformesTest.java) |
+| `CP-CU09-07`, `10`, `11`, `13`, `16`, `28`, `29`, `34`, `35`, `40`, `43`, `46`, `47`, `49`, `60` | `cliente` | `GestorInformesClienteTest` | `cpCu0907Y10Y11CicloCompletoCliente()`, `cpCu0913Y16*`, `cpCu0928Y29*`, `cpCu0934Y35*`, `cpCu0940Y43*`, `cpCu0946Y47Y49*`, `cpCu0960SinConexion()` | [`GestorInformesClienteTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorInformesClienteTest.java) |
+| `CP-CU09-07`, `14`, `36..39`, `44..46`, `51`, `54`, `55` | `cliente` | `ServicioInformesEnMemoriaTest` | `cpCu0907Y14*`, `cpCu0936A39*`, `cpCu0944A46*`, `cpCu0951SubirImagenPruebaNoRealizada()`, `cpCu0954Y55*` | [`ServicioInformesEnMemoriaTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioInformesEnMemoriaTest.java) |
+| `CP-CU09-19`, `58`, `60` | `cliente` | `ServicioInformesSocketTest` | `cpCu0919ComunicacionPorSocket()`, `cpCu0958RespuestaMalFormada()`, `cpCu0960ServidorCierraSinResponder()` | [`ServicioInformesSocketTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioInformesSocketTest.java) |
+| `CP-CU09-19`, `20`, `61`, `62` | `cliente` | `FabricaServicioInformesTest` | `cpCu0919ModoSocketPuertoMinimo()`, `cpCu0920ModoMemoriaYPuertoMaximo()`, `cpCu0961ModoOPuertoNoNumerico()`, `cpCu0962PuertosLimiteInvalidos()` | [`FabricaServicioInformesTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioInformesTest.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios (Java puro, sin Mockito ni dependencias externas):** `PruebasSimuladas` (`IConsultaPruebas`), lambdas de `IConsultaPruebas` e `INotificador`, `AlmacenImagenesEnMemoria` y stub anónimo de `IAlmacenImagenes` con fallo de E/S simulado, proxy dinámico de `ServicioInformes` en `GestorInformesClienteTest`, y `ServerSocket(0)` en hilo demonio en `ServicioInformesSocketTest`.
+- **Fixtures y determinismo:** H2 en memoria en modo MySQL ejecutando `01_esquema.sql` (`BaseDatosInformes`, `DEC-093`), `Clock.fixed(...)` para fechas/horas deterministas, `@TempDir` de JUnit 6 para `AlmacenImagenesEnDisco` y puertos efímeros (`0`) para las pruebas TCP. Todos los casos `CP-CU09-01..62` se integraron mediante clases anidadas `@Nested` con `@DisplayName` y `@ParameterizedTest` en las clases `*Test.java` existentes sin romper ni duplicar tests previos.
+- **Exclusiones:** Capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorInformeTest` | 35 | 35 | 0 | 0 | 0 | 0.169 |
+| `comun` | `ProtocoloInformesTest` | 18 | 18 | 0 | 0 | 0 | 0.108 |
+| `servidor` | `AlmacenImagenesTest` | 8 | 8 | 0 | 0 | 0 | 0.305 |
+| `servidor` | `InformeDAOTest` | 8 | 8 | 0 | 0 | 0 | 0.264 |
+| `servidor` | `InformeServiceTest` | 38 | 38 | 0 | 0 | 0 | 0.761 |
+| `servidor` | `OperacionesInformesTest` | 26 | 26 | 0 | 0 | 0 | 0.407 |
+| `servidor` | `ServidorInformesTest` | 1 | 1 | 0 | 0 | 0 | 0.049 |
+| `cliente` | `GestorInformesClienteTest` | 26 | 26 | 0 | 0 | 0 | 0.163 |
+| `cliente` | `MensajesErrorInformesTest` | 5 | 5 | 0 | 0 | 0 | 0.014 |
+| `cliente` | `FabricaServicioInformesTest` | 8 | 8 | 0 | 0 | 0 | 0.028 |
+| `cliente` | `ServicioInformesEnMemoriaTest` | 27 | 27 | 0 | 0 | 0 | 0.098 |
+| `cliente` | `ServicioInformesSocketTest` | 17 | 17 | 0 | 0 | 0 | 0.122 |
+| **Total CU09** | **12 clases** | **217** | **217** | **0** | **0** | **0** | **2.488** |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.ValidadorInforme` | `26 / 26` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.FormatoImagen` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `protocolo.ProtocoloInformes` | `32 / 32` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.Informe` | `0 / 2` | `0.0 %`* | `75.0 %` | `89.7 %` | ℹ️ |
+| `comun` | `dominio.ImagenDiagnostica` / `EstadoInforme` / `ErrorInforme` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`349 / 361`** | **`96.7 %`** | **`98.8 %`** | **`98.1 %`** | ✅ |
+| `servidor` | `informes.InformeService` | `33 / 34` | `97.1 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `informes.InformeDAO` | `30 / 32` | `93.8 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `red.OperacionesInformes` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `informes.AlmacenImagenesEnDisco` | `0 / 0` | `N/A (0 ramas)` | `86.7 %` | `86.9 %` | ✅ |
+| `servidor` | `informes.AlmacenImagenesEnMemoria` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `informes.InformeException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `informes.NotificadorSimulado` / `ImagenConContenido` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`407 / 436`** | **`93.3 %`** | **`95.1 %`** | **`96.2 %`** | ✅ |
+| `cliente` | `logica.GestorInformesCliente` | `63 / 66` | `95.5 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.MensajesErrorInformes` | `42 / 42` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioInformesEnMemoria` | `63 / 68` | `92.6 %` | `99.0 %` | `99.3 %` | ✅ |
+| `cliente` | `servicio.ServicioInformesSocket` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.FabricaServicioInformes` | `11 / 12` | `91.7 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ExcepcionInformes` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.ResultadoInformes` / `servicio.FiltroInformes` / `ImagenConContenido` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente` *(sin `presentacion`)*** | **`710 / 743`** | **`95.6 %`** | **`99.3 %`** | **`99.4 %`** | ✅ |
+
+*\*Nota: `Informe.esBorrador()` se ejecuta y cubre durante los tests de `servidor` y `cliente`; el módulo `comun` supera el umbral con un 96.7 %.*
+
+### 4.4 Defectos / No conformidades detectadas (Pruebas cruzadas — `DEC-052`)
+- **`DEF-CU09-01` (`CP-CU09-14`) — `servidor/src/main/java/es/uclm/esi/iso2/servidor/informes/InformeService.java:109-117` (`DEC-055`):**
+  - *Esperado vs. obtenido:* al buscar con `dni = " 12345678z "` (minúsculas y espacios) se esperaba recuperar el informe `[1]`, pero se obtenía `[]` porque `buscarInformes` no normalizaba el DNI a mayúsculas (`Paciente.normalizarDni`).
+  - *Estado:* **Corregido y verificado** en verde tras aprobación del responsable.
+- **`DEF-CU09-02` (`CP-CU09-46`) — `servidor/src/main/java/es/uclm/esi/iso2/servidor/informes/InformeService.java:109-117` (`DEC-055`, `DEC-070`, Fiabilidad):**
+  - *Esperado vs. obtenido:* al buscar con `dni = "123"` se esperaba `InformeException(CAMPO_NO_VALIDO, "dni")`, pero el servidor no validaba el formato del DNI y lanzaba la consulta SQL directamente.
+  - *Estado:* **Corregido y verificado** en verde tras aprobación del responsable.
+- **`DEF-CU09-03` (`CP-CU09-51`) — `cliente/src/main/java/es/uclm/esi/iso2/cliente/servicio/ServicioInformesEnMemoria.java:145-154` (`RN-01`, `DEC-073`):**
+  - *Esperado vs. obtenido:* al subir una imagen a una prueba no realizada (`realizada = false`) se esperaba `ExcepcionInformes(PRUEBA_NO_REALIZADA)`, pero `subirImagen` no comprobaba `prueba.realizada()` y guardaba la imagen (discrepando de `InformeService.adjuntarImagen`).
+  - *Estado:* **Corregido y verificado** en verde tras aprobación del responsable.
+
