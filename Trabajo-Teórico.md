@@ -20,7 +20,7 @@
 ## Problema 2
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2)  |  |  |
+| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2) | [Casos de prueba P2 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/pairwise_completo_becas.csv) |  |
 ## Problema 3
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
