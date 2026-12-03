@@ -54,9 +54,9 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ### Diagrama de clases de análisis (BCE)
 
-![Clases de análisis CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_clases_analisis.png?raw=true)
+![Clases de análisis CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_clases_analisis.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.puml)
 
 ### Diagramas de secuencia de análisis
 
