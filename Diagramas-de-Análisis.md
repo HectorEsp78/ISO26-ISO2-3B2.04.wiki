@@ -62,33 +62,10 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 **Crear informe**
 
-![Secuencia crear informe](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_crear.png?raw=true)
+![Secuencia crear informe](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_crear.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.puml)
 
-**Editar informe**
-
-![Secuencia editar informe](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_editar.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_editar.puml)
-
-**Finalizar informe**
-
-![Secuencia finalizar informe](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_finalizar.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_finalizar.puml)
-
-**Buscar y consultar informes**
-
-![Secuencia buscar informes](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_buscar.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_buscar.puml)
-
-**Asociar y ver imágenes**
-
-![Secuencia imágenes](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_imagen.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_secuencia_imagen.puml)
 
 ---
 
