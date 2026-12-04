@@ -20,7 +20,7 @@
 ## Problema 2
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2) | [Casos de prueba P2 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/pairwise_completo_becas.csv) |  |
+| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2) | [Casos de prueba P2 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/pairwise_completo_becas.csv) | 251 tests, 0 fallos · cobertura 100 % instrucciones, 100 % ramas · [Informe JaCoCo](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/feature/informes/informes/jacoco) · [Informe Surefire](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/feature/informes/informes/surefire) |
 ## Problema 3
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
