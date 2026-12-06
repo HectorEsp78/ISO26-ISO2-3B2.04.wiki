@@ -9,7 +9,7 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nomb
 | It. | CU | Nombre | Actor | RF | Especificación |
 |:---:|---|---|---|---|:---:|
 | 1 | CU12 | Gestionar pacientes | Personal Administrativo | RF12 | Pendiente |
-| 2 | CU13 | Gestionar citas médicas | Personal Administrativo | RF13 | Pendiente |
+| 2 | CU13 | Gestionar citas médicas | Personal Administrativo | RF13 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU13/CU13_Gestionar_citas_medicas.pdf) |
 | 3 | CU06 | Solicitar prueba diagnóstica | Médicos | RF06 | Pendiente |
 | 4 | CU10 | Registrar realización de prueba | Médicos | RF10 | Pendiente |
 | 5 | CU09 | Gestionar informes | Médicos | RF09 | Pendiente |
