@@ -960,7 +960,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 - **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
 - **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
 - **Fecha:** 2026-12-06
-- **Issue:** #91
+- **Rama / PR:** `feature/pruebas-CU06` · PR #94 · issue #91
 
 ---
 
