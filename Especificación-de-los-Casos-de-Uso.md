@@ -8,17 +8,17 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nomb
 
 | It. | CU | Nombre | Actor | RF | Especificación |
 |:---:|---|---|---|---|:---:|
-| 1 | CU12 | Gestionar pacientes | Personal Administrativo | RF12 | Pendiente |
+| 1 | CU12 | Gestionar pacientes | Personal Administrativo | RF12 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU12/CU12_Gestionar_pacientes.pdf) |
 | 2 | CU13 | Gestionar citas médicas | Personal Administrativo | RF13 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU13/CU13_Gestionar_citas_medicas.pdf) |
-| 3 | CU06 | Solicitar prueba diagnóstica | Médicos | RF06 | Pendiente |
-| 4 | CU10 | Registrar realización de prueba | Médicos | RF10 | Pendiente |
-| 5 | CU09 | Gestionar informes | Médicos | RF09 | Pendiente |
+| 3 | CU06 | Solicitar prueba diagnóstica | Médicos | RF06 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU06/CU06_Solicitar_prueba_diagnostica.pdf) |
+| 4 | CU10 | Registrar realización de prueba | Médicos | RF10 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU10/CU10_Registro_Pruebas.pdf) |
+| 5 | CU09 | Gestionar informes | Médicos | RF09 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU09/CU09_Gestionar_informes.pdf) |
 
 ## Construcción
 
 | It. | CU | Nombre | Actor | RF | Especificación |
 |:---:|---|---|---|---|:---:|
-| 6 | CU01 | Gestionar citas | Pacientes | RF01 | Pendiente |
+| 6 | CU01 | Gestionar citas | Pacientes | RF01 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU01/CU01_Gestionar_citas.pdf) |
 | 7 | CU02 | Enviar notificación | Pacientes | RF02 | Pendiente |
 | 8 | CU03 | Consultar historial de pruebas | Pacientes | RF03 | Pendiente |
 | 9 | CU08 | Gestionar solicitudes de pruebas | Médicos | RF08 | Pendiente |
