@@ -26,6 +26,30 @@ Diagramas de clases de diseño (con interfaces y DTO), diagramas de secuencia de
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.puml)
 
+## CU12 · Gestionar pacientes
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 1 · **Issue:** #26
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Alta de paciente**
+
+![Secuencia de diseño CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Diseno_Secuencia.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Mockup.puml)
+
 ## CU10 · Registrar Pruebas
 
 **Responsable:** Alberto · **Iteración:** 4 · **Issue:** #45 

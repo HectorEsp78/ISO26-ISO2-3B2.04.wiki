@@ -87,6 +87,28 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ---
 
+## CU12 · Gestionar pacientes
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 1 · **Issue:** #26
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Alta, búsqueda, modificación y baja de pacientes**
+
+![Secuencia de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.puml)
+
+Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_Analisis.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis.vpp) y [`CU12_Analisis_Parte3.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Parte3.vpp).
+
+---
+
 ## CU13 · Gestionar citas médicas
 
 **Responsable:** Álvaro · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
