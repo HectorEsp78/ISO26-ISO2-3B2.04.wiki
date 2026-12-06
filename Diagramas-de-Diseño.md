@@ -96,3 +96,28 @@ Código PlantUML: [CU09_Mockup_Formulario.puml](https://github.com/HectorEsp78/I
 ![CU09 Mockup visor](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.png?raw=true)
 
 Código PlantUML: [CU09_Mockup_Visor.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.puml)
+
+
+## CU06 · Solicitar prueba diagnóstica
+
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** 3 · **Issue:** #51
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU06](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Cargar catálogo y registrar solicitud**
+
+![Secuencia de diseño CU06](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Diseno_Secuencia.puml)
+
+### Mockup
+
+![Mockup CU06](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Mockup.puml)
