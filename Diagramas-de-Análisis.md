@@ -4,6 +4,24 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ---
 
+## CU06 · Solicitar prueba diagnóstica
+
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** 3 · **Issue:** #51
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU06](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Analisis_Clases.puml)
+
+### Diagramas de secuencia de análisis
+
+**Registrar y consultar solicitudes**
+
+![Secuencia de análisis CU06](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Analisis_Secuencia.puml)
+
 ## CU09 · Gestionar informes
 
 **Responsable:** Carla Dacuña · **Iteración:** 5 · **Issue:** #40 
