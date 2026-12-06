@@ -952,3 +952,172 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
   - *Esperado vs. obtenido:* al subir una imagen a una prueba no realizada (`realizada = false`) se esperaba `ExcepcionInformes(PRUEBA_NO_REALIZADA)`, pero `subirImagen` no comprobaba `prueba.realizada()` y guardaba la imagen (discrepando de `InformeService.adjuntarImagen`).
   - *Estado:* **Corregido y verificado** en verde tras aprobación del responsable.
 
+
+# Informe de pruebas — CU06: Solicitar prueba diagnóstica
+
+- **Caso de uso:** CU06 — Solicitar prueba diagnóstica (implementación de Pablo Pardo Sánchez; pruebas de Alberto Calvo De Mora Riballo, DEC-096)
+- **Módulos probados:** `comun`, `servidor`, `cliente` (sin la capa `presentacion`)
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-06
+- **Issue:** #91
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU06/CU06_Solicitar_prueba_diagnostica.docx`
+- Decisiones aplicables: `DEC-047`, `DEC-081` a `DEC-087`, `DEC-033`, `DEC-052`, `DEC-060`
+- Clases bajo prueba: `ValidadorSolicitud`, `SolicitudService`, `CatalogoPruebas`, `OperacionesSolicitudes`, `GestorSolicitudesCliente`
+
+### 1.2 Variables, clases de equivalencia y valores límite
+
+#### Operación: `crearSolicitud(idMedico, datos)`
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` | `CEV-1`: DNI/NIE con formato y letra correctos de paciente activo | — | `CEI-1`: vacío o solo espacios; `CEI-2`: formato o letra incorrectos; `CEI-3`: paciente no registrado; `CEI-4`: paciente de baja | — |
+| `idTipoPrueba` | `CEV-2`: tipo existente y activo | — | `CEI-5`: 0 (no informado); `CEI-6`: negativo; `CEI-7`: inexistente; `CEI-8`: inactivo | `AVL-I1`: 0 y −1 |
+| `indicacionClinica` | `CEV-3`: texto de 1 a 500 caracteres | `AVL-V1`: 1 y 500 caracteres | `CEI-9`: vacío; `CEI-10`: solo espacios; `CEI-11`: más de 500 | `AVL-I2`: 501 caracteres |
+| `justificacion` | `CEV-4`: texto de 1 a 500 caracteres | `AVL-V2`: 1 y 500 caracteres | `CEI-12`: vacío o solo espacios; `CEI-13`: más de 500 | `AVL-I3`: 501 caracteres |
+| `prioridad` | `CEV-5`: URGENTE; `CEV-6`: PREFERENTE; `CEV-7`: ORDINARIO | — | `CEI-14`: nula (sin valor por defecto); fuera de lista (por sockets) | — |
+| `idMedico` | `CEV-8`: de 1 a 20 caracteres | `AVL-V3`: 20 caracteres | `CEI-15`: vacío | `AVL-I4`: 21 caracteres |
+
+### 1.3 Reglas de negocio y flujos cubiertos
+- **RN-01 a RN-06:** validación, paciente activo, tipo activo, textos, prioridad, valores asignados por el sistema.
+- **RN-07:** la solicitud no crea ninguna cita.
+- **FA-01 a FA-05, FA-07:** campo obligatorio, paciente, tipo, prioridad, longitud y sin conexión.
+- **CA-07:** requisitos del tipo (preparación, contraste, consentimiento) disponibles al elegirlo.
+- **CA-10:** persistencia tras recrear el servicio sobre la misma base de datos.
+- **Sin cubrir en automático:** CA-09 (rol Médico; no existe sesión hasta CU23) y FA-06 (desistir; es solo interfaz).
+
+---
+
+## 2. Combinarlos
+
+### 2.1 Casos válidos (Each Use)
+
+| ID | Operación / Clase | Valores de entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU06-01` | `crearSolicitud` | DNI 12345678Z, tipo 1, textos válidos, ORDINARIO | `CEV-1..4`, `CEV-7`, `CEV-8` | `PENDIENTE_DE_CITAR`, con id, fecha y médico |
+| `CP-CU06-02` | `crearSolicitud` | Prioridad URGENTE | `CEV-5` | Se acepta y se guarda |
+| `CP-CU06-03` | `crearSolicitud` | Prioridad PREFERENTE | `CEV-6` | Se acepta y se guarda |
+| `CP-CU06-15` | `crearSolicitud` | Indicación de 500 caracteres | `AVL-V1` | Se guarda completa |
+| `CP-CU06-18` | `crearSolicitud` | Justificación de 500 caracteres | `AVL-V2` | Se guarda completa |
+| `CP-CU06-20` | `crearSolicitud` | Textos y DNI con espacios o minúsculas | normalización | Se guardan recortados y el DNI en mayúsculas |
+| `CP-CU06-21` | `crearSolicitud` | Solicitud válida | RN-07 | No se crea ninguna cita |
+| `CP-CU06-23` | `CREAR_SOLICITUD` (sockets) | NIE X1234567L, tipo 4, ORDINARIO | DEC-084 | `OK;…;PENDIENTE_DE_CITAR;` |
+| `CP-CU06-26` | `obtenerSolicitud` | Nuevo servicio sobre la misma BD | CA-10 | La solicitud sigue disponible |
+| `CP-CU06-28` | `LISTAR_TIPOS_PRUEBA_ACTIVOS` y gestor | Catálogo de ejemplo | CA-07 | Preparación, contraste y consentimiento visibles |
+
+### 2.2 Casos inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Valores de entrada | Clase / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU06-04` | `crearSolicitud` | Prioridad nula | `CEI-14`, RN-05 | `CAMPO_OBLIGATORIO` en `prioridad`; nada guardado |
+| `CP-CU06-05` | `crearSolicitud` | DNI vacío | `CEI-1` | `CAMPO_OBLIGATORIO` en `dni` |
+| `CP-CU06-06` | `crearSolicitud` | DNI `1234`, `12345678A` | `CEI-2` | `CAMPO_NO_VALIDO` en `dni` |
+| `CP-CU06-07` | `crearSolicitud` | DNI 11111111H no registrado | `CEI-3`, RN-02 | `PACIENTE_NO_ENCONTRADO` |
+| `CP-CU06-08` | `crearSolicitud` | Paciente de baja | `CEI-4`, RN-02 | `PACIENTE_DE_BAJA` en `dni` |
+| `CP-CU06-09` | `crearSolicitud` | Tipo 0 | `CEI-5` | `CAMPO_OBLIGATORIO` en `idTipoPrueba` |
+| `CP-CU06-10` | `crearSolicitud` | Tipo −1 | `CEI-6`, `AVL-I1` | `CAMPO_NO_VALIDO` en `idTipoPrueba` |
+| `CP-CU06-11` | `crearSolicitud` | Tipo 999 | `CEI-7`, RN-03 | `TIPO_PRUEBA_NO_ENCONTRADO` |
+| `CP-CU06-12` | `crearSolicitud` | Tipo 4 desactivado | `CEI-8`, RN-03 | `TIPO_PRUEBA_INACTIVO` |
+| `CP-CU06-13` | `crearSolicitud` | Indicación vacía | `CEI-9`, RN-04 | `CAMPO_OBLIGATORIO` en `indicacion` |
+| `CP-CU06-14` | `crearSolicitud` | Indicación solo espacios | `CEI-10`, RN-04 | `CAMPO_OBLIGATORIO` en `indicacion` |
+| `CP-CU06-16` | `crearSolicitud` | Indicación de 501 caracteres | `CEI-11`, `AVL-I2` | `CAMPO_NO_VALIDO` en `indicacion` |
+| `CP-CU06-17` | `crearSolicitud` | Justificación vacía o solo espacios | `CEI-12`, RN-04 | `CAMPO_OBLIGATORIO` en `justificacion` |
+| `CP-CU06-18b` | `crearSolicitud` | Justificación de 501 caracteres | `CEI-13`, `AVL-I3` | `CAMPO_NO_VALIDO` en `justificacion` |
+| `CP-CU06-19` | `crearSolicitud` | Médico vacío; médico de 21 caracteres | `CEI-15`, `AVL-I4`, RN-01 | `CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO` en `idMedico` |
+| `CP-CU06-22` | `crearSolicitud` | Varios campos inválidos a la vez | DEC-081 | Se informa del primero según el orden |
+| `CP-CU06-24` | `CREAR_SOLICITUD` (sockets) | Campos de menos o de más; operación desconocida | DEC-084 | `ERROR;PETICION_NO_VALIDA` |
+| `CP-CU06-25` | `GestorSolicitudesCliente` | Servicio que lanza `SIN_CONEXION` | FA-07 | Resultado `sinConexion`, sin excepción |
+| `CP-CU06-27` | `buscarSolicitudes` | Otro médico | RN-01 | No devuelve las solicitudes ajenas |
+| `CP-CU06-29` | `GestorSolicitudesCliente` | Catálogo con un tipo inactivo | RN-03 | Solo se ofrecen tipos activos |
+| `CP-CU06-30` | `GestorSolicitudesCliente.buscar` | Tras crear una solicitud | CA-11 | Devuelve la solicitud del médico |
+
+*(Las variantes `b` y `c` de un identificador comprueban el mismo caso por otra capa o con otro dato.)*
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad
+
+| Módulo | Clase de test | Casos |
+| :--- | :--- | :--- |
+| `comun` | `ValidadorSolicitudPruebasCU06Test` | 01–06, 09, 10, 13–20, 22 |
+| `servidor` | `SolicitudServicePruebasCU06Test` | 01–22, 26, 27 |
+| `servidor` | `OperacionesSolicitudesPruebasCU06Test` | 04, 07–12, 16, 18, 19, 21, 23, 24, 28 |
+| `cliente` | `GestorSolicitudesClientePruebasCU06Test` | 01–09, 12–18, 20, 22, 25, 28–30 |
+
+Cada método JUnit se llama como su caso (por ejemplo `cp12TipoInactivoSeRechaza`).
+
+### 3.2 Dobles, fixtures y notas
+- **Dobles propios (Java puro):** `PacientesSolicitudes` (paciente simulado de Pablo, reutilizado sin modificar) y subclases anónimas de `ServicioSolicitudesEnMemoria` que lanzan el error pedido.
+- **Fixtures y determinismo:** H2 en memoria con los scripts de MySQL (`BaseDatosSolicitudes`) y `Clock.fixed` el 7/12/2026 a las 09:30.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` fuera de la cobertura (`DEC-060`).
+- **No se tocan** los tests ni el código de Pablo (`DEC-052`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+Clases de test nuevas de CU06:
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorSolicitudPruebasCU06Test` | 19 | 19 | 0 | 0 | 0 | 0.043 |
+| `servidor` | `SolicitudServicePruebasCU06Test` | 27 | 27 | 0 | 0 | 0 | 0.754 |
+| `servidor` | `OperacionesSolicitudesPruebasCU06Test` | 13 | 13 | 0 | 0 | 0 | 0.498 |
+| `cliente` | `GestorSolicitudesClientePruebasCU06Test` | 19 | 19 | 0 | 0 | 0 | 0.095 |
+| **Total CU06 (pruebas cruzadas)** | — | **78** | **78** | **0** | **0** | **0** | **1.390** |
+
+Totales de cada módulo (incluyen los tests ya existentes):
+
+| Módulo | Ejecutados | Fallidos | Errores | Omitidos |
+| :--- | ---: | ---: | ---: | ---: |
+| `comun` | 163 | 0 | 0 | 0 |
+| `servidor` | 391 | 0 | 0 | 0 |
+| `cliente` | 327 | 0 | 0 | 0 |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas** por módulo (`DEC-033`, `DEC-060`). La cobertura es la de todo el módulo con todos sus tests; `cliente` excluye `es.uclm.esi.iso2.cliente.presentacion`.
+
+| Módulo | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `347 / 361` | 96.1 % | 98.6 % | 98.0 % | ✅ |
+| `servidor` | `404 / 428` | 94.4 % | 95.1 % | 96.2 % | ✅ |
+| `cliente` | `860 / 897` | 95.9 % | 99.4 % | 99.4 % | ✅ |
+
+Todos los módulos superan el umbral, por lo que no se añadieron casos de caja blanca (apartado 2.3).
+
+### 4.4 Defectos / No conformidades detectadas
+
+**Código:** no se ha detectado ningún defecto en la implementación de CU06; los 78 casos pasan.
+
+**Documentación (especificación `CU06_Solicitar_prueba_diagnostica`)**, para que los corrija su autor:
+- El apartado 8 se titula «Datos de la cita» y debería ser «Datos de la solicitud».
+- La tabla del flujo 6.1 usa la columna «Personal Administrativo»; el actor es el Médico.
+- El flujo alternativo FA-06 remite al «paso 5 del flujo 6.2», que no existe.
+- La sección 10 dice «Implicación en CU13» en vez de CU06.
+
+**No verificable automáticamente:**
+- **CA-09** (solo el rol Médico crea solicitudes): no hay sesión hasta CU23; hoy el médico llega como parámetro.
+- **FA-06** (el médico desiste): es comportamiento de la pantalla JavaFX, excluida de la cobertura.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `<modulo>/target/reports/surefire.html`
+- **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
+
