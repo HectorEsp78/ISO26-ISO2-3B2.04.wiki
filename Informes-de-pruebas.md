@@ -285,6 +285,407 @@ Las 2 ramas sin cubrir de `PacienteService` son los casos en que `dao.actualizar
 ### 4.4 Defectos / No conformidades detectadas
 - Ninguno: los 67 casos aprobados pasaron en verde a la primera, sin tocar código de producción.
 
+# Informe de pruebas — CU13: Gestionar citas médicas
+
+- **Caso de uso:** CU13 — Gestionar citas médicas (RF13)
+- **Responsable de las pruebas:** Héctor Espinosa Navarro (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Álvaro Braojos Martín.
+- **Módulos probados:** `servidor` (con `comun`) y `cliente` *(excluyendo `es.uclm.esi.iso2.cliente.presentacion` según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`)
+- **Fecha:** 2026-12-06
+- **Rama / PR:** `feature/pruebas-CU13` · PR #86 · issue #85
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU13/CU13_Gestionar_citas_medicas.pdf`: flujos 6.1–6.4, FA-01 a FA-11, RN-01 a RN-09, CA-01 a CA-14.
+- Decisiones aplicables: `DEC-033`, `DEC-039`, `DEC-042` a `DEC-047`, `DEC-052`, `DEC-060`, `DEC-062` a `DEC-066`, `DEC-093`, `DEC-096`.
+- Clases bajo prueba: `CitaService` (servidor, que usa `CitaDAO` contra H2 y la comprobación de pacientes de CU12) y `GestorCitasCliente` (cliente, que usa `FormatosCitas`, `MensajesCitas` y `Catalogo`).
+- Pruebas ya existentes del autor (`CitaServiceTest`, `GestorCitasClienteTest`…): no se modifican. Estas pruebas cruzadas van en clases nuevas para que el diseño sea independiente del del autor.
+- Momento actual fijo en los tests: **miércoles 2026-12-02 a las 10:00** (`Clock.fixed`).
+- Catálogo de ejemplo (`DEC-047`, `02_datos.sql`): tipos de prueba 1 a 5 (Radiografía de tórax 15 min, Ecografía abdominal 30, Mamografía 20, TAC craneal 30, Resonancia de rodilla 45) y recursos 1 a 5.
+- Horario de citación provisional (`DEC-044`, RN-03): de lunes a viernes, de 08:00 a 20:00 (la cita debe empezar y terminar dentro).
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `asignarCita(datos)` (flujo 6.1)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dniPaciente` | `CEV-1`: DNI (`12345678Z`)<br>`CEV-2`: NIE (`X1234567L`)<br>`CEV-3`: en minúsculas y con espacios (`" 12345678z "`), se guarda normalizado | — | `CEI-1`: `null` → obligatorio<br>`CEI-2`: en blanco (`"   "`) → obligatorio<br>`CEI-3`: letra de control incorrecta (`12345678A`) | — |
+| `idTipoPrueba` | `CEV-4`: tipo del catálogo (`2`) | `AVL-V1`: `1` (primero)<br>`AVL-V2`: `5` (último) | `CEI-4`: `null` → obligatorio | `AVL-I1`: `0`<br>`AVL-I2`: `6` (fuera del catálogo) |
+| `idRecurso` | `CEV-5`: recurso de la lista (`2`, `3`) | `AVL-V3`: `1`<br>`AVL-V4`: `5` | `CEI-5`: `null` → obligatorio | `AVL-I3`: `0`<br>`AVL-I4`: `6` |
+| `inicio` | `CEV-6`: miércoles futuro dentro del horario (`09/12 10:00`)<br>`CEV-7`: lunes<br>`CEV-8`: viernes | `AVL-V5`: a la apertura (`08:00`)<br>`AVL-V6`: termina justo al cierre (`19:15` + 45 min = `20:00`)<br>`AVL-V7`: un minuto después de ahora (`02/12 10:01`) | `CEI-6`: `null` → obligatorio (FA-01)<br>`CEI-7`: fecha pasada (ayer) (FA-03)<br>`CEI-8`: sábado<br>`CEI-9`: domingo | `AVL-I5`: justo ahora (`02/12 10:00`, RN-02)<br>`AVL-I6`: `07:59`<br>`AVL-I7`: termina a las `20:01` |
+| `duracionMinutos` (opcional) | `CEV-9`: vacía → la del tipo de prueba<br>`CEV-10`: indicada (`15`) | `AVL-V8`: `1` | `CEI-10`: negativa (`-1`) | `AVL-I8`: `0` |
+| Precondición: paciente | `CEV-11`: registrado y activo | — | `CEI-11`: no registrado (FA-02)<br>`CEI-12`: dado de baja (RN-01) | — |
+| Precondición: solapes (cita A = recurso 2, 09/12 de 10:00 a 10:30) | `CEV-12`: recurso y paciente libres<br>`CEV-13`: A está cancelada (CA-11) | `AVL-V9`: empieza justo cuando acaba A (`10:30`)<br>`AVL-V10`: acaba justo cuando empieza A (`10:00`) | `CEI-13`: otro paciente en el mismo recurso (RN-04)<br>`CEI-14`: el mismo paciente en otro recurso (RN-05)<br>`CEI-15`: cita que contiene a A (`09:00`–`11:00`) | `AVL-I9`: empieza un minuto antes de que acabe A (`10:29`)<br>`AVL-I10`: acaba un minuto después de que empiece A (`10:01`) |
+
+#### Operación: `buscarCitas(dni, desde, hasta, estado)` (flujo 6.2)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` | `CEV-14`: sin filtro (`null`)<br>`CEV-15`: en minúsculas y con espacios<br>`CEV-16`: paciente sin citas (FA-06) | — | — | — |
+| `desde` / `hasta` | `CEV-17`: sin filtro | `AVL-V11`: `desde = hasta` (un solo día)<br>`AVL-V12`: citas justo en los dos días límite (rango inclusivo) | — | `AVL-I11`: `hasta` un día antes de `desde` |
+| `estado` | `CEV-18`: sin filtro<br>`CEV-19`: `CANCELADA` | — | — | — |
+
+#### Operación: `reprogramarCita(id, recurso, inicio, duracion)` (flujo 6.3)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Datos que cambian | `CEV-20`: solo la fecha y hora<br>`CEV-21`: solo el recurso<br>`CEV-22`: solo la duración<br>`CEV-23`: nuevo horario que se solapa con el suyo propio (RN-07) | — | `CEI-16`: recurso que no existe (`6`)<br>`CEI-17`: fecha pasada (FA-07)<br>`CEI-18`: sábado<br>`CEI-19`: se solapa con otra cita del recurso (FA-07) | `AVL-I12`: duración `0` |
+| `id` | `CEV-24`: cita existente | — | `CEI-20`: no existe (`999`, CA-09) | — |
+| Precondición: cita | `CEV-25`: `PROGRAMADA` y futura | — | `CEI-21`: `CANCELADA` (FA-08) | `AVL-I13`: su inicio es justo ahora (RN-08) |
+| Precondición: paciente | `CEV-26`: sigue activo | — | `CEI-22`: dado de baja después de asignar la cita (RN-07) | — |
+
+#### Operación: `cancelarCita(id, motivo)` (flujo 6.4)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `motivo` | `CEV-27`: texto (`Paciente indispuesto`)<br>`CEV-28`: con espacios en los extremos, se guarda recortado | `AVL-V13`: 1 carácter<br>`AVL-V14`: 255 caracteres | `CEI-23`: `null` → obligatorio (FA-09)<br>`CEI-24`: en blanco → obligatorio | `AVL-I14`: 256 caracteres |
+| `id` | `CEV-29`: cita existente | — | `CEI-25`: no existe (CA-09) | — |
+| Precondición: cita | `CEV-30`: `PROGRAMADA` y futura | — | `CEI-26`: ya cancelada (FA-08) | `AVL-I15`: su inicio es justo ahora (RN-08) |
+
+#### Operación: `listarTiposPrueba()` / `listarRecursos()` (catálogo, `DEC-047`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Clases inválidas (`CEI`) |
+| :--- | :--- | :--- |
+| Catálogo de ejemplo cargado | `CEV-31`: 5 tipos ordenados por nombre, con su duración<br>`CEV-32`: 5 recursos ordenados por nombre | — |
+
+#### Cliente: `GestorCitasCliente` (con un servicio falso)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| DNI del formulario | `CEV-33`: en minúsculas y con espacios, se envía normalizado<br>`CEV-34`: NIE | — | `CEI-27`: vacío<br>`CEI-28`: letra incorrecta | — |
+| Tipo de prueba / recurso | `CEV-35`: seleccionados | — | `CEI-29`: sin tipo<br>`CEI-30`: sin recurso | — |
+| Fecha (`dd/mm/aaaa`) | `CEV-36`: fecha válida | — | `CEI-31`: vacía<br>`CEI-32`: fecha inexistente (`31/02/2026`) | — |
+| Hora (`hh:mm`) | `CEV-37`: hora válida | `AVL-V15`: `08:00` | `CEI-33`: vacía<br>`CEI-34`: `25:00` | — |
+| Duración | `CEV-38`: vacía → se envía `null` | `AVL-V16`: `"1"` | `CEI-35`: no numérica (`abc`) | `AVL-I16`: `"0"` |
+| Varios campos erróneos | — | — | `CEI-36`: sin DNI ni hora (acumulación) | — |
+| Respuesta del servidor | `CEV-39`: correcta | — | `CEI-37`: `SOLAPE_RECURSO` (FA-04)<br>`CEI-38`: `PACIENTE_DE_BAJA` (FA-02)<br>`CEI-39`: `FECHA_PASADA` (FA-03)<br>`CEI-40`: `SIN_CONEXION` (FA-11)<br>`CEI-41`: `CAMPO_NO_VALIDO` (inicio) al reprogramar | — |
+| Cita seleccionada (reprogramar / cancelar) | `CEV-40`: `PROGRAMADA` y futura | — | `CEI-42`: `CANCELADA` (FA-08)<br>`CEI-43`: reprogramar sin hora | `AVL-I17`: empieza justo ahora (RN-08) |
+| Motivo de cancelación | `CEV-41`: con espacios en los extremos, se envía recortado | `AVL-V17`: 255 caracteres | `CEI-44`: vacío (FA-09) | `AVL-I18`: 256 caracteres |
+| Filtros de búsqueda | `CEV-42`: sin filtros y sin resultados (FA-06)<br>`CEV-43`: DNI, un solo día y estado, 1 resultado<br>`CEV-44`: 2 resultados | — | `CEI-45`: DNI no válido<br>`CEI-46`: «Desde» en formato ISO (`2026-12-09`)<br>`CEI-47`: «Hasta» anterior a «Desde» | — |
+| Catálogo | `CEV-45`: se carga (tipos y recursos) | — | — | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01:** solo se cita a pacientes registrados y activos (también al reprogramar, por si se dio de baja después).
+- **RN-02:** no se asigna ni reprograma una cita que empieza antes del momento actual; «justo ahora» ya se rechaza.
+- **RN-03 / DEC-044:** horario provisional de lunes a viernes de 08:00 a 20:00; la cita debe empezar y terminar dentro.
+- **RN-04 / RN-05:** no hay dos citas `PROGRAMADA` solapadas en el mismo recurso ni para el mismo paciente; el error indica con qué cita choca.
+- **RN-06 / DEC-043:** dos citas consecutivas (una acaba cuando empieza la otra) no se solapan.
+- **RN-07 / DEC-045:** reprogramar modifica la misma cita (conserva el id) y no la compara consigo misma.
+- **RN-08:** solo se reprograma o cancela una cita `PROGRAMADA` que todavía no ha empezado.
+- **RN-09 / DEC-046:** cancelar exige motivo (1 a 255 caracteres) y es lógico: la cita queda `CANCELADA` y se sigue encontrando.
+- **FA-01 a FA-04:** dato obligatorio que falta, paciente no válido, fecha pasada o fuera de horario y solape de recurso; **FA-05:** solape del paciente.
+- **FA-06:** búsqueda sin resultados.
+- **FA-07 / FA-08:** reprogramación con datos no válidos o de una cita cancelada o ya empezada: la cita no cambia.
+- **FA-09:** cancelación sin motivo.
+- **FA-10:** desistir en el diálogo de cancelación es de la capa JavaFX (excluida, `DEC-060`): se verifica a mano, no con JUnit.
+- **FA-11:** sin conexión con el servidor (cliente).
+- **CA-01 a CA-12:** cubiertos (ver la columna «Clases / Límites cubiertos»).
+- **CA-13** (persistencia en MySQL) y **CA-14** (todo por sockets) quedan fuera de estas pruebas cruzadas: no dependen de `CitaService` ni de `GestorCitasCliente`. `CitaDAO`, `OperacionesCitas` y `ServicioCitasSocket` los prueban los tests del autor.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros.
+
+**Cita nominal (A)**, usada en los casos inválidos con un solo dato cambiado: paciente `12345678Z` (activo), tipo `2` (Ecografía abdominal, 30 min), recurso `2` (Ecógrafo 1), inicio miércoles `09/12/2026 10:00`, duración vacía (→ termina a las 10:30).
+
+**Pacientes simulados de CU12:** `12345678Z` y `X1234567L` activos, `87654321X` de baja y `11111111H` no registrado.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU13-01` | `CitaService.asignarCita` | Sin citas | A (`12345678Z`, tipo 2, recurso 2, `09/12 10:00`, duración vacía) | `CEV-1`, `CEV-4`, `CEV-5`, `CEV-6`, `CEV-9`, `CEV-11`, `CEV-12` | Cita `PROGRAMADA` de 30 min (fin 10:30); se encuentra por DNI (CA-01) |
+| `CP-CU13-02` | `CitaService.asignarCita` | Sin citas | `X1234567L`, tipo 1, recurso 1, lunes `07/12 08:00`, duración `1` | `CEV-2`, `AVL-V1`, `AVL-V3`, `CEV-7`, `AVL-V5`, `AVL-V8` | `PROGRAMADA`, duración 1 |
+| `CP-CU13-03` | `CitaService.asignarCita` | Sin citas | `" 12345678z "`, tipo 5, recurso 5, viernes `11/12 19:15`, duración vacía | `CEV-3`, `AVL-V2`, `AVL-V4`, `CEV-8`, `AVL-V6` | Guardada con DNI `12345678Z`, 45 min, fin `20:00` |
+| `CP-CU13-04` | `CitaService.asignarCita` | Sin citas | `12345678Z`, tipo 1, recurso 3, hoy `02/12 10:01`, duración `15` | `AVL-V7`, `CEV-10` | `PROGRAMADA`, inicio 10:01, 15 min |
+| `CP-CU13-29` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 10:30` | `AVL-V9` (RN-06, CA-07) | Se acepta; hay 2 citas |
+| `CP-CU13-30` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 09:30`, 30 min | `AVL-V10` (RN-06, CA-07) | Se acepta; fin `10:00` |
+| `CP-CU13-31` | `CitaService.asignarCita` | A asignada y cancelada | `X1234567L`, recurso 2, `09/12 10:00` | `CEV-13` (CA-11) | Se acepta con otro id |
+| `CP-CU13-33` | `CitaService.buscarCitas` | A, B (`X1234567L`, `07/12 09:00`) y C (`12345678Z`, `11/12 12:00`, cancelada) | sin filtros | `CEV-14`, `CEV-17`, `CEV-18` | `[B, A, C]` (ordenadas por fecha y hora) |
+| `CP-CU13-34` | `CitaService.buscarCitas` | A, B y C | `dni=" 12345678z "` | `CEV-15` | `[A, C]` |
+| `CP-CU13-35` | `CitaService.buscarCitas` | A, B y C | `desde = hasta = 09/12` | `AVL-V11` | `[A]` |
+| `CP-CU13-36` | `CitaService.buscarCitas` | A, B y C | `desde=07/12`, `hasta=11/12` | `AVL-V12` | `[B, A, C]` |
+| `CP-CU13-37` | `CitaService.buscarCitas` | A, B y C | `estado=CANCELADA` | `CEV-19` | `[C]` |
+| `CP-CU13-38` | `CitaService.buscarCitas` | A, B y C | `dni=87654321X` | `CEV-16` (FA-06) | Lista vacía |
+| `CP-CU13-40` | `CitaService.reprogramarCita` | A asignada | inicio `10/12 11:00` | `CEV-20`, `CEV-24`, `CEV-25`, `CEV-26` (CA-08) | Mismo id, recurso 2 y 30 min; sigue habiendo 1 cita |
+| `CP-CU13-41` | `CitaService.reprogramarCita` | A asignada | recurso `4` | `CEV-21` | Mismo id e inicio, recurso 4 |
+| `CP-CU13-42` | `CitaService.reprogramarCita` | A asignada | duración `45` | `CEV-22` | 45 min, mismo inicio y recurso |
+| `CP-CU13-43` | `CitaService.reprogramarCita` | A asignada | inicio `09/12 10:15` | `CEV-23` (RN-07) | Se acepta (no choca consigo misma) |
+| `CP-CU13-53` | `CitaService.cancelarCita` | A asignada | `Paciente indispuesto` | `CEV-27`, `CEV-29`, `CEV-30` (CA-10) | `CANCELADA` con su motivo; se sigue encontrando |
+| `CP-CU13-54` | `CitaService.cancelarCita` | A asignada | `x` | `AVL-V13` | `CANCELADA` |
+| `CP-CU13-55` | `CitaService.cancelarCita` | A asignada | 255 caracteres | `AVL-V14` | `CANCELADA` con el motivo completo |
+| `CP-CU13-56` | `CitaService.cancelarCita` | A asignada | `"  Viaje  "` | `CEV-28` | Motivo guardado `Viaje` |
+| `CP-CU13-63` | `CitaService.listarTiposPrueba` | Catálogo de ejemplo | — | `CEV-31` | 5 tipos; el primero «Ecografía abdominal», el último «TAC craneal»; el tipo 1 dura 15 min |
+| `CP-CU13-64` | `CitaService.listarRecursos` | Catálogo de ejemplo | — | `CEV-32` | 5 recursos; el primero «Ecógrafo 1», el último «TAC 1» |
+| `CP-CU13-65` | `GestorCitasCliente.asignar` | Servicio falso; catálogo cargado | `" 12345678z "`, T2, R2, `09/12/2026`, `10:00`, duración vacía | `CEV-33`, `CEV-35`, `CEV-36`, `CEV-37`, `CEV-38`, `CEV-39` | Envía `12345678Z`, `2026-12-09T10:00`, duración `null`; «Cita nº 1 asignada a 12345678Z el 09/12/2026 a las 10:00 (Ecografía abdominal, Ecógrafo 1).» |
+| `CP-CU13-66` | `GestorCitasCliente.asignar` | Servicio falso | `X1234567L`, T1, R4, `07/12/2026`, `08:00`, `"1"` | `CEV-34`, `AVL-V15`, `AVL-V16` | Envía duración 1 |
+| `CP-CU13-82` | `GestorCitasCliente.reprogramar` | Servicio falso; cita nº 5 `PROGRAMADA` y futura | R4, `10/12/2026`, `11:00` | `CEV-40` (CA-08) | Envía `5\|4\|2026-12-10T11:00\|null`; «Cita nº 5 reprogramada al 10/12/2026 a las 11:00 (TAC 1).» |
+| `CP-CU13-87` | `GestorCitasCliente.cancelar` | Servicio falso; cita nº 5 | `"  Viaje  "` | `CEV-41` (CA-10) | Envía `Viaje`; «Cita nº 5 cancelada.» |
+| `CP-CU13-88` | `GestorCitasCliente.cancelar` | Servicio falso; cita nº 5 | 255 caracteres | `AVL-V17` | Éxito |
+| `CP-CU13-92` | `GestorCitasCliente.buscar` | Servicio falso sin resultados | filtros vacíos | `CEV-42` (FA-06) | Envía todo `null`; «No hay ninguna cita con esos filtros.» |
+| `CP-CU13-93` | `GestorCitasCliente.buscar` | Servicio falso con 1 cita | `" 12345678z "`, `09/12/2026`, `09/12/2026`, `PROGRAMADA` | `CEV-43` | Envía `12345678Z\|2026-12-09\|2026-12-09\|PROGRAMADA`; «Se ha encontrado 1 cita.» |
+| `CP-CU13-94` | `GestorCitasCliente.buscar` | Servicio falso con 2 citas | filtros vacíos | `CEV-44` | «Se han encontrado 2 citas.» |
+| `CP-CU13-98` | `GestorCitasCliente.cargarCatalogo` | Servicio falso; catálogo vacío | — | `CEV-45` | Pide tipos y recursos; `nombreRecurso(4)` = «TAC 1» |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+En todos los inválidos de `asignarCita` (`CP-CU13-05` a `CP-CU13-28` y `CP-CU13-32`) se comprueba además que **no se guarda nada** (o que solo sigue estando la cita A). En los de `reprogramarCita` y `cancelarCita` se comprueba que **la cita no cambia**. En los del cliente marcados con «no llama al servidor» se comprueba que el servicio falso no ha recibido ninguna llamada.
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU13-05` | `CitaService.asignarCita` | Sin citas | A con `dni=null` | `CEI-1` (FA-01, CA-02) | `CAMPO_OBLIGATORIO` (dni) |
+| `CP-CU13-06` | `CitaService.asignarCita` | Sin citas | A con `dni="   "` | `CEI-2` | `CAMPO_OBLIGATORIO` (dni) |
+| `CP-CU13-07` | `CitaService.asignarCita` | Sin citas | A con `dni=12345678A` | `CEI-3` | `CAMPO_NO_VALIDO` (dni) |
+| `CP-CU13-08` | `CitaService.asignarCita` | Sin citas | A con `dni=11111111H` | `CEI-11` (FA-02, CA-03) | `PACIENTE_NO_ENCONTRADO` |
+| `CP-CU13-09` | `CitaService.asignarCita` | Sin citas | A con `dni=87654321X` | `CEI-12` (RN-01, CA-03) | `PACIENTE_DE_BAJA` (dni) |
+| `CP-CU13-10` | `CitaService.asignarCita` | Sin citas | A con `tipo=null` | `CEI-4` | `CAMPO_OBLIGATORIO` (idTipoPrueba) |
+| `CP-CU13-11` | `CitaService.asignarCita` | Sin citas | A con `tipo=0` | `AVL-I1` | `CAMPO_NO_VALIDO` (idTipoPrueba) |
+| `CP-CU13-12` | `CitaService.asignarCita` | Sin citas | A con `tipo=6` | `AVL-I2` | `CAMPO_NO_VALIDO` (idTipoPrueba) |
+| `CP-CU13-13` | `CitaService.asignarCita` | Sin citas | A con `recurso=null` | `CEI-5` | `CAMPO_OBLIGATORIO` (idRecurso) |
+| `CP-CU13-14` | `CitaService.asignarCita` | Sin citas | A con `recurso=0` | `AVL-I3` | `CAMPO_NO_VALIDO` (idRecurso) |
+| `CP-CU13-15` | `CitaService.asignarCita` | Sin citas | A con `recurso=6` | `AVL-I4` | `CAMPO_NO_VALIDO` (idRecurso) |
+| `CP-CU13-16` | `CitaService.asignarCita` | Sin citas | A con `inicio=null` | `CEI-6` (FA-01) | `CAMPO_OBLIGATORIO` (inicio) |
+| `CP-CU13-17` | `CitaService.asignarCita` | Sin citas | A con `inicio=02/12 10:00` (ahora) | `AVL-I5` (RN-02) | `FECHA_PASADA` (inicio) |
+| `CP-CU13-18` | `CitaService.asignarCita` | Sin citas | A con `inicio=01/12 10:00` | `CEI-7` (FA-03, CA-04) | `FECHA_PASADA` (inicio) |
+| `CP-CU13-19` | `CitaService.asignarCita` | Sin citas | A con `inicio=07/12 07:59` | `AVL-I6` (RN-03) | `FUERA_DE_HORARIO` (inicio) |
+| `CP-CU13-20` | `CitaService.asignarCita` | Sin citas | tipo 1, recurso 1, `11/12 19:46`, 15 min (fin `20:01`) | `AVL-I7` (RN-03, CA-04) | `FUERA_DE_HORARIO` (inicio) |
+| `CP-CU13-21` | `CitaService.asignarCita` | Sin citas | A con `inicio=12/12 10:00` (sábado) | `CEI-8` | `FUERA_DE_HORARIO` (inicio) |
+| `CP-CU13-22` | `CitaService.asignarCita` | Sin citas | A con `inicio=13/12 10:00` (domingo) | `CEI-9` | `FUERA_DE_HORARIO` (inicio) |
+| `CP-CU13-23` | `CitaService.asignarCita` | Sin citas | A con `duracion=0` | `AVL-I8` | `CAMPO_NO_VALIDO` (duracion) |
+| `CP-CU13-24` | `CitaService.asignarCita` | Sin citas | A con `duracion=-1` | `CEI-10` | `CAMPO_NO_VALIDO` (duracion) |
+| `CP-CU13-25` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 10:15` | `CEI-13` (RN-04, FA-04, CA-05) | `SOLAPE_RECURSO` con el id de A |
+| `CP-CU13-26` | `CitaService.asignarCita` | A asignada | `12345678Z`, tipo 1, recurso 1, `09/12 10:15` | `CEI-14` (RN-05, FA-05, CA-06) | `SOLAPE_PACIENTE` con el id de A |
+| `CP-CU13-27` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 10:29` | `AVL-I9` (RN-06) | `SOLAPE_RECURSO` con el id de A |
+| `CP-CU13-28` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 09:31`, 30 min | `AVL-I10` (RN-06) | `SOLAPE_RECURSO` con el id de A |
+| `CP-CU13-32` | `CitaService.asignarCita` | A asignada | `X1234567L`, recurso 2, `09/12 09:00`, 120 min | `CEI-15` (RN-04) | `SOLAPE_RECURSO` con el id de A |
+| `CP-CU13-39` | `CitaService.buscarCitas` | Sin citas | `desde=10/12`, `hasta=09/12` | `AVL-I11` | `CAMPO_NO_VALIDO` (hasta) |
+| `CP-CU13-44` | `CitaService.reprogramarCita` | Sin citas | `id=999` | `CEI-20` (CA-09) | `CITA_NO_ENCONTRADA` |
+| `CP-CU13-45` | `CitaService.reprogramarCita` | A cancelada | inicio `10/12 11:00` | `CEI-21` (FA-08, CA-09) | `CITA_NO_MODIFICABLE`; A no cambia |
+| `CP-CU13-46` | `CitaService.reprogramarCita` | A asignada; reloj en `09/12 10:00` (inicio de A) | inicio `10/12 11:00` | `AVL-I13` (RN-08, CA-09) | `CITA_NO_MODIFICABLE`; A no cambia |
+| `CP-CU13-47` | `CitaService.reprogramarCita` | A asignada | recurso `6` | `CEI-16` (FA-07) | `CAMPO_NO_VALIDO` (idRecurso); A no cambia |
+| `CP-CU13-48` | `CitaService.reprogramarCita` | A asignada | inicio `01/12 10:00` | `CEI-17` (FA-07, RN-02) | `FECHA_PASADA` (inicio); A no cambia |
+| `CP-CU13-49` | `CitaService.reprogramarCita` | A asignada | inicio `12/12 10:00` (sábado) | `CEI-18` (RN-03) | `FUERA_DE_HORARIO` (inicio); A no cambia |
+| `CP-CU13-50` | `CitaService.reprogramarCita` | A asignada | duración `0` | `AVL-I12` | `CAMPO_NO_VALIDO` (duracion); A no cambia |
+| `CP-CU13-51` | `CitaService.reprogramarCita` | A y B (`X1234567L`, recurso 2, `10/12 11:00`) | inicio de A `10/12 11:15` | `CEI-19` (FA-07, RN-04) | `SOLAPE_RECURSO` con el id de B; A no cambia |
+| `CP-CU13-52` | `CitaService.reprogramarCita` | A asignada; después `12345678Z` pasa a estar de baja | inicio `10/12 11:00` | `CEI-22` (RN-01, RN-07) | `PACIENTE_DE_BAJA` (dni); A no cambia |
+| `CP-CU13-57` | `CitaService.cancelarCita` | A asignada | `motivo=null` | `CEI-23` (FA-09) | `CAMPO_OBLIGATORIO` (motivo); A sigue `PROGRAMADA` |
+| `CP-CU13-58` | `CitaService.cancelarCita` | A asignada | `motivo="   "` | `CEI-24` (FA-09) | `CAMPO_OBLIGATORIO` (motivo); A no cambia |
+| `CP-CU13-59` | `CitaService.cancelarCita` | A asignada | motivo de 256 caracteres | `AVL-I14` | `CAMPO_NO_VALIDO` (motivo); A no cambia |
+| `CP-CU13-60` | `CitaService.cancelarCita` | Sin citas | `id=999` | `CEI-25` (CA-09) | `CITA_NO_ENCONTRADA` |
+| `CP-CU13-61` | `CitaService.cancelarCita` | A cancelada con «Primer motivo» | `Otro motivo` | `CEI-26` (FA-08) | `CITA_NO_MODIFICABLE`; conserva «Primer motivo» |
+| `CP-CU13-62` | `CitaService.cancelarCita` | A asignada; reloj en `09/12 10:00` | `Tarde` | `AVL-I15` (RN-08) | `CITA_NO_MODIFICABLE`; A sigue `PROGRAMADA` |
+| `CP-CU13-67` | `GestorCitasCliente.asignar` | Servicio falso | DNI vacío | `CEI-27` (FA-01) | «Falta el campo obligatorio «DNI/NIE del paciente».», campo `dni`; no llama al servidor |
+| `CP-CU13-68` | `GestorCitasCliente.asignar` | Servicio falso | `12345678A` | `CEI-28` | «El campo «DNI/NIE del paciente» no es válido…», campo `dni`; no llama al servidor |
+| `CP-CU13-69` | `GestorCitasCliente.asignar` | Servicio falso | sin tipo | `CEI-29` | Falta «Tipo de prueba»; no llama al servidor |
+| `CP-CU13-70` | `GestorCitasCliente.asignar` | Servicio falso | sin recurso | `CEI-30` | Falta «Recurso»; no llama al servidor |
+| `CP-CU13-71` | `GestorCitasCliente.asignar` | Servicio falso | fecha vacía | `CEI-31` | Falta «Fecha»; no llama al servidor |
+| `CP-CU13-72` | `GestorCitasCliente.asignar` | Servicio falso | `31/02/2026` | `CEI-32` | «El campo «Fecha» no es válido: debe ser una fecha dd/mm/aaaa.»; no llama al servidor |
+| `CP-CU13-73` | `GestorCitasCliente.asignar` | Servicio falso | hora vacía | `CEI-33` | Falta «Hora»; no llama al servidor |
+| `CP-CU13-74` | `GestorCitasCliente.asignar` | Servicio falso | `25:00` | `CEI-34` | «El campo «Hora» no es válido…»; no llama al servidor |
+| `CP-CU13-75` | `GestorCitasCliente.asignar` | Servicio falso | duración `"0"` | `AVL-I16` | «El campo «Duración» no es válido…»; no llama al servidor |
+| `CP-CU13-76` | `GestorCitasCliente.asignar` | Servicio falso | duración `"abc"` | `CEI-35` | «El campo «Duración» no es válido…»; no llama al servidor |
+| `CP-CU13-77` | `GestorCitasCliente.asignar` | Servicio falso | DNI y hora vacíos | `CEI-36` (acumulación) | Campos `[dni, hora]` en ese orden y «Revisa también los demás campos marcados.»; no llama al servidor |
+| `CP-CU13-78` | `GestorCitasCliente.asignar` | Servicio falso lanza `SOLAPE_RECURSO` («7») | A | `CEI-37` (FA-04) | «El recurso ya tiene otra cita a esa hora (choca con la cita nº 7).», campos `[recurso, fecha, hora]` |
+| `CP-CU13-79` | `GestorCitasCliente.asignar` | Servicio falso lanza `PACIENTE_DE_BAJA` | A | `CEI-38` (FA-02) | «El paciente está dado de baja: no se le pueden asignar citas.», campo `dni` |
+| `CP-CU13-80` | `GestorCitasCliente.asignar` | Servicio falso lanza `FECHA_PASADA` | A | `CEI-39` (FA-03) | Campos `[fecha, hora]`; `sinConexion = false` |
+| `CP-CU13-81` | `GestorCitasCliente.asignar` | Servicio falso lanza `SIN_CONEXION` | A | `CEI-40` (FA-11) | `sinConexion = true` y mensaje «No hay conexión con el servidor…» |
+| `CP-CU13-83` | `GestorCitasCliente.reprogramar` | Cita nº 5 `CANCELADA` | R4, `10/12/2026`, `11:00` | `CEI-42` (FA-08) | Mensaje de `CITA_NO_MODIFICABLE`; no llama al servidor |
+| `CP-CU13-84` | `GestorCitasCliente.reprogramar` | Cita nº 5 que empieza justo ahora | R4, `10/12/2026`, `11:00` | `AVL-I17` (RN-08) | `puedeModificar = false` y mensaje de `CITA_NO_MODIFICABLE`; no llama al servidor |
+| `CP-CU13-85` | `GestorCitasCliente.reprogramar` | Cita nº 5 futura | hora vacía | `CEI-43` | Falta «Hora»; no llama al servidor |
+| `CP-CU13-86` | `GestorCitasCliente.reprogramar` | Servicio falso lanza `CAMPO_NO_VALIDO` (inicio) | R4, `10/12/2026`, `11:00` | `CEI-41` | «El campo «Fecha y hora» no es válido…», campos `[fecha, hora]` |
+| `CP-CU13-89` | `GestorCitasCliente.cancelar` | Cita nº 5 futura | motivo vacío | `CEI-44` (FA-09) | Falta «Motivo de la cancelación»; no llama al servidor |
+| `CP-CU13-90` | `GestorCitasCliente.cancelar` | Cita nº 5 futura | 256 caracteres | `AVL-I18` | «…debe ser un texto de hasta 255 caracteres.»; no llama al servidor |
+| `CP-CU13-91` | `GestorCitasCliente.cancelar` | Cita nº 5 `CANCELADA` | `Otro motivo` | `CEI-42` (FA-08) | Mensaje de `CITA_NO_MODIFICABLE`; no llama al servidor |
+| `CP-CU13-95` | `GestorCitasCliente.buscar` | Servicio falso | `dni=12345678A` | `CEI-45` | Campo `dni`; no llama al servidor |
+| `CP-CU13-96` | `GestorCitasCliente.buscar` | Servicio falso | `desde=2026-12-09` | `CEI-46` | «El campo «Desde» no es válido: debe ser una fecha dd/mm/aaaa.»; no llama al servidor |
+| `CP-CU13-97` | `GestorCitasCliente.buscar` | Servicio falso | `desde=10/12/2026`, `hasta=09/12/2026` | `CEI-47` | Campo `hasta`; no llama al servidor |
+
+No hizo falta añadir casos de caja blanca: todas las clases del CU13 superan el 75 % de ramas solo con los casos de caja negra (ver 4.3).
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Cada test lleva su ID en el `@DisplayName`, así que el ID sale también en el informe de Surefire.
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU13-01` | `servidor` | `CitaServicePruebasCU13Test` | `cp01AsignarNominal()` | [`CitaServicePruebasCU13Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/citas/CitaServicePruebasCU13Test.java) |
+| `CP-CU13-02` | `servidor` | `CitaServicePruebasCU13Test` | `cp02AsignarLimitesInferiores()` | ídem |
+| `CP-CU13-03` | `servidor` | `CitaServicePruebasCU13Test` | `cp03AsignarLimitesSuperiores()` | ídem |
+| `CP-CU13-04` | `servidor` | `CitaServicePruebasCU13Test` | `cp04AsignarUnMinutoDespuesDeAhora()` | ídem |
+| `CP-CU13-05` | `servidor` | `CitaServicePruebasCU13Test` | `cp05DniNulo()` | ídem |
+| `CP-CU13-06` | `servidor` | `CitaServicePruebasCU13Test` | `cp06DniEnBlanco()` | ídem |
+| `CP-CU13-07` | `servidor` | `CitaServicePruebasCU13Test` | `cp07DniLetraIncorrecta()` | ídem |
+| `CP-CU13-08` | `servidor` | `CitaServicePruebasCU13Test` | `cp08PacienteNoExiste()` | ídem |
+| `CP-CU13-09` | `servidor` | `CitaServicePruebasCU13Test` | `cp09PacienteDeBaja()` | ídem |
+| `CP-CU13-10` | `servidor` | `CitaServicePruebasCU13Test` | `cp10TipoNulo()` | ídem |
+| `CP-CU13-11` | `servidor` | `CitaServicePruebasCU13Test` | `cp11TipoCero()` | ídem |
+| `CP-CU13-12` | `servidor` | `CitaServicePruebasCU13Test` | `cp12TipoSeis()` | ídem |
+| `CP-CU13-13` | `servidor` | `CitaServicePruebasCU13Test` | `cp13RecursoNulo()` | ídem |
+| `CP-CU13-14` | `servidor` | `CitaServicePruebasCU13Test` | `cp14RecursoCero()` | ídem |
+| `CP-CU13-15` | `servidor` | `CitaServicePruebasCU13Test` | `cp15RecursoSeis()` | ídem |
+| `CP-CU13-16` | `servidor` | `CitaServicePruebasCU13Test` | `cp16InicioNulo()` | ídem |
+| `CP-CU13-17` | `servidor` | `CitaServicePruebasCU13Test` | `cp17InicioIgualAAhora()` | ídem |
+| `CP-CU13-18` | `servidor` | `CitaServicePruebasCU13Test` | `cp18InicioAyer()` | ídem |
+| `CP-CU13-19` | `servidor` | `CitaServicePruebasCU13Test` | `cp19AntesDeApertura()` | ídem |
+| `CP-CU13-20` | `servidor` | `CitaServicePruebasCU13Test` | `cp20TerminaDespuesDelCierre()` | ídem |
+| `CP-CU13-21` | `servidor` | `CitaServicePruebasCU13Test` | `cp21Sabado()` | ídem |
+| `CP-CU13-22` | `servidor` | `CitaServicePruebasCU13Test` | `cp22Domingo()` | ídem |
+| `CP-CU13-23` | `servidor` | `CitaServicePruebasCU13Test` | `cp23DuracionCero()` | ídem |
+| `CP-CU13-24` | `servidor` | `CitaServicePruebasCU13Test` | `cp24DuracionNegativa()` | ídem |
+| `CP-CU13-25` | `servidor` | `CitaServicePruebasCU13Test` | `cp25SolapeRecurso()` | ídem |
+| `CP-CU13-26` | `servidor` | `CitaServicePruebasCU13Test` | `cp26SolapePaciente()` | ídem |
+| `CP-CU13-27` | `servidor` | `CitaServicePruebasCU13Test` | `cp27SolapeUnMinutoAlFinal()` | ídem |
+| `CP-CU13-28` | `servidor` | `CitaServicePruebasCU13Test` | `cp28SolapeUnMinutoAlPrincipio()` | ídem |
+| `CP-CU13-29` | `servidor` | `CitaServicePruebasCU13Test` | `cp29ConsecutivaDespues()` | ídem |
+| `CP-CU13-30` | `servidor` | `CitaServicePruebasCU13Test` | `cp30ConsecutivaAntes()` | ídem |
+| `CP-CU13-31` | `servidor` | `CitaServicePruebasCU13Test` | `cp31HuecoLiberadoAlCancelar()` | ídem |
+| `CP-CU13-32` | `servidor` | `CitaServicePruebasCU13Test` | `cp32SolapeQueContiene()` | ídem |
+| `CP-CU13-33` | `servidor` | `CitaServicePruebasCU13Test` | `cp33BuscarSinFiltros()` | ídem |
+| `CP-CU13-34` | `servidor` | `CitaServicePruebasCU13Test` | `cp34BuscarPorDniNormalizado()` | ídem |
+| `CP-CU13-35` | `servidor` | `CitaServicePruebasCU13Test` | `cp35BuscarUnSoloDia()` | ídem |
+| `CP-CU13-36` | `servidor` | `CitaServicePruebasCU13Test` | `cp36BuscarRangoInclusivo()` | ídem |
+| `CP-CU13-37` | `servidor` | `CitaServicePruebasCU13Test` | `cp37BuscarPorEstado()` | ídem |
+| `CP-CU13-38` | `servidor` | `CitaServicePruebasCU13Test` | `cp38BuscarSinResultados()` | ídem |
+| `CP-CU13-39` | `servidor` | `CitaServicePruebasCU13Test` | `cp39BuscarRangoInvertido()` | ídem |
+| `CP-CU13-40` | `servidor` | `CitaServicePruebasCU13Test` | `cp40ReprogramarInicio()` | ídem |
+| `CP-CU13-41` | `servidor` | `CitaServicePruebasCU13Test` | `cp41ReprogramarRecurso()` | ídem |
+| `CP-CU13-42` | `servidor` | `CitaServicePruebasCU13Test` | `cp42ReprogramarDuracion()` | ídem |
+| `CP-CU13-43` | `servidor` | `CitaServicePruebasCU13Test` | `cp43ReprogramarSolapandoseConsigoMisma()` | ídem |
+| `CP-CU13-44` | `servidor` | `CitaServicePruebasCU13Test` | `cp44ReprogramarInexistente()` | ídem |
+| `CP-CU13-45` | `servidor` | `CitaServicePruebasCU13Test` | `cp45ReprogramarCancelada()` | ídem |
+| `CP-CU13-46` | `servidor` | `CitaServicePruebasCU13Test` | `cp46ReprogramarYaEmpezada()` | ídem |
+| `CP-CU13-47` | `servidor` | `CitaServicePruebasCU13Test` | `cp47ReprogramarRecursoNoValido()` | ídem |
+| `CP-CU13-48` | `servidor` | `CitaServicePruebasCU13Test` | `cp48ReprogramarFechaPasada()` | ídem |
+| `CP-CU13-49` | `servidor` | `CitaServicePruebasCU13Test` | `cp49ReprogramarSabado()` | ídem |
+| `CP-CU13-50` | `servidor` | `CitaServicePruebasCU13Test` | `cp50ReprogramarDuracionCero()` | ídem |
+| `CP-CU13-51` | `servidor` | `CitaServicePruebasCU13Test` | `cp51ReprogramarConSolape()` | ídem |
+| `CP-CU13-52` | `servidor` | `CitaServicePruebasCU13Test` | `cp52ReprogramarPacienteDadoDeBaja()` | ídem |
+| `CP-CU13-53` | `servidor` | `CitaServicePruebasCU13Test` | `cp53CancelarNominal()` | ídem |
+| `CP-CU13-54` | `servidor` | `CitaServicePruebasCU13Test` | `cp54CancelarMotivoUnCaracter()` | ídem |
+| `CP-CU13-55` | `servidor` | `CitaServicePruebasCU13Test` | `cp55CancelarMotivo255()` | ídem |
+| `CP-CU13-56` | `servidor` | `CitaServicePruebasCU13Test` | `cp56CancelarMotivoConEspacios()` | ídem |
+| `CP-CU13-57` | `servidor` | `CitaServicePruebasCU13Test` | `cp57CancelarMotivoNulo()` | ídem |
+| `CP-CU13-58` | `servidor` | `CitaServicePruebasCU13Test` | `cp58CancelarMotivoEnBlanco()` | ídem |
+| `CP-CU13-59` | `servidor` | `CitaServicePruebasCU13Test` | `cp59CancelarMotivo256()` | ídem |
+| `CP-CU13-60` | `servidor` | `CitaServicePruebasCU13Test` | `cp60CancelarInexistente()` | ídem |
+| `CP-CU13-61` | `servidor` | `CitaServicePruebasCU13Test` | `cp61CancelarYaCancelada()` | ídem |
+| `CP-CU13-62` | `servidor` | `CitaServicePruebasCU13Test` | `cp62CancelarYaEmpezada()` | ídem |
+| `CP-CU13-63` | `servidor` | `CitaServicePruebasCU13Test` | `cp63ListarTiposPrueba()` | ídem |
+| `CP-CU13-64` | `servidor` | `CitaServicePruebasCU13Test` | `cp64ListarRecursos()` | ídem |
+| `CP-CU13-65` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp65AsignarNominal()` | [`GestorCitasClientePruebasCU13Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorCitasClientePruebasCU13Test.java) |
+| `CP-CU13-66` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp66AsignarLimites()` | ídem |
+| `CP-CU13-67` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp67DniVacio()` | ídem |
+| `CP-CU13-68` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp68DniNoValido()` | ídem |
+| `CP-CU13-69` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp69TipoNulo()` | ídem |
+| `CP-CU13-70` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp70RecursoNulo()` | ídem |
+| `CP-CU13-71` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp71FechaVacia()` | ídem |
+| `CP-CU13-72` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp72FechaInexistente()` | ídem |
+| `CP-CU13-73` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp73HoraVacia()` | ídem |
+| `CP-CU13-74` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp74HoraNoValida()` | ídem |
+| `CP-CU13-75` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp75DuracionCero()` | ídem |
+| `CP-CU13-76` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp76DuracionNoNumerica()` | ídem |
+| `CP-CU13-77` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp77VariosErrores()` | ídem |
+| `CP-CU13-78` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp78SolapeRecurso()` | ídem |
+| `CP-CU13-79` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp79PacienteDeBaja()` | ídem |
+| `CP-CU13-80` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp80FechaPasada()` | ídem |
+| `CP-CU13-81` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp81SinConexion()` | ídem |
+| `CP-CU13-82` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp82ReprogramarNominal()` | ídem |
+| `CP-CU13-83` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp83ReprogramarCancelada()` | ídem |
+| `CP-CU13-84` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp84ReprogramarYaEmpezada()` | ídem |
+| `CP-CU13-85` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp85ReprogramarSinHora()` | ídem |
+| `CP-CU13-86` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp86ReprogramarInicioNoValido()` | ídem |
+| `CP-CU13-87` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp87CancelarNominal()` | ídem |
+| `CP-CU13-88` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp88CancelarMotivo255()` | ídem |
+| `CP-CU13-89` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp89CancelarSinMotivo()` | ídem |
+| `CP-CU13-90` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp90CancelarMotivo256()` | ídem |
+| `CP-CU13-91` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp91CancelarYaCancelada()` | ídem |
+| `CP-CU13-92` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp92BuscarSinResultados()` | ídem |
+| `CP-CU13-93` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp93BuscarUnResultado()` | ídem |
+| `CP-CU13-94` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp94BuscarVariosResultados()` | ídem |
+| `CP-CU13-95` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp95BuscarDniNoValido()` | ídem |
+| `CP-CU13-96` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp96BuscarDesdeFormatoIncorrecto()` | ídem |
+| `CP-CU13-97` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp97BuscarRangoInvertido()` | ídem |
+| `CP-CU13-98` | `cliente` | `GestorCitasClientePruebasCU13Test` | `cp98CargarCatalogo()` | ídem |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** en el servidor, la comprobación de pacientes de CU12 (`ComprobacionPaciente`, interfaz funcional) se sustituye por los `PacientesSimulados` del autor envueltos en una lambda que permite dar de baja a un paciente a mitad de un test (`CP-CU13-52`). En el cliente, `ServicioFalso` (clase interna) implementa `ServicioCitas`, guarda lo que recibe en cada operación y lanza la `ExcepcionServicioCitas` que pida el caso. Sin Mockito ni dependencias nuevas.
+- **Fixtures y determinismo:** BD H2 nueva en memoria por test (`BaseDatosCitas.nueva()`, modo MySQL) creada con `/sql/01_esquema.sql` y `/sql/02_datos.sql`, así que el catálogo es el mismo que en MySQL; `Clock.fixed` al miércoles 2026-12-02 a las 10:00 para los límites de «ahora» y del horario; un segundo `CitaService` sobre la misma BD con el reloj en el inicio de la cita (2026-12-09 10:00) para comprobar RN-08 (`CP-CU13-46` y `CP-CU13-62`); cita nominal A y helpers `datos(...)`, `dic(dia, hora, minuto)` y `assertAsignacionRechazada(...)` para aislar cada clase inválida.
+- **Independencia:** no se modifica ningún test del autor ni código de producción; las clases de test son nuevas. Solo se reutilizan, sin cambiarlas, las clases de apoyo `BaseDatosCitas` y `PacientesSimulados` del autor.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`). FA-10 (desistir de cancelar en el diálogo) se verifica a mano.
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn clean test jacoco:report -Dtest='*PruebasCU13Test' -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `servidor` | `CitaServicePruebasCU13Test` | 64 | 64 | 0 | 0 | 0 | 0.662 |
+| `cliente` | `GestorCitasClientePruebasCU13Test` | 34 | 34 | 0 | 0 | 0 | 0.056 |
+| **Total pruebas cruzadas CU13** | — | **98** | **98** | **0** | **0** | **0** | **0.718** |
+
+Build completo (`mvn clean verify`, todos los tests del proyecto): 808 tests (`comun` 144, `servidor` 350, `cliente` 314), 0 fallos y 0 errores.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+Resultado de `mvn clean verify` (todos los tests del módulo):
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.Cita` | `6 / 6` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.TipoPrueba` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `protocolo.ProtocoloCitas` | `32 / 32` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.DatosCita` / `EstadoCita` / `Recurso` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`347 / 361`** | **`96.1 %`** | **`98.6 %`** | **`98.0 %`** | ✅ |
+| `servidor` | `citas.CitaService` | `58 / 58` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `citas.CitaDAO` | `29 / 30` | `96.7 %` | `89.1 %` | `91.3 %` | ✅ |
+| `servidor` | `citas.CitaException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `red.OperacionesCitas` | `6 / 6` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`404 / 428`** | **`94.4 %`** | **`95.1 %`** | **`96.2 %`** | ✅ |
+| `cliente` | `logica.GestorCitasCliente` | `87 / 90` | `96.7 %` | `100.0 %` | `99.4 %` | ✅ |
+| `cliente` | `logica.MensajesCitas` | `35 / 35` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.FormatosCitas` | `9 / 9` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.Catalogo` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioCitasEnMemoria` | `92 / 92` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioCitasSocket` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.FabricaServicioCitas` / `ExcepcionServicioCitas` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.EntradaCita` / `ResultadoCitas` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente` *(sin `presentacion`)*** | **`868 / 905`** | **`95.9 %`** | **`99.4 %`** | **`99.4 %`** | ✅ |
+
+Ejecutando **solo** las pruebas cruzadas (`-Dtest='*PruebasCU13Test'`), las clases del CU13 quedan así: `CitaService` 54/58 ramas (93,1 %), `CitaDAO` 28/30 (93,3 %) y `GestorCitasCliente` 82/90 (91,1 %). Todas superan el 75 %, así que no se añadieron casos de caja blanca. Las ramas que solo cubren los tests del autor son:
+- `CitaService`: buscar con «desde» pero sin «hasta», el error de la comprobación de pacientes con un campo asociado, una cita que terminaría al día siguiente y el cambio de estado que falla porque otro puesto acaba de modificar la cita (concurrencia).
+- `CitaDAO`: la actualización que no modifica ninguna fila.
+- `GestorCitasCliente`: cancelar con motivo `null`, `puedeModificar(null)`, un texto `null` en los campos y un error `CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO` del servidor sin campo asociado.
+
+Las 3 ramas de `GestorCitasCliente` que no cubre nadie son esa misma búsqueda solo con «desde» (`GestorCitasCliente.java:135`) y dos ramas de `esObligatorioVacio` (líneas 289-290) que solo se darían si el tipo de prueba o el recurso tuvieran un valor y aun así se marcaran como erróneos; la validación del cliente solo los marca cuando faltan, así que no se pueden alcanzar sin cambiar el código. La rama sin cubrir de `CitaDAO` es guardar una cita con motivo de cancelación no vacío por la vía de inserción (`CitaDAO.java:259`), que el servicio nunca usa: las citas nuevas siempre se insertan sin motivo.
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno: los 98 casos aprobados pasaron en verde a la primera, sin tocar código de producción.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `servidor/target/surefire-reports/` y `cliente/target/surefire-reports/` (`TEST-*PruebasCU13Test.xml`)
+- **JaCoCo:** `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
+
 # Informe de pruebas — CU09: Gestionar informes
 
 - **Caso de uso:** CU09 — Gestionar informes (`RF09`)
