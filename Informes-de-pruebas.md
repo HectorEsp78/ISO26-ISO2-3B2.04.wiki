@@ -1504,3 +1504,468 @@ Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos,
 | `CP-CU02-17` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` con `inicio == ahora + 48 h + 1 min` | `revisarAvisos()` | `AVL-I2` | `0` avisos generados ni enviados |
 | `CP-CU02-18` | `NotificacionService.revisarAvisos` | Cita `CANCELADA` y cita `REALIZADA` dentro de 24 h | `revisarAvisos()` | `CEI-6` (CA-05) | `0` avisos generados ni enviados |
 | `CP-CU02-19` | `NotificacionService.revisarAvisos` + `PlantillasNotificacion` | Cita `PROGRAMADA` en 12 h con tipo `"No requiere preparación"` (y nulo/vacío
+
+# Informe de pruebas — CU01: Gestionar citas del paciente
+
+- **Caso de uso:** CU01 — Gestionar citas del paciente (`RF01`)
+- **Responsable de las pruebas:** Carla Dacuña Fernández (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación del CU01: Óscar Carrasco Ramírez.
+- **Módulos probados:** `comun` / `servidor` / `cliente`
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-07
+- **Rama / PR:** `feature/pruebas-CU01` · PR #NUMERO_DEL_PR · issue #125 · defecto #126
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU01/CU01_Gestionar_citas.pdf` (flujos FP, FA-01 a FA-03, FE-01 a FE-04, `RN-01` a `RN-04`, `CA-01` a `CA-09`).
+- Decisiones aplicables: `DEC-033`, `DEC-039`, `DEC-044` (horario 08:00–20:00, lunes a viernes), `DEC-052`, `DEC-057`, `DEC-059`, `DEC-060`, `DEC-089` (la cancelación libera el hueco y devuelve a `PENDIENTE_DE_CITAR` la solicitud de CU06 enlazada), `DEC-092`, `DEC-093`, `DEC-096`, `DEC-099`.
+- Estado del código: PR #111 (cliente y `comun`) y PR #121 (servidor), ya en `develop`. **CU01 no tiene ningún test propio**: ambas PR los dejan para el cruce (`DEC-096`). Los tests de otros CU que tocan `AplicacionCliente` o `Servidor` no se cuentan.
+- Clases bajo prueba:
+  - `comun`: `ProtocoloCitasPaciente`, `CitaPacienteDTO`, `RespuestaCitaDTO`, `EstadoCitaPaciente` y los DTO de petición.
+  - `servidor`: `CitaPacienteServiceImpl`, `CitaPacienteDAO` (+ tablas `cita_estado_paciente` y `solicitud_cambio`), `OperacionesCitasPaciente`, `CitaEntity`, y un test de integración por sockets con `Servidor`.
+  - `cliente`: `GestorCitasPacienteCliente`, `ServicioCitasPacienteEnMemoria`, `ServicioCitasPacienteSocket`, `FabricaServicioCitasPaciente`, `FormatosCitasPaciente`, `MensajesCitasPaciente`.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+Convenciones: el reloj de los tests es fijo (`Clock.fixed`, **lunes 14/12/2026 09:00**). «Ahora» es ese instante. «Hueco libre» es una franja en la que el facultativo no tiene otra cita `PROGRAMADA` que se solape. «Cita propia» es la del paciente que opera.
+
+#### Operación: `listarCitasPaciente(dni)` · `LISTAR_MIS_CITAS` (FP, FE-01)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dniPaciente` | `CEV-1`: DNI válido, paciente activo con citas · `CEV-2`: NIE válido, paciente activo sin citas · `CEV-3`: DNI en minúsculas y con espacios (se normaliza) | — | `CEI-1`: vacío o solo espacios · `CEI-2`: formato incorrecto (`1234`) · `CEI-3`: paciente inexistente · `CEI-4`: paciente de baja | — |
+| Citas del paciente | `CEV-4`: varias, guardadas sin orden, de otros pacientes también en la tabla | `AVL-V1`: 0 citas (lista vacía) · `AVL-V2`: 1 cita | — | — |
+| Estado mostrado (mapeo de CU13) | `CEV-5`: `PROGRAMADA` sin fila auxiliar → `PENDIENTE` · `CEV-6`: `PROGRAMADA` + `CONFIRMADA` · `CEV-7`: `PROGRAMADA` + `CAMBIO_SOLICITADO` · `CEV-8`: `CANCELADA` · `CEV-9`: `REALIZADA` → `FINALIZADA` | — | — | — |
+
+#### Operación: `confirmarCita(idCita, dni)` · `CONFIRMAR_CITA` (FA-01)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idCita` | `CEV-10`: existe | — | `CEI-5`: no existe · `CEI-6`: vacío (TCP) · `CEI-7`: no numérico (TCP) · petición nula (`CEI-8`) | — |
+| Titular | `CEV-11`: la cita es del paciente | — | `CEI-9`: la cita es de otro paciente (`RN-01`) | — |
+| Estado de la cita | `CEV-12`: `PENDIENTE` | — | `CEI-10`: `CONFIRMADA` · `CEI-11`: `CAMBIO_SOLICITADO` · `CEI-12`: `CANCELADA` · `CEI-13`: `FINALIZADA` (`RN-02`) | — |
+| Inicio de la cita | `CEV-13`: futura | `AVL-V3`: empieza en ahora + 1 min | `CEI-14`: pasada (`RN-03`) | `AVL-I1`: empieza exactamente ahora |
+| Paciente | `CEV-1` (activo) | — | `CEI-4` (baja) | — |
+
+#### Operación: `solicitarCambio(idCita, dni, nuevaFechaHora, motivo)` · `SOLICITAR_CAMBIO_CITA` (FA-02, FE-03)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `nuevaFechaHora` | `CEV-14`: laborable futura, 10:00, con hueco libre | `AVL-V4`: 08:00 (apertura) · `AVL-V5`: 19:30 (última franja que acaba a las 20:00 con duración de 30 min) | `CEI-15`: nula · `CEI-16`: formato incorrecto (TCP, `10/12/2026`) · `CEI-17`: vacía (TCP) · `CEI-18`: sábado · `CEI-19`: domingo · `CEI-20`: sin disponibilidad (se solapa con otra cita `PROGRAMADA` del facultativo) | `AVL-I2`: exactamente ahora · `AVL-I3`: ahora − 1 min · `AVL-I4`: 07:59 · `AVL-I5`: 20:01 · `AVL-I6`: 20:00 (empieza en el cierre, acabaría fuera del horario) |
+| Disponibilidad | `CEV-15`: hueco libre | `AVL-V6`: franja contigua (la otra acaba justo cuando empieza la propuesta) | `CEI-20` | — |
+| `motivoCambio` | `CEV-16`: texto normal · `CEV-17`: omitido o vacío | `AVL-V7`: 1 carácter · `AVL-V8`: 250 caracteres | — | `AVL-I7`: 251 caracteres |
+| Estado de la cita | `CEV-18`: `PENDIENTE` · `CEV-19`: `CONFIRMADA` | — | `CEI-11`, `CEI-12`, `CEI-13` | — |
+| Inicio de la cita, titular, `idCita`, paciente | `CEV-13`, `CEV-11`, `CEV-10`, `CEV-1` | `AVL-V3` | `CEI-14`, `CEI-9`, `CEI-5`, `CEI-4` | `AVL-I1` |
+
+#### Operación: `cancelarCita(idCita, dni)` · `CANCELAR_CITA_PACIENTE` (FA-03)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Estado de la cita | `CEV-12`: `PENDIENTE` · `CEV-19`: `CONFIRMADA` · `CEV-20`: `CAMBIO_SOLICITADO` | — | `CEI-12`: `CANCELADA` · `CEI-13`: `FINALIZADA` | — |
+| Inicio de la cita | `CEV-13` | `AVL-V3` | `CEI-14` | `AVL-I1` |
+| `idCita`, titular, paciente | `CEV-10`, `CEV-11`, `CEV-1` | — | `CEI-5`, `CEI-9`, `CEI-4` | — |
+| Coordinación con CU13 | `CEV-21`: `ICitaService.cancelarCita` acepta | — | `CEI-21`: CU13 rechaza la cancelación | — |
+
+#### Capa de protocolo y red (`comun` y `servidor.red`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| N.º de argumentos de la petición | `CEV-22`: el que exige cada operación (1, 2, 4 y 2) | — | `CEI-22`: uno de más o de menos → `PETICION_NO_VALIDA` | — |
+| Lista de citas en la respuesta (`OK;n;…`) | `CEV-23`: `n` coincide con los campos | `AVL-V1`, `AVL-V2` y `n = 3` | `CEI-23`: `n` no numérico, negativo o que no cuadra con los campos | — |
+| Cita de 6 campos | `CEV-24`: campos correctos, texto con `;` escapado | — | `CEI-24`: faltan campos, estado desconocido, fecha mal formada | — |
+
+#### Capa de persistencia (`CitaPacienteDAO` sobre H2 con `MODE=MySQL`, `DEC-093`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Estado en `cita` + fila auxiliar | `CEV-5` a `CEV-9` | — | `CEI-25`: `estado_paciente` fuera de `CONFIRMADA`/`CAMBIO_SOLICITADO` (`ck_cep_estado`) | — |
+| `actualizarEstado` | `CEV-25`: cita `PROGRAMADA` | — | `CEI-26`: cita no `PROGRAMADA` o inexistente → `false` | — |
+| Solape en la agenda del facultativo | `CEV-15` | `AVL-V6` | `CEI-20` · `CEI-27`: otra cita `CANCELADA` en esa franja (no bloquea, es válida) | — |
+| Motivo vacío | `CEV-17` → se guarda `NULL` | — | — | — |
+
+#### Capa cliente (`GestorCitasPacienteCliente`, fechas `dd/MM/aaaa` y horas `hh:mm`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dniAutenticado` | `CEV-1` | — | `CEI-1` (vacío), `CEI-2` (formato) | — |
+| Nueva fecha del formulario | `CEV-26`: `dd/MM/aaaa` válida | — | `CEI-28`: vacía · `CEI-29`: formato incorrecto (`2026-12-20`) | — |
+| Nueva hora del formulario | `CEV-27`: `hh:mm` válida | — | `CEI-30`: vacía · `CEI-31`: formato incorrecto (`25:00`) | — |
+| Motivo del formulario | `CEV-16`, `CEV-17` | `AVL-V7`, `AVL-V8` | — | `AVL-I7` |
+| Acción habilitada (`puedeConfirmar`, `puedeSolicitarCambio`, `puedeCancelar`) | estado y tiempo según `CEV-12`, `CEV-18`, `CEV-19`, `CEV-20`, `CEV-13` | `AVL-V3` | `CEI-10` a `CEI-14`, cita nula | `AVL-I1` |
+| Respuesta del servicio | `CEV-28`: correcta | — | `CEI-32`: error con código · `CEI-33`: `SIN_CONEXION` (FE-04) · `CEI-34`: `RESPUESTA_NO_VALIDA` · `CEI-35`: tiempo de espera agotado | — |
+| Propiedad `radiodiagnostico.paciente` | `CEV-29`: informada (se recorta) | — | `CEI-36`: sin definir o en blanco → DNI vacío (`DEC-099`) | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01** (propiedad de la cita): `CEI-9`, `CEV-4`.
+- **RN-02** (citas cerradas, solo lectura): `CEI-12`, `CEI-13`.
+- **RN-03** (cita ya vencida): `CEI-14`, `AVL-I1`.
+- **RN-04** (el servidor valida todo, aunque el cliente ya valide): casos de la capa `servidor` con entradas que el cliente también bloquea.
+- **FP / FE-01**: `CEV-4`, `AVL-V1`. **FA-01**: `CEV-12`. **FA-02**: `CEV-14` a `CEV-19`. **FA-03**: `CEV-12`, `CEV-19`, `CEV-20`.
+- **FE-02**: `CEI-10` a `CEI-14`. **FE-03**: `CEI-15` a `CEI-20`, `AVL-I2` a `AVL-I7`. **FE-04**: `CEI-33`, `CEI-35`.
+- **CA-01 a CA-09**: ver la trazabilidad al final de la sección 2.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros. Cada operación tiene sus propios casos válidos: `listar` 3, `confirmar` 2, `solicitarCambio` 4 (el máximo de valores válidos de una variable, el motivo), `cancelar` 3.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU01-01` | `CitaPacienteServiceImpl.listarCitasPaciente` | Paciente `12345678Z` activo; 3 citas suyas guardadas sin orden y 1 de otro paciente | `12345678Z` | `CEV-1`, `CEV-4` | Devuelve solo sus 3 citas, ordenadas por fecha y hora (`CA-01`, `RN-01`) |
+| `CP-CU01-02` | `CitaPacienteServiceImpl.listarCitasPaciente` | Paciente `X1234567L` activo sin citas | `X1234567L` | `CEV-2`, `AVL-V1` | Lista vacía, sin error (`FE-01`, `CA-02`) |
+| `CP-CU01-03` | `CitaPacienteServiceImpl.listarCitasPaciente` | Igual que `CP-CU01-01` | `" 12345678z "` | `CEV-3`, `AVL-V2` (con una sola cita) | Se normaliza el DNI y devuelve la misma lista que con `12345678Z` |
+| `CP-CU01-04` | `CitaPacienteServiceImpl.confirmarCita` | Cita `PENDIENTE`, futura, propia | `idCita`, `12345678Z` | `CEV-10`, `CEV-11`, `CEV-12`, `CEV-13` | `RespuestaCitaDTO` con `CONFIRMADA`; el repositorio guarda `CONFIRMADA` (`CA-03`) |
+| `CP-CU01-05` | `CitaPacienteServiceImpl.confirmarCita` | Cita `PENDIENTE` que empieza en ahora + 1 min | `idCita`, `12345678Z` | `AVL-V3` | Pasa a `CONFIRMADA` |
+| `CP-CU01-06` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE`; hueco libre | nueva = martes 15/12 10:00; motivo «Tengo otra visita» | `CEV-14`, `CEV-15`, `CEV-16`, `CEV-18` | Guarda la solicitud con fecha y motivo; la cita pasa a `CAMBIO_SOLICITADO` (`CA-04`) |
+| `CP-CU01-07` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `CONFIRMADA`; hueco libre | nueva = 15/12 08:00; motivo `null` | `AVL-V4`, `CEV-17`, `CEV-19` | Se acepta; la solicitud guarda el motivo vacío |
+| `CP-CU01-08` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE`; hueco libre | nueva = viernes 18/12 19:30; motivo de 250 caracteres | `AVL-V5`, `AVL-V8` | Se acepta |
+| `CP-CU01-09` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE`; el facultativo tiene otra cita que acaba justo a la hora propuesta | nueva = 15/12 11:00; motivo «x» | `AVL-V6`, `AVL-V7` | Se acepta (la franja contigua no se solapa) |
+| `CP-CU01-10` | `CitaPacienteServiceImpl.cancelarCita` | Cita `PENDIENTE` futura | `idCita`, `12345678Z` | `CEV-12`, `CEV-21` | `CANCELADA`; se invoca `ICitaService.cancelarCita(id, "Cancelada por el paciente")` y `liberarHueco` (`CA-06`, `DEC-089`) |
+| `CP-CU01-11` | `CitaPacienteServiceImpl.cancelarCita` | Cita `CONFIRMADA` futura | idem | `CEV-19` | `CANCELADA` |
+| `CP-CU01-12` | `CitaPacienteServiceImpl.cancelarCita` | Cita `CAMBIO_SOLICITADO` que empieza en ahora + 1 min | idem | `CEV-20`, `AVL-V3` | `CANCELADA` |
+| `CP-CU01-13` | `CitaPacienteDAO.findByDniPacienteOrderByFechaHora` (H2) | Cinco citas del mismo paciente, una por estado | `12345678Z` | `CEV-5` a `CEV-9` | Estados: `PENDIENTE`, `CONFIRMADA`, `CAMBIO_SOLICITADO`, `CANCELADA`, `FINALIZADA` |
+| `CP-CU01-14` | `CitaPacienteDAO.findByDniPacienteOrderByFechaHora` (H2) | Citas de dos pacientes mezcladas, con dos a la misma hora | `12345678Z` | `CEV-4` | Solo las suyas, orden por `inicio` y luego por `id` |
+| `CP-CU01-15` | `CitaPacienteDAO.actualizarEstado` (H2) | Cita `PROGRAMADA` | `CONFIRMADA`, luego `CAMBIO_SOLICITADO` | `CEV-25` | Primero inserta la fila auxiliar y luego la actualiza; se lee de nuevo con otra conexión y persiste (`CA-08`, automatizado con H2) |
+| `CP-CU01-16` | `CitaPacienteDAO.guardarSolicitudCambio` (H2) | Cita existente | solicitud con motivo; solicitud con motivo vacío | `CEV-16`, `CEV-17` | Devuelve la solicitud con `id` generado; el motivo vacío se guarda `NULL` |
+| `CP-CU01-17` | `CitaPacienteDAO.existeDisponibilidad` (H2) | Facultativo con citas | franja libre; franja contigua; otro facultativo a la misma hora; franja con una cita `CANCELADA` | `CEV-15`, `AVL-V6`, `CEI-27` | `true` en los cuatro casos |
+| `CP-CU01-18` | `CitaPacienteDAO.actualizarEstado(CANCELADA)` (H2) | Cita `PROGRAMADA` con fila auxiliar | `CANCELADA` | `CEV-8`, `CEV-25` | `cita.estado = CANCELADA` con motivo «Cancelada por el paciente»; borra la fila auxiliar; devuelve `true` |
+| `CP-CU01-19` | `OperacionesCitasPaciente` con `ManejadorPeticiones` | Servicio con datos | `LISTAR_MIS_CITAS;12345678Z`, `CONFIRMAR_CITA;id;dni`, `SOLICITAR_CAMBIO_CITA;id;dni;2026-12-15T10:00;motivo`, `CANCELAR_CITA_PACIENTE;id;dni` | `CEV-22` | `OK;n;…` y `OK;` + 6 campos de la cita |
+| `CP-CU01-20` | `Servidor` + sockets reales (H2) | Servidor arrancado en puerto efímero | las cuatro operaciones del `CP-CU01-19` | `CEV-22` | Misma respuesta que en `CP-CU01-19`, por socket (`CA-09`, `DEC-039`) |
+| `CP-CU01-21` | `ProtocoloCitasPaciente.respuestaCitas` ↔ `citasDesdeCampos` | — | listas de 0, 1 y 3 citas | `CEV-23`, `AVL-V1`, `AVL-V2` | La lista leída es igual a la escrita |
+| `CP-CU01-22` | `ProtocoloCitasPaciente.peticion*` | — | especialidad «A;B» y motivo con `;` | `CEV-24` | El `;` se escapa y se recupera igual; las 4 peticiones tienen el formato `OPERACION;arg…` |
+| `CP-CU01-23` | `CitaPacienteDTO`, `RespuestaCitaDTO`, `EstadoCitaPaciente` | — | los 5 estados; `ok` y `error` | `CEV-5` a `CEV-9` | `esActiva` solo en `PENDIENTE`, `CONFIRMADA` y `CAMBIO_SOLICITADO`; `codigo()` = `C-<id>`; `esExito` solo con cita y sin error |
+| `CP-CU01-24` | `GestorCitasPacienteCliente.consultarMisCitas` | Servicio en memoria | paciente con 0, 1 y 3 citas | `CEV-1`, `AVL-V1`, `AVL-V2` | «No tiene citas programadas actualmente.» · «Mostrando 1 cita programada.» · «Mostrando 3 citas programadas.» |
+| `CP-CU01-25` | `GestorCitasPacienteCliente.puedeConfirmar/puedeSolicitarCambio/puedeCancelar` | Reloj fijo | citas en los 5 estados, a ahora + 1 min | `CEV-12`, `CEV-18`, `CEV-19`, `CEV-20`, `AVL-V3` | `confirmar`: solo `PENDIENTE`; `solicitar`: `PENDIENTE` y `CONFIRMADA`; `cancelar`: las 3 activas |
+| `CP-CU01-26` | `GestorCitasPacienteCliente.solicitarCambio` | Servicio en memoria; cita `PENDIENTE` futura | fecha `15/12/2026`, hora `10:00`, motivo « Cambio de turno » | `CEV-26`, `CEV-27`, `CEV-16` | Se envía `2026-12-15T10:00` y el motivo sin espacios sobrantes; mensaje de éxito con el código de la cita |
+| `CP-CU01-27` | `GestorCitasPacienteCliente.solicitarCambio` | Igual | motivo de 250 caracteres y motivo vacío | `AVL-V8`, `CEV-17` | Se acepta |
+| `CP-CU01-28` | `GestorCitasPacienteCliente.preguntaConfirmacionCancelar` | Cita con datos | cualquiera | RC-01 | El texto incluye código, especialidad, facultativo, fecha y hora |
+| `CP-CU01-29` | `ServicioCitasPacienteEnMemoria` (confirmar, solicitar, cancelar) | `conDatosDeEjemplo` con reloj fijo | `12345678Z`, citas 1042 (pendiente), 1051 (confirmada), 1060 (cambio solicitado) | `CEV-12`, `CEV-19`, `CEV-20` | Cada operación cambia el estado y el siguiente `listarMisCitas` lo muestra; `solicitudesCambio()` guarda la solicitud |
+| `CP-CU01-30` | `ServicioCitasPacienteSocket` con servidor falso en puerto efímero | Servidor falso que responde `OK;…` | listar (2 citas), confirmar, solicitar, cancelar | `CEV-28` | Convierte la respuesta en `CitaPacienteDTO` y `RespuestaCitaDTO` correctos |
+| `CP-CU01-31` | `FabricaServicioCitasPaciente` | Propiedades | modo memoria; modo servidor con host y puerto; `radiodiagnostico.paciente` = «  12345678Z  » | `CEV-29` | `ServicioCitasPacienteEnMemoria` o `ServicioCitasPacienteSocket` con host y puerto; DNI recortado |
+| `CP-CU01-32` | `FormatosCitasPaciente`, `MensajesCitasPaciente` | — | los 5 estados; `FE-01`, `FE-02`, `FE-04` | `CEV-5` a `CEV-9` | Textos exactos de la ficha: «No es posible realizar acciones sobre una cita cancelada o pasada.» y «No se ha podido conectar con el servidor. Inténtelo de nuevo más tarde.» |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU01-33` | `CitaPacienteServiceImpl.listarCitasPaciente` | — | `""` | `CEI-1` | `CitaException` `CAMPO_OBLIGATORIO` (detalle `dniPaciente`) |
+| `CP-CU01-34` | `CitaPacienteServiceImpl.listarCitasPaciente` | — | `1234` | `CEI-2` | `CAMPO_NO_VALIDO` (`dniPaciente`) |
+| `CP-CU01-35` | `CitaPacienteServiceImpl.listarCitasPaciente` | Paciente no registrado | `99999999R` | `CEI-3` | `PACIENTE_NO_ENCONTRADO` (`dniPaciente`) |
+| `CP-CU01-36` | `CitaPacienteServiceImpl.listarCitasPaciente` | Paciente dado de baja | `87654321X` | `CEI-4` | `PACIENTE_DE_BAJA` (`dniPaciente`) |
+| `CP-CU01-37` | `CitaPacienteServiceImpl.confirmarCita` | No existe la cita | `idCita` = 9999 | `CEI-5` | `CITA_NO_ENCONTRADA` |
+| `CP-CU01-38` | `CitaPacienteServiceImpl.confirmarCita` | Cita `PENDIENTE` de otro paciente | `idCita` ajena, `12345678Z` | `CEI-9`, `RN-01` | `CITA_NO_AUTORIZADA`; no cambia el estado |
+| `CP-CU01-39` | `CitaPacienteServiceImpl.confirmarCita` | Cita `CONFIRMADA` | propia | `CEI-10` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-40` | `CitaPacienteServiceImpl.confirmarCita` | Cita `CAMBIO_SOLICITADO` | propia | `CEI-11` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-41` | `CitaPacienteServiceImpl.confirmarCita` | Cita `CANCELADA` | propia | `CEI-12`, `RN-02` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-42` | `CitaPacienteServiceImpl.confirmarCita` | Cita `FINALIZADA` | propia | `CEI-13`, `RN-02` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-43` | `CitaPacienteServiceImpl.confirmarCita` | Cita `PENDIENTE` que empieza exactamente ahora | propia | `AVL-I1`, `RN-03` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-44` | `CitaPacienteServiceImpl.confirmarCita` | Cita `PENDIENTE` de ayer | propia | `CEI-14`, `RN-03` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-45` | `CitaPacienteServiceImpl.confirmarCita` | Paciente dado de baja | `87654321X` | `CEI-4` | `PACIENTE_DE_BAJA` |
+| `CP-CU01-46` | `CitaPacienteServiceImpl.confirmarCita` | — | petición `null` | `CEI-8` | `CAMPO_OBLIGATORIO` (`idCita`) |
+| `CP-CU01-47` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | `nuevaFechaHora = null` | `CEI-15`, `FE-03` | `CAMPO_OBLIGATORIO` (`nuevaFechaHora`) |
+| `CP-CU01-48` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = ahora | `AVL-I2` | `FECHA_PASADA` |
+| `CP-CU01-49` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = ahora − 1 min | `AVL-I3` | `FECHA_PASADA` |
+| `CP-CU01-50` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = 15/12 07:59 | `AVL-I4`, `DEC-044` | `FUERA_DE_HORARIO` |
+| `CP-CU01-51` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = 15/12 20:01 | `AVL-I5`, `DEC-044` | `FUERA_DE_HORARIO` |
+| `CP-CU01-52` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = sábado 19/12 10:00 | `CEI-18`, `DEC-044` | `FUERA_DE_HORARIO` |
+| `CP-CU01-53` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = domingo 20/12 10:00 | `CEI-19`, `DEC-044` | `FUERA_DE_HORARIO` |
+| `CP-CU01-54` ⚠ | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` (duración 30 min); hueco libre | nueva = 15/12 20:00 | `AVL-I6`, `DEC-044` | `FUERA_DE_HORARIO`. **Resultado:** falló en la primera ejecución (se aceptaba); corregido, ver `DEF-CU01-01` en 4.4 |
+| `CP-CU01-55` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE`; `existeDisponibilidad = false` | nueva = 15/12 10:00 | `CEI-20`, `CA-05` | `SIN_DISPONIBILIDAD` |
+| `CP-CU01-56` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | motivo de 251 caracteres | `AVL-I7` | `CAMPO_NO_VALIDO` (`motivoCambio`) |
+| `CP-CU01-57` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `CAMBIO_SOLICITADO` | fecha válida | `CEI-11` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-58` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `CANCELADA` | fecha válida | `CEI-12` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-59` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `FINALIZADA` | fecha válida | `CEI-13` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-60` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` de ayer | fecha válida | `CEI-14`, `RN-03` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-61` | `CitaPacienteServiceImpl.solicitarCambio` | Cita de otro paciente | fecha válida | `CEI-9` | `CITA_NO_AUTORIZADA` |
+| `CP-CU01-62` | `CitaPacienteServiceImpl.solicitarCambio` | No existe la cita | fecha válida | `CEI-5` | `CITA_NO_ENCONTRADA` |
+| `CP-CU01-63` | `CitaPacienteServiceImpl.solicitarCambio` | Paciente dado de baja | fecha válida | `CEI-4` | `PACIENTE_DE_BAJA` |
+| `CP-CU01-64` | `CitaPacienteServiceImpl.solicitarCambio` | Cita `PENDIENTE` | nueva = ahora (rechazo por `FECHA_PASADA`) | Postcondición de fallo | El repositorio no recibe `guardarSolicitudCambio` ni `actualizarEstado`; la cita sigue `PENDIENTE` |
+| `CP-CU01-65` | `CitaPacienteServiceImpl.cancelarCita` | Cita `CANCELADA` | propia | `CEI-12` | `CITA_NO_MODIFICABLE`; no llama a `ICitaService` |
+| `CP-CU01-66` | `CitaPacienteServiceImpl.cancelarCita` | Cita `FINALIZADA` | propia | `CEI-13` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-67` | `CitaPacienteServiceImpl.cancelarCita` | Cita `PENDIENTE` de ayer | propia | `CEI-14`, `RN-03` | `CITA_NO_MODIFICABLE` |
+| `CP-CU01-68` | `CitaPacienteServiceImpl.cancelarCita` | Cita de otro paciente | `12345678Z` | `CEI-9`, `RN-01` | `CITA_NO_AUTORIZADA`; no cancela |
+| `CP-CU01-69` | `CitaPacienteServiceImpl.cancelarCita` | No existe la cita | 9999 | `CEI-5` | `CITA_NO_ENCONTRADA` |
+| `CP-CU01-70` | `CitaPacienteServiceImpl.cancelarCita` | Paciente dado de baja | `87654321X` | `CEI-4` | `PACIENTE_DE_BAJA` |
+| `CP-CU01-71` | `CitaPacienteServiceImpl.cancelarCita` | `ICitaService.cancelarCita` lanza `CitaException` | cita `PENDIENTE` propia | `CEI-21` | La excepción se propaga con su código; no se llama a `liberarHueco` |
+| `CP-CU01-72` | `OperacionesCitasPaciente` | — | `CONFIRMAR_CITA;1` (falta un argumento) y `LISTAR_MIS_CITAS;a;b` | `CEI-22` | `ERROR;PETICION_NO_VALIDA` |
+| `CP-CU01-73` | `OperacionesCitasPaciente` | — | `CONFIRMAR_CITA;abc;12345678Z` | `CEI-7` | `ERROR;CAMPO_NO_VALIDO;idCita` |
+| `CP-CU01-74` | `OperacionesCitasPaciente` | — | `CANCELAR_CITA_PACIENTE;;12345678Z` | `CEI-6` | `ERROR;CAMPO_OBLIGATORIO;idCita` |
+| `CP-CU01-75` | `OperacionesCitasPaciente` | — | `SOLICITAR_CAMBIO_CITA;1;12345678Z;15/12/2026;x` | `CEI-16` | `ERROR;CAMPO_NO_VALIDO;nuevaFechaHora` |
+| `CP-CU01-76` | `OperacionesCitasPaciente` | — | `SOLICITAR_CAMBIO_CITA;1;12345678Z;;x` | `CEI-17` | `ERROR;CAMPO_OBLIGATORIO;nuevaFechaHora` |
+| `CP-CU01-77` | `OperacionesCitasPaciente` | Cita de otro paciente | `CONFIRMAR_CITA;id;12345678Z` | `CEI-9` | `ERROR;CITA_NO_AUTORIZADA` |
+| `CP-CU01-78` | `CitaPacienteDAO.actualizarEstado` (H2) | Cita `CANCELADA`, `REALIZADA` o inexistente | `CONFIRMADA`, `CANCELADA` | `CEI-26` | Devuelve `false` y no modifica nada |
+| `CP-CU01-79` | `CitaPacienteDAO.existeDisponibilidad` (H2) | Otra cita `PROGRAMADA` del facultativo en la franja | solape parcial y solape total | `CEI-20` | `false` |
+| `CP-CU01-80` | Esquema `01_esquema.sql` (H2) | — | `INSERT` en `cita_estado_paciente` con `estado_paciente = 'PENDIENTE'` | `CEI-25` | Violación de `ck_cep_estado` |
+| `CP-CU01-81` | Esquema `01_esquema.sql` (H2) | Cita con fila auxiliar y solicitud | `DELETE` de la cita | `ON DELETE CASCADE` | Se borran la fila auxiliar y la solicitud |
+| `CP-CU01-82` | `ProtocoloCitasPaciente.citasDesdeCampos` | — | `n` = «abc», `n` = −1, `n` = 2 con campos de 1 cita | `CEI-23` | `IllegalArgumentException` |
+| `CP-CU01-83` | `ProtocoloCitasPaciente.citaDesdeCampos` | — | 5 campos; estado `XXX`; fecha `10/12/2026` | `CEI-24` | `IllegalArgumentException` |
+| `CP-CU01-84` | `GestorCitasPacienteCliente.consultarMisCitas` | DNI autenticado vacío o `1234` | — | `CEI-1`, `CEI-2` | Error de validación en el campo `dniPaciente`; **no** se llama al servicio |
+| `CP-CU01-85` | `GestorCitasPacienteCliente.solicitarCambio` | Cita `PENDIENTE` futura | fecha vacía · hora vacía · ambas vacías | `CEI-28`, `CEI-30` | `CAMPO_OBLIGATORIO` sobre `nuevaFecha`/`nuevaHora`; con ambas, el mensaje añade «Revisa también los demás campos marcados.»; no se llama al servicio |
+| `CP-CU01-86` | `GestorCitasPacienteCliente.solicitarCambio` | Cita `PENDIENTE` futura | fecha `2026-12-20`; hora `25:00` | `CEI-29`, `CEI-31` | `CAMPO_NO_VALIDO` sobre el campo afectado; no se llama al servicio |
+| `CP-CU01-87` | `GestorCitasPacienteCliente.solicitarCambio` | Cita `PENDIENTE` futura | motivo de 251 caracteres | `AVL-I7` | Error sobre `motivoCambio`; no se llama al servicio |
+| `CP-CU01-88` | `GestorCitasPacienteCliente.confirmar/solicitarCambio/cancelar` | Cita `CANCELADA`, `FINALIZADA` o pasada | — | `CEI-12`, `CEI-13`, `CEI-14`, `FE-02` | «No es posible realizar acciones sobre una cita cancelada o pasada.»; no se llama al servicio |
+| `CP-CU01-89` | `GestorCitasPacienteCliente` | El servicio lanza `SIN_CONEXION` | cualquier operación | `CEI-33`, `FE-04` | `sinConexion` con el mensaje de la ficha |
+| `CP-CU01-90` | `GestorCitasPacienteCliente` | El servicio lanza `FECHA_PASADA`, `FUERA_DE_HORARIO`, `SIN_DISPONIBILIDAD`, `PACIENTE_DE_BAJA`, `CAMPO_NO_VALIDO(motivoCambio)` | — | `CEI-32` | Mensaje propio de cada código y campos afectados: `nuevaFecha`+`nuevaHora`, `dniPaciente` o `motivoCambio` |
+| `CP-CU01-91` | `ServicioCitasPacienteEnMemoria` | `conDatosDeEjemplo` | listar: `87654321X` (baja) y `99999999R` (inexistente); operar sobre cita ajena, inexistente, cancelada, finalizada y pasada | `CEI-3`, `CEI-4`, `CEI-5`, `CEI-9`, `CEI-12`, `CEI-13`, `CEI-14` | Mismos códigos de error que en el servidor (paridad con `CP-CU01-35` a `CP-CU01-70`) |
+| `CP-CU01-92` | `ServicioCitasPacienteEnMemoria.solicitarCambio` | Cita `PENDIENTE` | 07:59, 20:01, sábado, domingo, 20:00 (límite probado en `justoALasVeinte`, ver `DEF-CU01-01`), ahora, motivo de 251 | `AVL-I2` a `AVL-I7`, `CEI-18`, `CEI-19` | `FECHA_PASADA`, `FUERA_DE_HORARIO` o `CAMPO_NO_VALIDO`, igual que el servidor |
+| `CP-CU01-93` ⚠ | `ServicioCitasPacienteEnMemoria.solicitarCambio` y `CitaPacienteDAO.existeDisponibilidad` | El mismo paciente tiene otra cita activa que se solapa con la hora propuesta (otro facultativo) | nueva = hora de esa cita | `CEI-20` | Mismo resultado en memoria y en servidor. **Resultado:** en memoria da `SIN_DISPONIBILIDAD` y el servidor solo mira al facultativo; se recoge como observación en 4.4, no como defecto |
+| `CP-CU01-94` | `ServicioCitasPacienteSocket` | Servidor falso responde `ERROR;CITA_NO_AUTORIZADA` | confirmar | `CEI-32` | `ExcepcionServicioCitas` con ese código |
+| `CP-CU01-95` | `ServicioCitasPacienteSocket` | Servidor falso responde `OK;abc` o una línea vacía | listar | `CEI-34` | `ExcepcionServicioCitas` `RESPUESTA_NO_VALIDA` |
+| `CP-CU01-96` | `ServicioCitasPacienteSocket` | Puerto cerrado | cualquier operación | `CEI-33`, `FE-04` | `SIN_CONEXION` |
+| `CP-CU01-97` | `ServicioCitasPacienteSocket` | Servidor falso que acepta y no responde (tiempo de espera 200 ms) | cualquier operación | `CEI-35` | `SIN_CONEXION` |
+| `CP-CU01-98` | `FabricaServicioCitasPaciente.dniPaciente` | Propiedad ausente, vacía o solo espacios | — | `CEI-36`, `DEC-099` | Devuelve cadena vacía (el paciente lo escribe en pantalla) |
+
+### 2.3 Casos manuales (no automatizables con JUnit; se ejecutan con la aplicación)
+
+| ID | Qué se comprueba | Cómo | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| `PM-CU01-01` | `CA-08` y `RC-02`: persistencia con MySQL real | Confirmar una cita, solicitar un cambio en otra y cancelar una tercera; parar y arrancar el servidor; volver a abrir «Mis citas» | Los tres estados se conservan; las solicitudes siguen en `solicitud_cambio`; el hueco de la cancelada queda libre para CU13 |
+| `PM-CU01-02` | `RC-01`: pantalla y diálogos | `mvn javafx:run` en modo memoria, rol `paciente`, pestaña «Mis citas (CU01)» | Estados legibles; el diálogo de cancelar es modal y al pulsar «Cancelar» no cambia nada; los botones se habilitan según el estado |
+| `PM-CU01-03` | `CA-09` y `RC-04`: cliente con servidor real | Servidor y cliente arrancados; `-Dradiodiagnostico.paciente=<DNI>` | Todas las operaciones pasan por sockets; el cliente no abre la base de datos |
+| `PM-CU01-04` | `FE-04` | Parar el servidor con el cliente abierto y pulsar «Actualizar» | Mensaje «No se ha podido conectar con el servidor. Inténtelo de nuevo más tarde.» sin cerrar la aplicación |
+
+### 2.4 Trazabilidad con los criterios de aceptación
+
+| Criterio | Casos |
+| :--- | :--- |
+| `CA-01` | 01, 03, 13, 14, 19, 20, 24 |
+| `CA-02` | 02, 24 |
+| `CA-03` | 04, 05, 19, 25, 29 |
+| `CA-04` | 06 a 09, 26, 27, 29 |
+| `CA-05` | 47 a 56, 64, 85 a 87, 90, 92, 93 |
+| `CA-06` | 10 a 12, 18, 19, 28, 29 |
+| `CA-07` | 39 a 44, 57 a 60, 65 a 67, 88 |
+| `CA-08` | 15, 16, `PM-CU01-01` |
+| `CA-09` | 20, 30, 94 a 97, `PM-CU01-03` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Los 98 casos automáticos están implementados. Un método puede cubrir varios casos y un caso puede necesitar más de un método (por ejemplo, un caso de DAO con varios valores). Los casos manuales `PM-CU01-01` a `PM-CU01-04` no se automatizan.
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 |
+| :--- | :--- | :--- | :--- |
+| `CP-CU01-01` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarDevuelveSusCitasOrdenadas()` |
+| `CP-CU01-02` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarSinCitasDevuelveListaVacia()` |
+| `CP-CU01-03` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarNormalizaElDni()` |
+| `CP-CU01-04` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaPendiente()` |
+| `CP-CU01-05` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaQueEmpiezaEnUnMinuto()` |
+| `CP-CU01-06` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioValido()` |
+| `CP-CU01-07` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioALaApertura()` |
+| `CP-CU01-08` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioALaUltimaFranjaConMotivoMaximo()` |
+| `CP-CU01-09` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioConMotivoMinimo()` |
+| `CP-CU01-10` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaPendiente()` |
+| `CP-CU01-11` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaConfirmada()` |
+| `CP-CU01-12` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaConCambioSolicitadoAPuntoDeEmpezar()` |
+| `CP-CU01-13` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `canceladaOFinalizadaGanaALaFilaAuxiliar()` |
+| `CP-CU01-13` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `mapeoDeEstados()` |
+| `CP-CU01-14` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `findById()` |
+| `CP-CU01-14` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `ordenYFiltroPorPaciente()` |
+| `CP-CU01-15` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `actualizarEstadoPersiste()` |
+| `CP-CU01-15` | `servidor` | `ServidorCitasPacientePruebasCU01Test` | `reinicioConservaLosEstados()` |
+| `CP-CU01-16` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `guardarSolicitudDeCambio()` |
+| `CP-CU01-17` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `disponibilidadConDuracionPorDefecto()` |
+| `CP-CU01-17` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `disponibilidadLibre()` |
+| `CP-CU01-17` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `duracionDeLaPrueba()` |
+| `CP-CU01-18` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `cancelarCita()` |
+| `CP-CU01-18` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `liberarHueco()` |
+| `CP-CU01-19` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `cancelarCorrecta()` |
+| `CP-CU01-19` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `confirmarCorrecta()` |
+| `CP-CU01-19` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `listarCorrecta()` |
+| `CP-CU01-19` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `listarSinCitas()` |
+| `CP-CU01-19` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `solicitarCorrecta()` |
+| `CP-CU01-20` | `servidor` | `ServidorCitasPacientePruebasCU01Test` | `erroresPorSockets()` |
+| `CP-CU01-20` | `servidor` | `ServidorCitasPacientePruebasCU01Test` | `gestionDeCitasPorSockets()` |
+| `CP-CU01-21` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `listaDeCeroUnaYTresCitas()` |
+| `CP-CU01-21` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `respuestaConUnaCita()` |
+| `CP-CU01-22` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `caracteresEspecialesSeEscapan()` |
+| `CP-CU01-22` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `formatoDeLasCuatroPeticiones()` |
+| `CP-CU01-22` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `listarConDniNuloEscribeCampoVacio()` |
+| `CP-CU01-22` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `respuestasDeError()` |
+| `CP-CU01-23` | `comun` | `CitaPacienteDTOPruebasCU01Test` | `codigoYConEstado()` |
+| `CP-CU01-23` | `comun` | `CitaPacienteDTOPruebasCU01Test` | `respuestaOkYError()` |
+| `CP-CU01-23` | `comun` | `CitaPacienteDTOPruebasCU01Test` | `soloLosTresEstadosActivosSonActivos()` |
+| `CP-CU01-23` | `comun` | `CitaPacienteDTOPruebasCU01Test` | `textosNulosSeConvierten()` |
+| `CP-CU01-24` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `consultarConCitas()` |
+| `CP-CU01-24` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `consultarNormalizaElDni()` |
+| `CP-CU01-24` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `consultarSinCitas()` |
+| `CP-CU01-25` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `accionesPermitidasPorEstado()` |
+| `CP-CU01-26` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `confirmar()` |
+| `CP-CU01-27` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `solicitarCambio()` |
+| `CP-CU01-28` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `cancelar()` |
+| `CP-CU01-29` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `datosDeEjemplo()` |
+| `CP-CU01-29` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `listar()` |
+| `CP-CU01-29` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `operacionesValidas()` |
+| `CP-CU01-30` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `cancelar()` |
+| `CP-CU01-30` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `listar()` |
+| `CP-CU01-30` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `operaciones()` |
+| `CP-CU01-30` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `solicitarCambio()` |
+| `CP-CU01-31` | `cliente` | `FabricaServicioCitasPacientePruebasCU01Test` | `dniDelPaciente()` |
+| `CP-CU01-31` | `cliente` | `FabricaServicioCitasPacientePruebasCU01Test` | `seleccionaElServicio()` |
+| `CP-CU01-32` | `cliente` | `FormatosYMensajesCitasPacientePruebasCU01Test` | `codigoFechaYHora()` |
+| `CP-CU01-32` | `cliente` | `FormatosYMensajesCitasPacientePruebasCU01Test` | `mensajesDeError()` |
+| `CP-CU01-32` | `cliente` | `FormatosYMensajesCitasPacientePruebasCU01Test` | `textosDeEstado()` |
+| `CP-CU01-33` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarConDniVacio()` |
+| `CP-CU01-34` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarConDniMalFormado()` |
+| `CP-CU01-35` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarDePacienteInexistente()` |
+| `CP-CU01-36` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `listarDePacienteDeBaja()` |
+| `CP-CU01-37` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaInexistente()` |
+| `CP-CU01-38` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaAjena()` |
+| `CP-CU01-39` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaYaConfirmada()` |
+| `CP-CU01-40` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaConCambioSolicitado()` |
+| `CP-CU01-41` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaCancelada()` |
+| `CP-CU01-42` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaFinalizada()` |
+| `CP-CU01-43` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaQueEmpiezaAhora()` |
+| `CP-CU01-44` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarCitaPasada()` |
+| `CP-CU01-45` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarConPacienteDeBaja()` |
+| `CP-CU01-46` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `confirmarConPeticionNula()` |
+| `CP-CU01-47` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioSinFecha()` |
+| `CP-CU01-48` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioAAhora()` |
+| `CP-CU01-49` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioAUnMinutoAntes()` |
+| `CP-CU01-50` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioAntesDeLaApertura()` |
+| `CP-CU01-51` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDespuesDelCierre()` |
+| `CP-CU01-52` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioUnSabado()` |
+| `CP-CU01-53` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioUnDomingo()` |
+| `CP-CU01-54` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioConElFinFueraDeHorario()` |
+| `CP-CU01-54` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioJustoALasVeinte()` |
+| `CP-CU01-55` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioSinDisponibilidad()` |
+| `CP-CU01-56` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioConMotivoDemasiadoLargo()` |
+| `CP-CU01-57` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaConCambioSolicitado()` |
+| `CP-CU01-58` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaCancelada()` |
+| `CP-CU01-59` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaFinalizada()` |
+| `CP-CU01-60` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaPasada()` |
+| `CP-CU01-61` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaAjena()` |
+| `CP-CU01-62` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioDeCitaInexistente()` |
+| `CP-CU01-63` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioConPacienteDeBaja()` |
+| `CP-CU01-64` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `solicitarCambioConPeticionNula()` |
+| `CP-CU01-64` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `unRechazoNoAlteraNada()` |
+| `CP-CU01-65` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaCancelada()` |
+| `CP-CU01-66` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaFinalizada()` |
+| `CP-CU01-67` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaPasada()` |
+| `CP-CU01-68` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaAjena()` |
+| `CP-CU01-69` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaInexistente()` |
+| `CP-CU01-70` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarConPacienteDeBaja()` |
+| `CP-CU01-71` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarCitaCuandoCu13Rechaza()` |
+| `CP-CU01-71` | `servidor` | `CitaPacienteServicePruebasCU01Test` | `cancelarConPeticionNula()` |
+| `CP-CU01-72` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `numeroDeArgumentosIncorrecto()` |
+| `CP-CU01-73` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `idCitaNoNumerico()` |
+| `CP-CU01-74` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `idCitaVacio()` |
+| `CP-CU01-75` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `fechaConFormatoIncorrecto()` |
+| `CP-CU01-76` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `fechaVacia()` |
+| `CP-CU01-77` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `errorDeNegocio()` |
+| `CP-CU01-77` | `servidor` | `OperacionesCitasPacientePruebasCU01Test` | `errorNoControlado()` |
+| `CP-CU01-78` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `actualizarEstadoConDestinoNoPermitido()` |
+| `CP-CU01-78` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `actualizarEstadoDeCitasNoProgramadas()` |
+| `CP-CU01-79` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `disponibilidadConSolape()` |
+| `CP-CU01-80` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `esquemaRechazaEstadosNoPermitidos()` |
+| `CP-CU01-81` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `esquemaBorraEnCascada()` |
+| `CP-CU01-81` | `servidor` | `CitaPacienteDAOPruebasCU01Test` | `esquemaExigeQueExistaLaCita()` |
+| `CP-CU01-82` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `listaConNumeroDeCitasNoValido()` |
+| `CP-CU01-83` | `comun` | `ProtocoloCitasPacientePruebasCU01Test` | `citaConCamposNoValidos()` |
+| `CP-CU01-84` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `consultarConDniNoValido()` |
+| `CP-CU01-85` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `consultarConErroresDelServicio()` |
+| `CP-CU01-86` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `accionesSobreCitasPasadasONull()` |
+| `CP-CU01-87` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `confirmarNoPermitido()` |
+| `CP-CU01-88` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `cancelarNoPermitido()` |
+| `CP-CU01-88` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `confirmarConRespuestaDeError()` |
+| `CP-CU01-89` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `solicitarCambioConFormularioNoValido()` |
+| `CP-CU01-90` | `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | `solicitarCambioConErroresDelServidor()` |
+| `CP-CU01-91` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `errores()` |
+| `CP-CU01-92` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `estadosNoModificables()` |
+| `CP-CU01-93` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `justoALasVeinte()` |
+| `CP-CU01-93` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `mismoFacultativoOcupado()` |
+| `CP-CU01-93` | `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | `validacionesDeLaNuevaFecha()` |
+| `CP-CU01-94` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `errorDelServidor()` |
+| `CP-CU01-95` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `respuestaNoValida()` |
+| `CP-CU01-96` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `cierraSinResponder()` |
+| `CP-CU01-97` | `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | `sinServidor()` |
+| `CP-CU01-98` | `cliente` | `FabricaServicioCitasPacientePruebasCU01Test` | `configuracionNoValida()` |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** servicio simulado (`ServicioSimulado`) para `OperacionesCitasPaciente`, repositorio en memoria para `CitaPacienteServiceImpl`, servicio falso para `GestorCitasPacienteCliente` y servidor falso de un solo uso para `ServicioCitasPacienteSocket`. Todo en Java puro, sin Mockito.
+- **Base de datos:** H2 en memoria con `MODE=MySQL` (`DEC-093`) y los mismos scripts SQL que MySQL, con la ayuda `BaseDatosCitaPaciente`.
+- **Fixtures y determinismo:** `Clock.fixed` (lunes 14/12/2026 09:00) en servicio y cliente. En el test de servidor completo por sockets (`ServidorCitasPacientePruebasCU01Test`) se usa el reloj del sistema, así que las fechas se calculan a partir de hoy, en día laborable.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+Resultado tras corregir el defecto `DEF-CU01-01`. En la primera ejecución fallaron 2 tests (ver 4.4).
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `CitaPacienteDTOPruebasCU01Test` | 4 | 4 | 0 | 0 | 0 | 0.017 |
+| `comun` | `ProtocoloCitasPacientePruebasCU01Test` | 8 | 8 | 0 | 0 | 0 | 0.015 |
+| `servidor` | `CitaPacienteDAOPruebasCU01Test` | 17 | 17 | 0 | 0 | 0 | 0.120 |
+| `servidor` | `CitaPacienteServicePruebasCU01Test` | 54 | 54 | 0 | 0 | 0 | 0.047 |
+| `servidor` | `OperacionesCitasPacientePruebasCU01Test` | 12 | 12 | 0 | 0 | 0 | 0.013 |
+| `servidor` | `ServidorCitasPacientePruebasCU01Test` | 3 | 3 | 0 | 0 | 0 | 0.052 |
+| `cliente` | `FormatosYMensajesCitasPacientePruebasCU01Test` | 3 | 3 | 0 | 0 | 0 | 0.011 |
+| `cliente` | `GestorCitasPacienteClientePruebasCU01Test` | 15 | 15 | 0 | 0 | 0 | 0.028 |
+| `cliente` | `FabricaServicioCitasPacientePruebasCU01Test` | 3 | 3 | 0 | 0 | 0 | 0.006 |
+| `cliente` | `ServicioCitasPacienteEnMemoriaPruebasCU01Test` | 8 | 8 | 0 | 0 | 0 | 0.008 |
+| `cliente` | `ServicioCitasPacienteSocketPruebasCU01Test` | 8 | 8 | 0 | 0 | 0 | 0.018 |
+| **Total** | — | **135** | **135** | **0** | **0** | **0** | **0.335** |
+
+Suites completas del proyecto en la ejecución final: `servidor` 690 tests y `cliente` 491, sin fallos; `BUILD SUCCESS`.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Se muestran las clases de CU01. El `jacoco:check` de los tres módulos ha dado «All coverage checks have been met».
+
+| Módulo | Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `servidor` | `OperacionesCitasPaciente` | `8 / 10` | `80.0 %` | `100.0 %` | `97.9 %` | ✅ |
+| `servidor` | `CitaPacienteDAO` | `39 / 43` | `90.7 %` | `85.3 %` | `89.6 %` | ✅ |
+| `servidor` | `ICitaPacienteRepository` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `SolicitudCambioEntity` | `1 / 2` | `50.0 %` | `100.0 %` | `96.0 %` | ❌ |
+| `servidor` | `CitaPacienteServiceImpl` | `48 / 56` | `85.7 %` | `94.6 %` | `92.6 %` | ✅ |
+| `servidor` | `CitaEntity` | `9 / 12` | `75.0 %` | `100.0 %` | `93.1 %` | ✅ |
+| `cliente` | `FormatosCitasPaciente` | `9 / 9` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `MensajesCitasPaciente` | `28 / 28` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `GestorCitasPacienteCliente` | `77 / 80` | `96.2 %` | `98.3 %` | `98.8 %` | ✅ |
+| `cliente` | `FabricaServicioCitasPaciente` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `ServicioCitasPacienteSocket` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `ServicioCitasPacienteEnMemoria` | `55 / 62` | `88.7 %` | `100.0 %` | `99.3 %` | ✅ |
+| `comun` | `CitaPacienteDTO` | `12 / 12` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `EstadoCitaPaciente` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `ProtocoloCitasPaciente` | `17 / 18` | `94.4 %` | `100.0 %` | `99.4 %` | ✅ |
+| **Resumen clases CU01** | **`comun`** | **`29 / 30`** | **`96.7 %`** | **`100.0 %`** | **`99.5 %`** | ✅ |
+| **Resumen clases CU01** | **`servidor`** | **`105 / 123`** | **`85.4 %`** | **`91.4 %`** | **`92.2 %`** | ✅ |
+| **Resumen clases CU01** | **`cliente`** | **`181 / 191`** | **`94.8 %`** | **`99.4 %`** | **`99.3 %`** | ✅ |
+
+No se han necesitado casos adicionales de caja blanca: las clases de CU01 superan el umbral con los 98 casos aprobados.
+
+### 4.4 Defectos / No conformidades detectadas
+
+| ID | Caso | Esperado | Obtenido | Dónde | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `DEF-CU01-01` (#126) | `CP-CU01-54` (servidor) y cliente en memoria (`justoALasVeinte`, etiquetado `CP-CU01-93`, límite previsto en `CP-CU01-92`) | `FUERA_DE_HORARIO` al pedir un cambio a las 20:00 (`DEC-044`: la cita debe acabar antes de las 20:00) | La solicitud se aceptaba y la cita pasaba a `CAMBIO_SOLICITADO` | `CitaPacienteServiceImpl.dentroDeHorario` (solo miraba el inicio) y `ServicioCitasPacienteEnMemoria.dentroDeHorario` (`!hora.isAfter(CIERRE)`) | Corregido en el commit `fix(CU01)` de este PR; los dos tests pasan |
+
+Corrección: el servidor comprueba inicio y fin con la duración de la prueba (`duracionMinutos`, 30 min por defecto) y el cliente en memoria exige empezar antes de las 20:00 (no tiene duraciones). Se añadieron `CP-CU01-54` con 19:30 (se acepta) y 19:31 (se rechaza) y la prueba de `duracionMinutos` en el DAO.
+
+**Observación (no es un defecto):** el cliente en memoria rechaza una fecha nueva si el mismo paciente ya tiene otra cita a esa hora; el servidor solo comprueba la disponibilidad del facultativo. Queda para decidir si ambos deben comportarse igual.
+
+**Pendiente:** ejecución manual de `PM-CU01-01` a `PM-CU01-04` con la aplicación.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `<modulo>/target/site/surefire.html`
+- **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
