@@ -185,3 +185,27 @@ Código PlantUML: [CU02_Diseno_Secuencia_consulta.puml](https://github.com/Hecto
 ![CU02 Mockup Mis notificaciones](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Mockup.png?raw=true)
 
 Código PlantUML: [CU02_Mockup.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Mockup.puml)
+
+---
+
+## CU03 · Consultar historial de pruebas
+
+**Responsable:** Álvaro · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+![Secuencia de diseño CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Diseno_Secuencia.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Mockup.puml)
