@@ -1964,7 +1964,9 @@ Corrección: el servidor comprueba inicio y fin con la duración de la prueba (`
 
 **Observación (no es un defecto):** el cliente en memoria rechaza una fecha nueva si el mismo paciente ya tiene otra cita a esa hora; el servidor solo comprueba la disponibilidad del facultativo. Queda para decidir si ambos deben comportarse igual.
 
-**Pendiente:** ejecución manual de `PM-CU01-01` a `PM-CU01-04` con la aplicación.
+**Casos manuales (ejecutados por Carla, MySQL 8.0.27 local):** `PM-CU01-01` correcto (los estados confirmada, cambio solicitado y cancelada se conservan tras reiniciar el servidor), `PM-CU01-02` correcto, `PM-CU01-03` correcto, `PM-CU01-04` correcto (mensaje de error sin cerrar la aplicación). Sin defectos nuevos.
+
+Observación de uso, no es un defecto: el campo de hora del diálogo de cambio exige `hh:mm` con dos dígitos (`09:30`, no `9:30`), coherente con su mensaje de error.
 
 ### 4.5 Rutas a los informes HTML generados
 - **Surefire:** `<modulo>/target/site/surefire.html`
