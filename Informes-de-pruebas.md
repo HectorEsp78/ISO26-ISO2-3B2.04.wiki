@@ -1409,3 +1409,98 @@ Todos los módulos superan el umbral, por lo que no se añadieron casos de caja 
 - **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html`
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
 
+# Informe de pruebas — CU02: Enviar notificación
+
+- **Caso de uso:** CU02 — Enviar notificación (`RF02`)
+- **Responsable de las pruebas:** Óscar Carrasco Ramírez. Implementación del CU02: Carla Dacuña Fernández (`DEC-052`, `DEC-096`).
+- **Módulos probados:** `comun`, `servidor`, `cliente` *(excluyendo `es.uclm.esi.iso2.cliente.presentacion` según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-07
+- **Rama / PR:** `feature/pruebas-CU02` · PR #124 · issue #100
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU02/CU02_Enviar_notificacion.pdf`
+- Decisiones aplicables: `DEC-033`, `DEC-035`, `DEC-052`, `DEC-053`, `DEC-058`, `DEC-060`, `DEC-069`, `DEC-093`, `DEC-096`, `DEC-103`, `DEC-104`, `DEC-105`, `DEC-106`, `DEC-107`
+- Clases bajo prueba:
+  - `comun`: `Notificacion`, `TipoNotificacion`, `EstadoNotificacion`, `ProtocoloNotificaciones`
+  - `servidor`: `NotificacionService`, `NotificacionDAO`, `PlantillasNotificacion`, `PlanificadorAvisos`, `CanalNotificacionSimulado`, `NotificacionException`, `OperacionesNotificaciones`
+  - `cliente`: `GestorNotificacionesCliente`, `MensajesNotificaciones`, `FormatosNotificaciones`, `ResultadoNotificaciones`, `ServicioNotificacionesEnMemoria`, `ServicioNotificacionesSocket`, `FabricaServicioNotificaciones`, `ExcepcionNotificaciones`
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación 1: Aviso de informe disponible — Flujo 6.1 (`NotificacionService.avisarInformeDisponible`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dniPaciente` | `CEV-1`: DNI/NIE válido de paciente activo (con/sin espacios y minúsculas) | — | `CEI-1`: `null`, `""` o solo espacios (`CAMPO_OBLIGATORIO`)<br>`CEI-2`: paciente inexistente (`PACIENTE_NO_ENCONTRADO`)<br>`CEI-3`: paciente de baja (`PACIENTE_DE_BAJA`) | — |
+| `idInforme` y unicidad | `CEV-2`: informe sin notificación `INFORME_DISPONIBLE` previa | — | `CEI-4`: ya existe notificación `INFORME_DISPONIBLE` para ese `idInforme` (RN-03, FA-02) | — |
+| Estado del canal (`ICanalNotificacion`) | `CEV-3`: canal disponible (`ENVIADA`, `intentos = 1`, sin datos clínicos) | — | `CEI-5`: canal falla / lanza excepción (`PENDIENTE`, `intentos = 1`, no revierte CU09, RN-06) | — |
+
+#### Operación 2: Revisión periódica de avisos — Flujos 6.2 y 6.3 (`NotificacionService.revisarAvisos`, `PlantillasNotificacion`, `PlanificadorAvisos`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Inicio de la cita respecto a `ahora` | `CEV-4`: cita `PROGRAMADA` dentro de ventana | `AVL-V1`: `ahora + 1 min` (ambos avisos)<br>`AVL-V2`: `ahora + 24 h` (límite exacto recordatorio, incluido)<br>`AVL-V3`: `ahora + 24 h + 1 min` (solo preparación)<br>`AVL-V4`: `ahora + 48 h` (límite exacto preparación, incluido) | — | `AVL-I1`: `inicio == ahora` (ya empezada)<br>`AVL-I2`: `ahora + 48 h + 1 min` (fuera de ambas ventanas) |
+| Estado de la cita | `CEV-5`: `PROGRAMADA` | — | `CEI-6`: `CANCELADA` o `REALIZADA` (CA-05, FA-05) | — |
+| Preparación del tipo de prueba | `CEV-6`: texto notificable (p. ej. `"Ayunas 6 horas"`) | `AVL-V5`: mensaje > 500 car. recortado a `MAX_MENSAJE` (`500`) | `CEI-7`: `null`, vacío, espacios o `"No requiere preparación"` (FA-06)<br>`CEI-8`: tipo inexistente en catálogo (usa `"su prueba"` en recordatorio) | — |
+| Paciente de la cita | `CEV-7`: paciente activo | — | `CEI-9`: paciente inexistente o de baja (RN-01, CA-06) | — |
+| Reintentos y duplicados (`MAX_INTENTOS = 3`) | `CEV-8`: `PENDIENTE` con `intentos < 3` y cita vigente | `AVL-V6`: `intentos = 2` (3.er y último intento exitoso) | `CEI-10`: `PENDIENTE` de cita cancelada o ya empezada (FA-05)<br>`CEI-11`: aviso ya `ENVIADA` / `LEIDA` (no duplica, RN-03) | `AVL-I3`: `PENDIENTE` con `intentos = 3` (agotados, no reintenta más) |
+
+#### Operación 3: Consulta y apertura de notificaciones — Flujo 6.4 (`listarNotificaciones`, `abrirNotificacion`, `GestorNotificacionesCliente`, `ServicioNotificaciones*`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` del paciente | `CEV-9`: DNI/NIE válido (normalizado a mayúsculas) | — | `CEI-12`: `null`, `""` o solo espacios (`CAMPO_OBLIGATORIO` `dni`) | — |
+| `idNotificacion` y propiedad | `CEV-10`: notificación del paciente en `ENVIADA` o `PENDIENTE` (pasa a `LEIDA`)<br>`CEV-11`: notificación ya `LEIDA` (conserva `fechaLectura`) | — | `CEI-13`: `id` inexistente (`NOTIFICACION_NO_ENCONTRADA`, FA-08)<br>`CEI-14`: notificación de otro paciente (`NOTIFICACION_NO_ENCONTRADA`, RN-07, FA-08) | — |
+| Listado / Formato / Red | `CEV-12`: ≥ 1 notificación (orden descendente, `sinLeer` correcto)<br>`CEV-13`: lista vacía (FA-07) | — | `CEI-15`: fallo de conexión TCP (`SIN_CONEXION`, FA-09)<br>`CEI-16`: nº de campos incorrecto (`PETICION_NO_VALIDA`) o respuesta inválida (`RESPUESTA_NO_VALIDA`) | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01 / FA-01 / CA-06:** Solo se notifica a pacientes registrados y activos.
+- **RN-02 / RN-08 / CA-01:** Existen 3 tipos (`INFORME_DISPONIBLE`, `RECORDATORIO_CITA`, `PREPARACION_PRUEBA`); el de informe no incluye datos clínicos.
+- **RN-03 / FA-02 / CA-03 / CA-04:** Unicidad por `(tipo, id_origen)` (garantizada por índice `UNIQUE`), sin duplicados.
+- **RN-04 / CA-03:** Recordatorio para citas `PROGRAMADA` en las próximas 24 h (`ahora < inicio <= ahora + 24 h`).
+- **RN-05 / FA-06 / CA-04:** Preparación para citas `PROGRAMADA` en las próximas 48 h con instrucciones notificables (`!= "No requiere preparación"`).
+- **RN-06 / FA-03 / CA-02 / CA-09:** Fallo del canal no revierte la operación de origen; la notificación queda `PENDIENTE` y se reintenta hasta `3` intentos.
+- **RN-07 / FA-08 / CA-07 / CA-08:** Un paciente solo consulta y abre sus propias notificaciones; al abrir pasa a `LEIDA` con su fecha.
+- **FA-05 / CA-05:** No se generan ni reintentan avisos de citas canceladas, realizadas o ya empezadas.
+- **FA-07 / FA-09 / CA-11:** Listado vacío informa adecuadamente; ante caída del servidor se devuelve `SIN_CONEXION`.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros (`CP-CU02-01` a `CP-CU02-29`).
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU02-01` | `NotificacionService.avisarInformeDisponible` | Paciente `12345678Z` activo, informe `7` sin aviso, canal OK | `dni = " 12345678z "`, `idInforme = 7` | `CEV-1`, `CEV-2`, `CEV-3` | Crea notificación `INFORME_DISPONIBLE` `ENVIADA`, `intentos = 1`, sin datos clínicos |
+| `CP-CU02-02` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` a `ahora + 1 min`, tipo con preparación `"Ayunas 6 horas"`, paciente activo | `revisarAvisos()` | `CEV-4`, `CEV-5`, `CEV-6`, `CEV-7`, `AVL-V1` | Genera y envía `RECORDATORIO_CITA` y `PREPARACION_PRUEBA` (`2` enviadas) |
+| `CP-CU02-03` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` a `ahora + 24 h` exactas, tipo con preparación | `revisarAvisos()` | `AVL-V2`, `CEV-5`, `CEV-6`, `CEV-7` | Límite 24 h incluido: genera y envía ambos avisos (`2` enviadas) |
+| `CP-CU02-04` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` a `ahora + 24 h + 1 min`, tipo con preparación | `revisarAvisos()` | `AVL-V3`, `CEV-5`, `CEV-6`, `CEV-7` | Solo genera y envía `PREPARACION_PRUEBA` (`1` enviada) |
+| `CP-CU02-05` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` a `ahora + 48 h` exactas, tipo con preparación larga (600 car.) | `revisarAvisos()` | `AVL-V4`, `AVL-V5`, `CEV-5`, `CEV-7` | Límite 48 h incluido: genera `PREPARACION_PRUEBA` con mensaje recortado a `500` car. |
+| `CP-CU02-06` | `NotificacionService.revisarAvisos` | Notificación `PENDIENTE` con `intentos = 2` y cita `PROGRAMADA` vigente; canal ahora OK | `revisarAvisos()` | `CEV-8`, `AVL-V6` | Reintenta el envío (3.er intento) y pasa a `ENVIADA` (`intentos = 3`) |
+| `CP-CU02-07` | `NotificacionService.listarNotificaciones` + `abrirNotificacion` | Paciente con 2 notificaciones (`ENVIADA` más reciente y `LEIDA` anterior) | `listar(" 12345678z ")` y `abrir("12345678Z", idReciente)` | `CEV-9`, `CEV-10`, `CEV-12` | Lista en orden descendente; `abrir` devuelve `LEIDA` con `fechaLectura = ahora` |
+| `CP-CU02-08` | `NotificacionService.abrirNotificacion` | Notificación ya en estado `LEIDA` en `T1` | `abrir("12345678Z", idLeida)` en `T2 > T1` | `CEV-9`, `CEV-11` | Devuelve la notificación conservando `fechaLectura = T1` |
+| `CP-CU02-09` | `GestorNotificacionesCliente.listar` + `FormatosNotificaciones` | Paciente sin notificaciones en memoria | `listar()` con DNI `"X1234567L"` | `CEV-9`, `CEV-13` | `exito = true`, lista vacía, mensaje `"No tienes notificaciones."` (FA-07) |
+| `CP-CU02-10` | `GestorNotificacionesCliente` + `ServicioNotificacionesEnMemoria` + `FormatosNotificaciones` | Paciente con 3 notificaciones (1 `LEIDA`, 2 `ENVIADA`) | `listar()`, `abrir(1)`, `FormatosNotificaciones.tipo/estado/sinLeer` | `CEV-9`, `CEV-10`, `CEV-12` | `abrir` marca `LEIDA`, `sinLeer` es `true` solo en no leídas, textos formateados |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU02-11` | `NotificacionService.avisarInformeDisponible` | Canal OK | `dni = null` / `""` / `"  "`, `idInforme = 7` | `CEI-1` (RN-01) | `NotificacionException(CAMPO_OBLIGATORIO, "dni")`; no guarda nada |
+| `CP-CU02-12` | `NotificacionService.avisarInformeDisponible` | Paciente inexistente `99999999R` | `dni = "99999999R"`, `idInforme = 7` | `CEI-2` (FA-01, CA-06) | `NotificacionException(PACIENTE_NO_ENCONTRADO)`; no guarda ni envía |
+| `CP-CU02-13` | `NotificacionService.avisarInformeDisponible` | Paciente dado de baja `87654321X` | `dni = "87654321X"`, `idInforme = 7` | `CEI-3` (RN-01, FA-01) | `NotificacionException(PACIENTE_DE_BAJA)`; no guarda ni envía |
+| `CP-CU02-14` | `NotificacionService.avisarInformeDisponible` | Ya existe `INFORME_DISPONIBLE` `ENVIADA` para informe `7` | `dni = "12345678Z"`, `idInforme = 7` | `CEI-4` (RN-03, FA-02) | No crea segunda notificación ni llama al canal |
+| `CP-CU02-15` | `NotificacionService.avisarInformeDisponible` | Paciente activo; canal lanza `RuntimeException` | `dni = "12345678Z"`, `idInforme = 7` | `CEI-5` (RN-06, FA-03, CA-02) | No lanza excepción; guarda notificación `PENDIENTE` con `intentos = 1` |
+| `CP-CU02-16` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` con `inicio == ahora` | `revisarAvisos()` | `AVL-I1` | `0` avisos generados ni enviados |
+| `CP-CU02-17` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` con `inicio == ahora + 48 h + 1 min` | `revisarAvisos()` | `AVL-I2` | `0` avisos generados ni enviados |
+| `CP-CU02-18` | `NotificacionService.revisarAvisos` | Cita `CANCELADA` y cita `REALIZADA` dentro de 24 h | `revisarAvisos()` | `CEI-6` (CA-05) | `0` avisos generados ni enviados |
+| `CP-CU02-19` | `NotificacionService.revisarAvisos` + `PlantillasNotificacion` | Cita `PROGRAMADA` en 12 h con tipo `"No requiere preparación"` (y nulo/vacío
