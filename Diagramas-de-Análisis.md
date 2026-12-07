@@ -125,6 +125,8 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.puml)
 
+---
+
 ## CU02 · Enviar notificación
 
 **Responsable:** Carla Dacuña Fernández · **Iteración:** 7 · **Issue:** #100
@@ -140,3 +142,23 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 ![Secuencia de análisis CU02](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Secuencia.png?raw=true)
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Secuencia.puml)
+
+---
+
+## CU03 · Consultar historial de pruebas
+
+**Responsable:** Álvaro · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Consultar historial y ver el detalle de una prueba**
+
+![Secuencia de análisis CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Secuencia.puml)
