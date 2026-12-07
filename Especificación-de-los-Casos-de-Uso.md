@@ -21,7 +21,7 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nomb
 | 6 | CU01 | Gestionar citas | Pacientes | RF01 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU01/CU01_Gestionar_citas.pdf) |
 | 7 | CU02 | Enviar notificación | Pacientes | RF02 | Pendiente |
 | 8 | CU03 | Consultar historial de pruebas | Pacientes | RF03 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU03/CU03_Consultar_historial_de_pruebas.pdf) |
-| 9 | CU08 | Gestionar solicitudes de pruebas | Médicos | RF08 | Pendiente |
+| 9 | CU08 | Gestionar solicitudes de pruebas | Médicos | RF08 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU08/CU08_Gestionar_solicitudes_de_pruebas.pdf) |
 | 10 | CU14 | Administrar agendas | Personal Administrativo | RF14 | Pendiente |
 | 11 | CU15 | Administrar listas de espera | Personal Administrativo | RF15 | Pendiente |
 | 12 | CU22 | Guardar estado de operaciones en curso | Personal Administrativo | RF22 | Pendiente |

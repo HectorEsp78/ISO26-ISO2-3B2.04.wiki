@@ -209,3 +209,31 @@ Código PlantUML: [CU02_Mockup.puml](https://github.com/HectorEsp78/ISO26-ISO2-3
 ![Mockup CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Mockup.png?raw=true)
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Mockup.puml)
+
+---
+
+## CU08 · Gestionar solicitudes de pruebas
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 9 · **Issues:** #114 (padre), #115 (servidor), #116 (cliente) · **PR de los diagramas:** #117
+
+El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y marca con su caso de uso las que se reutilizan de CU06, CU12 y CU13. Decisiones: DEC-108 y DEC-109 en `DECISIONS.md`.
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Cancelar solicitud**
+
+![Secuencia de diseño CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Diseno_Secuencia.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Mockup.puml)

@@ -162,3 +162,23 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 ![Secuencia de análisis CU03](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Secuencia.png?raw=true)
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU03/CU03_Analisis_Secuencia.puml)
+
+---
+
+## CU08 · Gestionar solicitudes de pruebas
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 9 · **Issue:** #114 · **PR de los diagramas:** #117
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Consulta, detalle y cancelación de solicitudes**
+
+![Secuencia de análisis CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Secuencia.puml)
