@@ -125,3 +125,18 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.puml)
 
+## CU02 · Enviar notificación
+
+**Responsable:** Carla Dacuña Fernández · **Iteración:** 7 · **Issue:** #100
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU02](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Clases.puml)
+
+### Diagramas de secuencia de análisis
+
+![Secuencia de análisis CU02](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Analisis_Secuencia.puml)
