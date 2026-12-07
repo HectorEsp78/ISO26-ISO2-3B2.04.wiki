@@ -1,8 +1,8 @@
 # Especificación de casos de uso
 
-Recopilatorio de los documentos Word con la especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación. Los casos de uso aparecen en el orden de las iteraciones del [Plan de desarrollo (PUD)](Documentos-de-planificación).
+Recopilatorio de los documentos con la especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación. Los casos de uso aparecen en el orden de las iteraciones del [Plan de desarrollo (PUD)](Documentos-de-planificación).
 
-Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nombre `CUxx_Nombre_del_caso_de_uso.docx`.
+Cada documento se guarda en el repositorio, en `docs/casos-de-uso/CUxx/`, con el nombre `CUxx_Nombre_del_caso_de_uso` en Word (`.docx`) y en PDF (`.pdf`). La tabla enlaza el PDF.
 
 ## Elaboración
 
@@ -19,7 +19,7 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nomb
 | It. | CU | Nombre | Actor | RF | Especificación |
 |:---:|---|---|---|---|:---:|
 | 6 | CU01 | Gestionar citas | Pacientes | RF01 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU01/CU01_Gestionar_citas.pdf) |
-| 7 | CU02 | Enviar notificación | Pacientes | RF02 | Pendiente |
+| 7 | CU02 | Enviar notificación | Pacientes | RF02 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU02/CU02_Enviar_notificacion.pdf) |
 | 8 | CU03 | Consultar historial de pruebas | Pacientes | RF03 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU03/CU03_Consultar_historial_de_pruebas.pdf) |
 | 9 | CU08 | Gestionar solicitudes de pruebas | Médicos | RF08 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU08/CU08_Gestionar_solicitudes_de_pruebas.pdf) |
 | 10 | CU14 | Administrar agendas | Personal Administrativo | RF14 | Pendiente |
@@ -39,8 +39,8 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/`, con el nomb
 | 24 | CU24 | Crear copia de seguridad | Administradores del Sistema | RF24 | Pendiente |
 
 <!--
-Cuando exista el Word de un caso de uso, sustituir «Pendiente» por su enlace. Ejemplo para CU12:
-[Word](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU12_Gestionar_pacientes.docx)
+Cuando exista la especificación de un caso de uso, sustituir «Pendiente» por el enlace a su PDF. Ejemplo para CU12:
+[PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU12/CU12_Gestionar_pacientes.pdf)
 -->
 
 Ver también: [Requisitos y casos de uso](Requisitos-y-Casos-de-Uso) · [Documentos de planificación](Documentos-de-planificación)

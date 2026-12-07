@@ -61,4 +61,6 @@
 | CU23 | RF23 | Baja | 4 | 23 | 16 | Construcción | Carla Dacuña Fernández |
 | CU24 | RF24 | Baja | 4 | 24 | 20 | Construcción | Héctor Espinosa Navarro |
 
-![alt](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/diagrama-CdU/docs/diagramas/Diagrama%20CdU.jpg)
+![Diagrama general de casos de uso](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/Diagrama%20CdU.jpg?raw=true)
+
+[← Volver al inicio](Home)

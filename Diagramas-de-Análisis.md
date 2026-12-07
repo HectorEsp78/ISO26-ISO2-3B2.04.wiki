@@ -4,6 +4,46 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ---
 
+## CU12 · Gestionar pacientes
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 1 · **Issue:** #26
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Alta, búsqueda, modificación y baja de pacientes**
+
+![Secuencia de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.puml)
+
+Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_Analisis.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis.vpp) y [`CU12_Analisis_Parte3.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Parte3.vpp).
+
+---
+
+## CU13 · Gestionar citas médicas
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+![Secuencia de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.puml)
+
+---
+
 ## CU06 · Solicitar prueba diagnóstica
 
 **Responsable:** Pablo Pardo Sánchez · **Iteración:** 3 · **Issue:** #51
@@ -22,9 +62,31 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Analisis_Secuencia.puml)
 
+---
+
+## CU10 · Registrar realización de prueba
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 4 · **Issue:** #45
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.puml)
+
+### Diagramas de secuencia de análisis
+
+**Registrar la realización de la prueba**
+
+![Secuencia de análisis CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.puml)
+
+---
+
 ## CU09 · Gestionar informes
 
-**Responsable:** Carla Dacuña · **Iteración:** 5 · **Issue:** #40 
+**Responsable:** Carla Dacuña Fernández · **Iteración:** 5 · **Issue:** #40
 
 ### Diagrama de clases de análisis (BCE)
 
@@ -66,64 +128,21 @@ Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso. Los a
 
 ---
 
-## CU10 · Registrar Pruebas
+## CU01 · Gestionar citas
 
-**Responsable:** Alberto Calvo De Mora Riballo · **Iteración:** 4  · **Issue:** #45 
-
-### Diagrama de clases de análisis (BCE)
-
-![Clases de análisis CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Clases.puml)
-
-### Diagramas de secuencia de análisis
-
-**Crear informe**
-
-![Secuencia crear informe](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Analisis_Secuencia.puml)
-
-
----
-
-## CU12 · Gestionar pacientes
-
-**Responsable:** Héctor Espinosa Navarro · **Iteración:** 1 · **Issue:** #26
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 6 · **Issue:** #61 · **PR de los diagramas:** #80
 
 ### Diagrama de clases de análisis (BCE)
 
-![Clases de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.png?raw=true)
+![Clases de análisis CU01](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/analisis_clases_CU01.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Clases.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/analisis_clases_CU01.puml)
 
 ### Diagrama de secuencia de análisis
 
-**Alta, búsqueda, modificación y baja de pacientes**
+![Secuencia de análisis CU01](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/analisis_secuencia_CU01.png?raw=true)
 
-![Secuencia de análisis CU12](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Secuencia.puml)
-
-Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_Analisis.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis.vpp) y [`CU12_Analisis_Parte3.vpp`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Analisis_Parte3.vpp).
-
----
-
-## CU13 · Gestionar citas médicas
-
-**Responsable:** Álvaro · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
-
-### Diagrama de clases de análisis (BCE)
-
-![Clases de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Clases.puml)
-
-### Diagrama de secuencia de análisis
-
-![Secuencia de análisis CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Analisis_Secuencia.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/analisis_secuencia_CU01.puml)
 
 ---
 
@@ -147,7 +166,7 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 
 ## CU03 · Consultar historial de pruebas
 
-**Responsable:** Álvaro · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
 
 ### Diagrama de clases de análisis (BCE)
 

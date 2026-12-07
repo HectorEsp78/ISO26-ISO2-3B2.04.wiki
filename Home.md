@@ -16,6 +16,16 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 |---|---|
 | [Equipo y roles](Equipo-y-roles) | Quién es quién y quién coordina |
 | [Actas](Actas-de-reuniones) | Una por reunión, con decisiones y compromisos |
-| [Planificación](Documentos-de-planificación) | Requisitos, casos de uso, PUD, decisiones, gestión de la configuración y gestión de la calidad (PDF) |
+| [Documentos de planificación](Documentos-de-planificación) | Requisitos, casos de uso, PUD, decisiones, gestión de la configuración y gestión de la calidad (PDF) |
+| [Planificación](Planificación) | Planificación vigente (PUD v2.0): reparto, iteraciones, costes y calendario |
+| [Requisitos y casos de uso](Requisitos-y-Casos-de-Uso) | Requisitos funcionales y casos de uso priorizados |
+| [Decisiones](Decisions) | Registro de decisiones del proyecto |
+| [Gestión de la calidad](Gestión-de-calidad) | Requisitos de calidad y cómo se miden |
 | [Tecnologías utilizadas](Tecnologías-utilizadas) | Cliente JavaFX, servidor Java, MySQL, Maven, JUnit, GitHub y demás herramientas |
 | [Especificación de los Casos de Uso](Especificación-de-los-Casos-de-Uso) | Especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación |
+| [Diagramas de análisis](Diagramas-de-Análisis) | Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso |
+| [Diagramas de diseño](Diagramas-de-Diseño) | Diagramas de clases y de secuencia de diseño y mockups de cada caso de uso |
+| [Informes de pruebas](Informes-de-pruebas) | Casos de prueba, tests e informes de JaCoCo y Surefire de cada caso de uso |
+| [Trabajo teórico](Trabajo-Teórico) | Parejas, reparto y entregables de los problemas de testing |
+| [Parte Testing](Parte-Testing) | Repositorios y entregables de la parte de testing (ET.02) |
+| [Autoevaluación y experiencia](Autoevaluación-y-Experiencia) | Valoración personal de cada integrante |

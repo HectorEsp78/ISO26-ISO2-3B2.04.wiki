@@ -1,4 +1,4 @@
-# Planificación
+# Documentos de planificación
 
 Documentos de planificación del proyecto. Pulsa en el icono para abrir el PDF en el repositorio.
 

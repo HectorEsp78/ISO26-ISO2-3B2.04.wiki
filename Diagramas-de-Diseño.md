@@ -4,28 +4,6 @@ Diagramas de clases de diseño (con interfaces y DTO), diagramas de secuencia de
 
 ---
 
-## CU13 · Gestionar citas médicas
-
-**Responsable:** Álvaro · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
-
-### Diagrama de clases de diseño
-
-![Clases de diseño CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Clases.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Clases.puml)
-
-### Diagrama de secuencia de diseño
-
-![Secuencia de diseño CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Secuencia.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Secuencia.puml)
-
-### Mockup de la pantalla
-
-![Mockup CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.png?raw=true)
-
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.puml)
-
 ## CU12 · Gestionar pacientes
 
 **Responsable:** Héctor Espinosa Navarro · **Iteración:** 1 · **Issue:** #26
@@ -50,77 +28,31 @@ Diagramas de clases de diseño (con interfaces y DTO), diagramas de secuencia de
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU12/CU12_Mockup.puml)
 
-## CU10 · Registrar Pruebas
+---
 
-**Responsable:** Alberto · **Iteración:** 4 · **Issue:** #45 
+## CU13 · Gestionar citas médicas
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 2 · **Issue:** #33 · **PR de los diagramas:** #76
 
 ### Diagrama de clases de diseño
 
-![Clases de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.png?raw=true)
+![Clases de diseño CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Clases.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Clases.puml)
 
 ### Diagrama de secuencia de diseño
 
-![Secuencia de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.png?raw=true)
+![Secuencia de diseño CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Secuencia.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Diseno_Secuencia.puml)
 
 ### Mockup de la pantalla
 
-![Mockup CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.png?raw=true)
+![Mockup CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.png?raw=true)
 
-[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU13/CU13_Mockup.puml)
 
-## CU09 · Gestionar informes
-
-Diseño del caso de uso CU09 Gestionar informes. Documento completo: [CU09_Diseno.md](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU09/CU09_Diseno.md) (capas, SOLID, reutilización y trazabilidad).
-
-#### Diagrama de clases de diseño
-![CU09 Diagrama de clases de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.png?raw=true)
-
-Código PlantUML: [CU09_Diseno_Clases.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.puml)
-
-#### Diagramas de secuencia de diseño
-
-**Crear informe**
-
-![CU09 Diseño: secuencia crear](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.png?raw=true)
-
-Código PlantUML: [CU09_Diseno_Secuencia_crear.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.puml)
-
-**Finalizar informe**
-
-![CU09 Diseño: secuencia finalizar](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.png?raw=true)
-
-Código PlantUML: [CU09_Diseno_Secuencia_finalizar.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.puml)
-
-**Subir y ver imágenes diagnósticas**
-
-![CU09 Diseño: secuencia imagen](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.png?raw=true)
-
-Código PlantUML: [CU09_Diseno_Secuencia_imagen.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.puml)
-
-#### Mockups
-
-**Búsqueda de informes**
-
-![CU09 Mockup búsqueda](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.png?raw=true)
-
-Código PlantUML: [CU09_Mockup_Busqueda.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.puml)
-
-**Formulario de informe**
-
-![CU09 Mockup formulario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.png?raw=true)
-
-Código PlantUML: [CU09_Mockup_Formulario.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.puml)
-
-**Visor de imágenes**
-
-![CU09 Mockup visor](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.png?raw=true)
-
-Código PlantUML: [CU09_Mockup_Visor.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.puml)
-
+---
 
 ## CU06 · Solicitar prueba diagnóstica
 
@@ -146,6 +78,107 @@ Código PlantUML: [CU09_Mockup_Visor.puml](https://github.com/HectorEsp78/ISO26-
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU06/CU06_Mockup.puml)
 
+---
+
+## CU10 · Registrar realización de prueba
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 4 · **Issue:** #45
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+![Secuencia de diseño CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Diseno_Secuencia.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU10](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU10/CU10_Mockup.puml)
+
+---
+
+## CU09 · Gestionar informes
+
+Diseño del caso de uso CU09 Gestionar informes. Documento completo: [CU09_Diseno.md](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU09/CU09_Diseno.md) (capas, SOLID, reutilización y trazabilidad).
+
+### Diagrama de clases de diseño
+![CU09 Diagrama de clases de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Clases.puml)
+
+### Diagramas de secuencia de diseño
+
+**Crear informe**
+
+![CU09 Diseño: secuencia crear](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_crear.puml)
+
+**Finalizar informe**
+
+![CU09 Diseño: secuencia finalizar](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_finalizar.puml)
+
+**Subir y ver imágenes diagnósticas**
+
+![CU09 Diseño: secuencia imagen](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Diseno_Secuencia_imagen.puml)
+
+### Mockups
+
+**Búsqueda de informes**
+
+![CU09 Mockup búsqueda](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Busqueda.puml)
+
+**Formulario de informe**
+
+![CU09 Mockup formulario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Formulario.puml)
+
+**Visor de imágenes**
+
+![CU09 Mockup visor](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU09/CU09_Mockup_Visor.puml)
+
+---
+
+## CU01 · Gestionar citas
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 6 · **Issue:** #61 · **PR de los diagramas:** #80
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU01](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_clases_CU01.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_clases_CU01.puml)
+
+### Diagrama de secuencia de diseño
+
+![Secuencia de diseño CU01](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_secuencia_CU01.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_secuencia_CU01.puml)
+
+### Mockup de la pantalla
+
+![Mockup CU01](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_mockup_CU01.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU01/diseno_mockup_CU01.puml)
+
+---
+
 ## CU02 · Enviar notificación
 
 **Responsable:** Carla Dacuña Fernández · **Iteración:** 7 · **Issues:** #100 (padre), #101 (servidor), #102 (cliente)
@@ -158,7 +191,7 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 
 ![CU02 Diagrama de clases de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Clases.png?raw=true)
 
-Código PlantUML: [CU02_Diseno_Clases.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Clases.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Clases.puml)
 
 ### Diagramas de secuencia de diseño
 
@@ -166,31 +199,31 @@ Código PlantUML: [CU02_Diseno_Clases.puml](https://github.com/HectorEsp78/ISO26
 
 ![CU02 Diseño: secuencia aviso](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_aviso.png?raw=true)
 
-Código PlantUML: [CU02_Diseno_Secuencia_aviso.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_aviso.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_aviso.puml)
 
 **Recordatorio de cita y preparación de la prueba (flujos 6.2 y 6.3)**
 
 ![CU02 Diseño: secuencia revisión](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_revision.png?raw=true)
 
-Código PlantUML: [CU02_Diseno_Secuencia_revision.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_revision.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_revision.puml)
 
 **Consulta y lectura de notificaciones (flujo 6.4)**
 
 ![CU02 Diseño: secuencia consulta](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_consulta.png?raw=true)
 
-Código PlantUML: [CU02_Diseno_Secuencia_consulta.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_consulta.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Diseno_Secuencia_consulta.puml)
 
 ### Mockup de la pantalla
 
 ![CU02 Mockup Mis notificaciones](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Mockup.png?raw=true)
 
-Código PlantUML: [CU02_Mockup.puml](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Mockup.puml)
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU02/CU02_Mockup.puml)
 
 ---
 
 ## CU03 · Consultar historial de pruebas
 
-**Responsable:** Álvaro · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 8 · **Issue:** #104 · **PR de los diagramas:** #107
 
 ### Diagrama de clases de diseño
 
