@@ -1121,3 +1121,291 @@ Todos los módulos superan el umbral, por lo que no se añadieron casos de caja 
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
 
+# Informe de pruebas — CU10: Registrar realización de prueba
+
+**Caso de uso:** CU10 — Registrar realización de prueba (RF10)
+**Responsable de las pruebas:** Pablo Pardo Sánchez (pruebas cruzadas, DEC-052). **Implementación:** Alberto Calvo De Mora Riballo.
+**Módulos probados:** comun, servidor y cliente (sin la capa `presentacion`)
+**Criterio de diseño:** Clases de Equivalencia + Valores Límite + Combinación Each Use (con aislamiento de clases inválidas)
+**Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+**Fecha:** 2026-12-07
+**Rama / PR:** `feature/pruebas-CU10` · PR #97 · issue #45
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- **Especificación:** `docs/casos-de-uso/CU10/CU10_Registro_Pruebas.pdf`
+- **Decisiones aplicables:** DEC-074, DEC-075, DEC-076, DEC-077, DEC-078, DEC-079, DEC-080, DEC-082, DEC-090, DEC-033, DEC-052, DEC-060.
+- **Clases bajo prueba:** `ValidadorPrueba`, `ProtocoloPruebas`, `PruebaService`, `OperacionesPruebas`, `GestorPruebasCliente`, `ServicioPruebasEnMemoria`.
+- **Pruebas ya existentes del autor** (`PruebaServiceTest`, `ValidadorPruebaTest`, `ProtocoloPruebasTest`, `GestorPruebasClienteTest`, `ServicioPruebasEnMemoriaTest`, `OperacionesPruebasTest`): no se modifican. Estas pruebas cruzadas van en clases nuevas para que el diseño sea independiente del del autor.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `registrarRealizacion(idMedico, idSolicitud, fechaHora, observaciones, incidencias)` (flujo 6.2)
+
+| Variable / Precondición | Clases válidas (CEV) | Valores límite válidos (AVL-V) | Clases inválidas (CEI) | Valores límite inválidos (AVL-I) |
+|---|---|---|---|---|
+| `idMedico` | CEV-1: `"medico1"` (de 1 a 20 caracteres) | AVL-V1: `"A"` (longitud 1)<br>AVL-V2: 20 caracteres | CEI-1: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-2: 21 caracteres → `CAMPO_NO_VALIDO` |
+| `idSolicitud` | CEV-2: solicitud existente, CITADA, cita PROGRAMADA, sin prueba previa | AVL-V3: 1 (identificador mínimo) | CEI-3: inexistente → `SOLICITUD_NO_ENCONTRADA`<br>CEI-4: paciente no del médico → `SOLICITUD_NO_PERMITIDA`<br>CEI-5: ya tiene prueba → `PRUEBA_YA_EXISTE`<br>CEI-6: sin cita o cita no PROGRAMADA → `SOLICITUD_SIN_CITA` | — |
+| `fechaHora` | CEV-3: fecha/hora no posterior al momento actual | AVL-V4: momento actual | CEI-7: fecha futura → `FECHA_FUTURA`<br>CEI-8: `null` → `CAMPO_OBLIGATORIO` | — |
+| `observaciones` | CEV-4: texto de hasta 1000 caracteres | AVL-V5: 1 carácter<br>AVL-V6: 1000 caracteres | CEI-9: más de 1000 caracteres → `CAMPO_NO_VALIDO` | — |
+| `incidencias` | CEV-5: lista vacía `[]` | AVL-V7: 1 incidencia válida | CEI-10: tipo `null` → `CAMPO_OBLIGATORIO`<br>CEI-11: descripción vacía → `CAMPO_OBLIGATORIO`<br>CEI-12: descripción de más de 500 caracteres → `CAMPO_NO_VALIDO` | — |
+| Precondición: solicitud y cita | CEV-26: solicitud existe, pertenece al médico y tiene cita PROGRAMADA (RN-01, RN-02, CA-03) | — | CEI-13: solicitud no existe (RN-01, CA-03)<br>CEI-14: no es del médico (RN-02, CA-04)<br>CEI-15: cita ya finalizada o cancelada (CA-03) | — |
+| Precondición: única prueba por solicitud | CEV-27: solicitud sin prueba previa (RN-05, CA-05) | — | CEI-16: ya tiene prueba registrada (RN-05, CA-05) | — |
+
+#### Operación: `registrarCancelacion(idMedico, idSolicitud, motivo)` (flujo 6.3)
+
+| Variable / Precondición | Clases válidas (CEV) | Valores límite válidos (AVL-V) | Clases inválidas (CEI) | Valores límite inválidos (AVL-I) |
+|---|---|---|---|---|
+| `idMedico` | CEV-1: `"medico1"` (de 1 a 20 caracteres) | AVL-V1: `"A"` (longitud 1)<br>AVL-V2: 20 caracteres | CEI-1: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-2: 21 caracteres → `CAMPO_NO_VALIDO` |
+| `idSolicitud` | CEV-2: solicitud existente, CITADA, del médico | AVL-V3: 1 | CEI-3: inexistente → `SOLICITUD_NO_ENCONTRADA`<br>CEI-4: paciente no del médico → `SOLICITUD_NO_PERMITIDA`<br>CEI-5: sin cita PROGRAMADA → `SOLICITUD_SIN_CITA` | — |
+| `motivo` | CEV-3: texto de 1 a 255 caracteres | AVL-V4: 1 carácter<br>AVL-V5: 255 caracteres | CEI-6: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-7: más de 255 caracteres → `CAMPO_NO_VALIDO` |
+
+#### Operación: `anadirIncidencia(idMedico, idPrueba, tipo, descripcion)` (flujo 6.5)
+
+| Variable / Precondición | Clases válidas (CEV) | Valores límite válidos (AVL-V) | Clases inválidas (CEI) | Valores límite inválidos (AVL-I) |
+|---|---|---|---|---|
+| `idMedico` | CEV-1: `"medico1"` (de 1 a 20 caracteres) | AVL-V1: `"A"` (longitud 1)<br>AVL-V2: 20 caracteres | CEI-1: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-2: 21 caracteres → `CAMPO_NO_VALIDO` |
+| `idPrueba` | CEV-2: prueba existente, del médico | AVL-V3: 1 | CEI-3: inexistente → `PRUEBA_NO_ENCONTRADA`<br>CEI-4: no del médico → `PRUEBA_NO_PERMITIDA` | — |
+| `tipo` | CEV-4: TECNICA, PACIENTE, MATERIAL u OTRA | — | CEI-5: `null` → `CAMPO_OBLIGATORIO` | — |
+| `descripcion` | CEV-5: texto de 1 a 500 caracteres | AVL-V4: 1 carácter<br>AVL-V5: 500 caracteres | CEI-6: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-7: más de 500 caracteres → `CAMPO_NO_VALIDO` |
+
+#### Operación: `buscarSolicitudesPendientes(idMedico, dni)` y `buscarPruebas(idMedico, filtro)` (flujos 6.1 y 6.4)
+
+| Variable / Precondición | Clases válidas (CEV) | Valores límite válidos (AVL-V) | Clases inválidas (CEI) | Valores límite inválidos (AVL-I) |
+|---|---|---|---|---|
+| `idMedico` | CEV-1: `"medico1"` (de 1 a 20 caracteres) | AVL-V1: `"A"` (longitud 1)<br>AVL-V2: 20 caracteres | CEI-1: vacío o solo espacios → `CAMPO_OBLIGATORIO` | CEI-2: 21 caracteres → `CAMPO_NO_VALIDO` |
+| `dni` / filtros | CEV-3: vacío (sin filtro, todos los pacientes) | CEV-4: `"12345678Z"` (filtro por paciente válido) | CEI-3: formato DNI inválido → `CAMPO_NO_VALIDO` (DEC-055) | — |
+| `filtro.desde` / `filtro.hasta` | CEV-5: desde ≤ hasta | CEV-6: desde == hasta (un solo día) | CEI-4: hasta anterior a desde → `CAMPO_NO_VALIDO` | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01:** la solicitud existe y pertenece al médico (paciente del médico).
+- **RN-02:** el paciente de la solicitud o de la prueba es del médico.
+- **RN-05:** solo una prueba por solicitud.
+- **RN-07:** el registro de la prueba cambia tres cosas (prueba, cita y solicitud) de forma atómica; si falla el paso 3 o 4, se borra la prueba (DEC-076).
+- **CA-03:** la cita debe estar PROGRAMADA (`SOLICITUD_SIN_CITA`).
+- **CA-05:** la restricción UNIQUE de `id_solicitud` impide duplicados aunque lleguen dos peticiones a la vez.
+- **CA-09:** la fecha de realización no puede ser posterior al momento actual (`FECHA_FUTURA`).
+
+---
+
+## 2. Combinarlos
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio, combinándolos con valores válidos nominales en el resto de parámetros.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+|---|---|---|---|---|---|
+| CP-CU10-01 | `PruebaService.registrarRealizacion` | Solicitud CITADA, cita PROGRAMADA, paciente del médico, sin prueba previa | `idMedico="medico1"`, `idSolicitud=101`, `fechaHora=2026-11-26T09:30`, `observaciones="Sin novedad"`, `incidencias=[]` | CEV-1, CEV-2, CEV-3, CEV-4, CEV-5 | OK, prueba REALIZADA, cita REALIZADA, solicitud REALIZADA |
+| CP-CU10-02 | `PruebaService.registrarRealizacion` | Solicitud CITADA, cita PROGRAMADA | `idMedico="A"`, `idSolicitud=1`, `fechaHora=ahora`, `observaciones="a"`, `incidencias=[una válida]` | AVL-V1, AVL-V3, AVL-V4, AVL-V5, AVL-V7 | OK, prueba creada con incidencia |
+| CP-CU10-03 | `PruebaService.registrarRealizacion` | Solicitud CITADA, cita PROGRAMADA | `idMedico="abcdefghijklmnopqrst"`, `idSolicitud=101`, `fechaHora=2026-11-26T09:30`, `observaciones=1000 caracteres`, `incidencias=[]` | AVL-V2, CEV-2, CEV-3, AVL-V6, CEV-5 | OK, prueba creada con observaciones al límite |
+| CP-CU10-04 | `PruebaService.registrarCancelacion` | Solicitud CITADA, cita PROGRAMADA, paciente del médico | `idMedico="medico1"`, `idSolicitud=101`, `motivo="Paciente ausente"` | CEV-1, CEV-2, CEV-3 | OK, prueba CANCELADA, cita CANCELADA, solicitud CANCELADA |
+| CP-CU10-05 | `PruebaService.registrarCancelacion` | Solicitud CITADA, cita PROGRAMADA | `idMedico="A"`, `idSolicitud=1`, `motivo="x"` | AVL-V1, AVL-V3, AVL-V4 | OK, prueba cancelada |
+| CP-CU10-06 | `PruebaService.anadirIncidencia` | Prueba REALIZADA existente, del médico | `idMedico="medico1"`, `idPrueba=50`, `tipo=TECNICA`, `descripcion="Fallo de conexión"` | CEV-1, CEV-2, CEV-4, CEV-5 | OK, incidencia guardada |
+| CP-CU10-07 | `PruebaService.anadirIncidencia` | Prueba REALIZADA existente | `idMedico="A"`, `idPrueba=1`, `tipo=MATERIAL`, `descripcion="x"` | AVL-V1, AVL-V3, CEV-4, AVL-V4 | OK, incidencia guardada |
+| CP-CU10-08 | `PruebaService.buscarSolicitudesPendientes` | Médico con citas programadas sin prueba | `idMedico="medico1"`, `dni=""` | CEV-1, CEV-3 | Lista de pendientes (posiblemente vacía) |
+| CP-CU10-09 | `PruebaService.buscarPruebas` | Médico con pruebas registradas | `idMedico="medico1"`, `filtro=sin filtros` | CEV-1, CEV-5 | Lista de resúmenes de pruebas |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+|---|---|---|---|---|---|
+| CP-CU10-10 | `PruebaService.registrarRealizacion` | — | `idMedico=""` | CEI-1 | `CAMPO_OBLIGATORIO` (`CAMPO_MEDICO`) |
+| CP-CU10-11 | `PruebaService.registrarRealizacion` | — | `idMedico="abcdefghijklmnopqrstu"` (21 chars) | CEI-2 | `CAMPO_NO_VALIDO` (`CAMPO_MEDICO`) |
+| CP-CU10-12 | `PruebaService.registrarRealizacion` | — | `idSolicitud=999` | CEI-3 | `SOLICITUD_NO_ENCONTRADA` |
+| CP-CU10-13 | `PruebaService.registrarRealizacion` | — | `idSolicitud=202` (paciente no del médico) | CEI-4 | `SOLICITUD_NO_PERMITIDA` |
+| CP-CU10-14 | `PruebaService.registrarRealizacion` | — | `idSolicitud=303` (ya tiene prueba) | CEI-5 | `PRUEBA_YA_EXISTE` |
+| CP-CU10-15 | `PruebaService.registrarRealizacion` | — | `idSolicitud=404` (cita no PROGRAMADA / sin cita) | CEI-6 | `SOLICITUD_SIN_CITA` |
+| CP-CU10-16 | `PruebaService.registrarRealizacion` | — | `fechaHora=2026-12-03T10:00:00` (futuro) | CEI-7 | `FECHA_FUTURA` |
+| CP-CU10-17 | `PruebaService.registrarRealizacion` | — | `fechaHora=null` | CEI-8 | `CAMPO_OBLIGATORIO` (`CAMPO_FECHA_HORA`) |
+| CP-CU10-18 | `PruebaService.registrarRealizacion` | — | `observaciones` de 1001 caracteres | CEI-9 | `CAMPO_NO_VALIDO` (`CAMPO_OBSERVACIONES`) |
+| CP-CU10-19 | `PruebaService.registrarRealizacion` | — | incidencia con `tipo=null` | CEI-10 | `CAMPO_OBLIGATORIO` (`CAMPO_TIPO`) |
+| CP-CU10-20 | `PruebaService.registrarRealizacion` | — | incidencia con descripción vacía | CEI-11 | `CAMPO_OBLIGATORIO` (`CAMPO_DESCRIPCION`) |
+| CP-CU10-21 | `PruebaService.registrarRealizacion` | — | incidencia con descripción de 501 caracteres | CEI-12 | `CAMPO_NO_VALIDO` (`CAMPO_DESCRIPCION`) |
+| CP-CU10-22 | `PruebaService.registrarCancelacion` | — | `idMedico=""` | CEI-1 | `CAMPO_OBLIGATORIO` (`CAMPO_MEDICO`) |
+| CP-CU10-23 | `PruebaService.registrarCancelacion` | — | `idSolicitud=999` | CEI-3 | `SOLICITUD_NO_ENCONTRADA` |
+| CP-CU10-24 | `PruebaService.registrarCancelacion` | — | `motivo=""` | CEI-6 | `CAMPO_OBLIGATORIO` (`CAMPO_MOTIVO`) |
+| CP-CU10-25 | `PruebaService.registrarCancelacion` | — | `motivo` de 256 caracteres | CEI-7 | `CAMPO_NO_VALIDO` (`CAMPO_MOTIVO`) |
+| CP-CU10-26 | `PruebaService.anadirIncidencia` | — | `idMedico=""` | CEI-1 | `CAMPO_OBLIGATORIO` (`CAMPO_MEDICO`) |
+| CP-CU10-27 | `PruebaService.anadirIncidencia` | — | `idPrueba=999` | CEI-3 | `PRUEBA_NO_ENCONTRADA` |
+| CP-CU10-28 | `PruebaService.anadirIncidencia` | — | `tipo=null` | CEI-5 | `CAMPO_OBLIGATORIO` (`CAMPO_TIPO`) |
+| CP-CU10-29 | `PruebaService.anadirIncidencia` | — | `descripcion=""` | CEI-6 | `CAMPO_OBLIGATORIO` (`CAMPO_DESCRIPCION`) |
+| CP-CU10-30 | `PruebaService.anadirIncidencia` | — | `descripcion` de 501 caracteres | CEI-7 | `CAMPO_NO_VALIDO` (`CAMPO_DESCRIPCION`) |
+| CP-CU10-31 | `PruebaService.buscarSolicitudesPendientes` | — | `idMedico=""` | CEI-1 | `CAMPO_OBLIGATORIO` (`CAMPO_MEDICO`) |
+| CP-CU10-32 | `PruebaService.buscarPruebas` | — | `idMedico=""` | CEI-1 | `CAMPO_OBLIGATORIO` (`CAMPO_MEDICO`) |
+| CP-CU10-33 | `PruebaService.buscarPruebas` | — | `filtro.hasta` antes que `filtro.desde` | CEI-4 | `CAMPO_NO_VALIDO` (`CAMPO_HASTA`) |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Cada test se asocia al caso de la sección 2 que implementa. Los marcados como **Compl.** son pruebas complementarias de capa (protocolo, sockets, cliente, consulta, rollback) que no forman parte de CP-CU10-01 a 33 pero refuerzan la cobertura.
+
+**Clases de test**
+
+| Módulo | Clase | Archivo |
+|---|---|---|
+| comun | `ValidadorPruebaPruebasCU10Test` | `comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorPruebaPruebasCU10Test.java` |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloPruebasPruebasCU10Test.java` |
+| servidor | `PruebaServicePruebasCU10Test` | `servidor/src/test/java/es/uclm/esi/iso2/servidor/pruebas/PruebaServicePruebasCU10Test.java` |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesPruebasPruebasCU10Test.java` |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorPruebasClientePruebasCU10Test.java` |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioPruebasEnMemoriaPruebasCU10Test.java` |
+
+**Casos y métodos**
+
+| Módulo | Clase de test | Método JUnit 6 | Caso |
+|---|---|---|---|
+| comun | `ValidadorPruebaPruebasCU10Test` | `medicoValido()` | CP-CU10-02, 03 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `medicoObligatorio()` | CP-CU10-10 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `medicoDemasiadoLargo()` | CP-CU10-11 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `realizacionValida()` | CP-CU10-01 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `fechaFutura()` | CP-CU10-16 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `fechaNula()` | CP-CU10-17 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `observacionesDemasiadoLargas()` | CP-CU10-18 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaTipoNulo()` | CP-CU10-19 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaDescripcionVacia()` | CP-CU10-20 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaDescripcionDemasiadoLarga()` | CP-CU10-21 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `motivoValido()` | CP-CU10-05 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `motivoObligatorio()` | CP-CU10-24 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `motivoDemasiadoLargo()` | CP-CU10-25 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaTipoNuloDirecto()` | CP-CU10-28 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaDescripcionVaciaDirecta()` | CP-CU10-29 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `incidenciaDescripcionDemasiadoLargaDirecta()` | CP-CU10-30 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `filtroHastaAntesQueDesde()` | CP-CU10-33 |
+| comun | `ValidadorPruebaPruebasCU10Test` | `filtroSinFiltros()` | CP-CU10-09 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `pruebaRealizadaVaYVuelve()` | CP-CU10-01 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `pruebaCanceladaVaYVuelve()` | CP-CU10-04 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `pruebaNoValida()` | Compl. |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `incidenciaVaYVuelve()` | CP-CU10-06 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `listaDePendientes()` | CP-CU10-08 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `listaDeResumenes()` | CP-CU10-09 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | `peticiones()` | Compl. |
+| servidor | `PruebaServicePruebasCU10Test` | `registrarRealizacionGuardaPruebaYCambiaEstados()` | CP-CU10-01 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaMedicoVacio()` | CP-CU10-10 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaMedicoDemasiadoLargo()` | CP-CU10-11 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaFechaFutura()` | CP-CU10-16 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaFechaNula()` | CP-CU10-17 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaObservacionesDemasiadoLargas()` | CP-CU10-18 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaSolicitudInexistente()` | CP-CU10-12 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaPacienteNoDelMedico()` | CP-CU10-13 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaSolicitudConPruebaPrevia()` | CP-CU10-14 |
+| servidor | `PruebaServicePruebasCU10Test` | `realizarRechazaSinCitaProgramada()` | CP-CU10-15 |
+| servidor | `PruebaServicePruebasCU10Test` | `registrarCancelacionCancelaEstados()` | CP-CU10-04 |
+| servidor | `PruebaServicePruebasCU10Test` | `cancelarRechazaMedicoVacio()` | CP-CU10-22 |
+| servidor | `PruebaServicePruebasCU10Test` | `cancelarRechazaSolicitudInexistente()` | CP-CU10-23 |
+| servidor | `PruebaServicePruebasCU10Test` | `cancelarRechazaMotivoVacio()` | CP-CU10-24 |
+| servidor | `PruebaServicePruebasCU10Test` | `cancelarRechazaMotivoDemasiadoLargo()` | CP-CU10-25 |
+| servidor | `PruebaServicePruebasCU10Test` | `siFallaSolicitudSeBorraPrueba()` | Compl. (RN-07, DEC-076) |
+| servidor | `PruebaServicePruebasCU10Test` | `anadirIncidenciaAPruebaDelMedico()` | CP-CU10-06 |
+| servidor | `PruebaServicePruebasCU10Test` | `incidenciaRechazaMedicoVacio()` | CP-CU10-26 |
+| servidor | `PruebaServicePruebasCU10Test` | `incidenciaRechazaPruebaNoEncontrada()` | CP-CU10-27 |
+| servidor | `PruebaServicePruebasCU10Test` | `incidenciaRechazaTipoNulo()` | CP-CU10-28 |
+| servidor | `PruebaServicePruebasCU10Test` | `pendientesDelMedicoOrdenadasPorCita()` | CP-CU10-08 |
+| servidor | `PruebaServicePruebasCU10Test` | `pendientesExigeMedico()` | CP-CU10-31 |
+| servidor | `PruebaServicePruebasCU10Test` | `buscarPruebasConFiltros()` | CP-CU10-09 |
+| servidor | `PruebaServicePruebasCU10Test` | `buscarPruebasConFiltroNoValido()` | CP-CU10-33 |
+| servidor | `PruebaServicePruebasCU10Test` | `consultarPruebaNoEncontrada()` | Compl. |
+| servidor | `PruebaServicePruebasCU10Test` | `consultarPruebaNoPermitida()` | Compl. |
+| servidor | `PruebaServicePruebasCU10Test` | `consultarPruebaMedicoVacio()` | Compl. |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `listarPendientes()` | CP-CU10-08 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `registrarPruebaConIncidencias()` | CP-CU10-01 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `registrarPruebaSinIncidenciasNiObservaciones()` | CP-CU10-01 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `registrarPruebaConPeticionesMalFormadas()` | Compl. (protocolo) |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `cancelarPrueba()` | CP-CU10-04 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `anadirIncidencia()` | CP-CU10-06 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `buscarPruebas()` | CP-CU10-09 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `obtenerPrueba()` | Compl. |
+| servidor | `OperacionesPruebasPruebasCU10Test` | `erroresDelServicioSeConviertenEnRespuestas()` | Compl. |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `listarPendientes()` | CP-CU10-08 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `listarPendientesSinConexion()` | Compl. (sin conexión) |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionCorrecta()` | CP-CU10-01 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionFechaVacia()` | CP-CU10-17 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionFechaNula()` | CP-CU10-17 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionFechaFutura()` | CP-CU10-16 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionObservacionesDemasiadoLargas()` | CP-CU10-18 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarRealizacionIncidenciaDescripcionVacia()` | CP-CU10-20 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `erroresDelServicioSolicitudNoEncontrada()` | CP-CU10-12 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `errorPruebaYaExisteIncluyeNumero()` | CP-CU10-14 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `registrarCancelacionCorrecta()` | CP-CU10-04 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `cancelarMotivoVacio()` | CP-CU10-24 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `cancelarMotivoDemasiadoLargo()` | CP-CU10-25 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `anadirIncidenciaCorrecta()` | CP-CU10-06 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `incidenciaTipoNulo()` | CP-CU10-28 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `incidenciaDescripcionVacia()` | CP-CU10-29 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `incidenciaPruebaNoEncontrada()` | CP-CU10-27 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `buscarPruebas()` | CP-CU10-09 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `buscarFiltroHastaAntesQueDesde()` | CP-CU10-33 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `buscarDniInvalido()` | Compl. (DNI no válido, CEI-3) |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `obtenerPrueba()` | Compl. |
+| cliente | `GestorPruebasClientePruebasCU10Test` | `obtenerPruebaNoEncontrada()` | Compl. |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `pendientesOrdenadosYFiltradosPorDni()` | CP-CU10-08 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarRealizacionQuitaSolicitudDePendientes()` | CP-CU10-01 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarRealizacionFechaFutura()` | CP-CU10-16 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarRealizacionFechaNula()` | CP-CU10-17 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarRealizacionSolicitudNoEncontrada()` | CP-CU10-12 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarRealizacionSolicitudNoPermitida()` | CP-CU10-13 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `unaSolicitudSoloTieneUnaPrueba()` | CP-CU10-14 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `registrarCancelacionCancelaPrueba()` | CP-CU10-04 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `anadirIncidencia()` | CP-CU10-06 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | `buscarYObtener()` | CP-CU10-09 |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios (Java puro, sin Mockito ni dependencias externas):** en el cliente, `ServicioFalso` (clase interna) implementa `ServicioPruebas`, guarda lo que recibe y lanza la `ExcepcionServicioPruebas` que pide cada caso. En el servidor, las pruebas usan `EntornoPruebas` con H2 en memoria, CU13 real y versiones simuladas de CU06 y CU12 (`SolicitudesSimuladas` y `PacientesSimulados`) inyectadas en el constructor de `PruebaService`.
+- **Fixtures y determinismo:** `Clock.fixed` para fechas/horas (miércoles 2026-11-26 a las 10:00). No se depende de red ni del orden de ejecución.
+- **Independencia:** no se modifica ningún test del autor ni código de producción; las clases de test son nuevas.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (DEC-060).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```
+mvn clean verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| comun | `ValidadorPruebaPruebasCU10Test` | 18 | 18 | 0 | 0 | 0 | 0.015 |
+| comun | `ProtocoloPruebasPruebasCU10Test` | 7 | 7 | 0 | 0 | 0 | 0.016 |
+| servidor | `PruebaServicePruebasCU10Test` | 27 | 27 | 0 | 0 | 0 | 0.231 |
+| servidor | `OperacionesPruebasPruebasCU10Test` | 9 | 9 | 0 | 0 | 0 | 0.028 |
+| cliente | `GestorPruebasClientePruebasCU10Test` | 22 | 22 | 0 | 0 | 0 | 0.042 |
+| cliente | `ServicioPruebasEnMemoriaPruebasCU10Test` | 10 | 10 | 0 | 0 | 0 | 0.009 |
+| **Total pruebas cruzadas CU10** | — | **93** | **93** | **0** | **0** | **0** | **0.341** |
+| **Build completo** (`mvn clean verify`, todos los tests del proyecto) | — | **844** | **844** | **0** | **0** | **0** | — |
+
+### 4.3 Cobertura de código (JaCoCo)
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas** (BRANCH) por módulo (DEC-033, DEC-060).
+
+Resultado de `mvn clean verify` (todos los tests de cada módulo; el cliente excluye `es.uclm.esi.iso2.cliente.presentacion`):
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| comun | `dominio.ValidadorPrueba` | 35 / 36 | 97.2 % | 100.0 % | 100.0 % | ✅ |
+| comun | `protocolo.ProtocoloPruebas` | 35 / 38 | 92.1 % | 96.0 % | 98.0 % | ✅ |
+| **Resumen módulo** | **comun** | **347 / 361** | **96.1 %** | **98.6 %** | **98.0 %** | ✅ |
+| servidor | `pruebas.PruebaService` | 24 / 24 | 100.0 % | 100.0 % | 100.0 % | ✅ |
+| servidor | `red.OperacionesPruebas` | 12 / 12 | 100.0 % | 100.0 % | 100.0 % | ✅ |
+| **Resumen módulo** | **servidor** | **404 / 428** | **94.4 %** | **95.1 %** | **96.2 %** | ✅ |
+| cliente | `logica.GestorPruebasCliente` | 50 / 60 | 83.3 % | 100.0 % | 97.9 % | ✅ |
+| cliente | `servicio.ServicioPruebasEnMemoria` | 47 / 48 | 97.9 % | 100.0 % | 99.8 % | ✅ |
+| **Resumen módulo** | **cliente (sin presentacion)** | **707 / 741** | **95.4 %** | **99.1 %** | **99.3 %** | ✅ |
+
+Todos los módulos superan el umbral, por lo que no se añadieron casos de caja blanca.
+
+### 4.4 Defectos / No conformidades detectadas
+**Ninguno:** los 93 tests pasaron en verde a la primera, sin tocar código de producción.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
