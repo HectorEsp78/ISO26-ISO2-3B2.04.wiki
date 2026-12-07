@@ -1513,7 +1513,7 @@ Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos,
 - **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
 - **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
 - **Fecha:** 2026-12-07
-- **Rama / PR:** `feature/pruebas-CU01` · PR #NUMERO_DEL_PR · issue #125 · defecto #126
+- **Rama / PR:** `feature/pruebas-CU01` · PR #127 · issue #125 · defecto #126
 
 ---
 
