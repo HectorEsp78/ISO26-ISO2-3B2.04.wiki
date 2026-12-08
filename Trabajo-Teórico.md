@@ -25,3 +25,9 @@
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
 | [Repositorio Problema 3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3) |  |  |
+
+## Entregables del ejercicio teórico (PDF)
+
+- ISO2-2026-GrupoB04-Testing-P1.pdf – (enlace cuando esté)
+- ISO2-2026-GrupoB04-Testing-P2.pdf – (enlace cuando esté)
+- ISO2-2026-GrupoB04-Testing-P3.pdf – (enlace cuando esté)
