@@ -270,3 +270,35 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 ![Mockup CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Mockup.png?raw=true)
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Mockup.puml)
+
+---
+
+## CU22 · Guardar estado de operaciones en curso
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 12 · **Issue:** #133
+
+### Diagrama de clases de diseño
+
+![[Clases de diseño CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Clases.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Clases.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Clases.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Clases.puml)
+
+### Diagramas de secuencia de diseño
+
+**Guardar operación**
+
+![[Secuencia de diseño CU22: guardar](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_guardar.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_guardar.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_guardar.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_guardar.puml)
+
+**Confirmar operación**
+
+![[Secuencia de diseño CU22: confirmar](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_confirmar.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_confirmar.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_confirmar.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Diseno_Secuencia_confirmar.puml)
+
+### Mockup de la pantalla
+
+![[Mockup CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.puml)
