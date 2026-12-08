@@ -9,5 +9,6 @@
 | 5 | 17/11/2026 | Planificación de la implementación y revisión de la documentación | [Acta 05](Acta-5) |
 | 6 | 24/11/2026 | Reorganización de la planificación y reparto de casos de uso | [Acta 06](Acta-6) |
 | 7 | 01/12/2026 | Seguimiento del bloque 1, documentación UML y reparto de pruebas | [Acta 07](Acta-7) |
+| 8 | 08/12/2026 | Revisión Técnica, Versionado y Pruebas Cruzadas | [Acta 08](Acta-8) |
 
 [← Volver al inicio](Home)
