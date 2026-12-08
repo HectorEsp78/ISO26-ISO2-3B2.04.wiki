@@ -24,7 +24,7 @@
 ## Problema 3
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3) |  |  |
+| [Repositorio Problema 3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3) | [Casos de prueba P3 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3/blob/develop/ISO2-2026-GrupoB04-Testing-P3.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3/blob/develop/pairwise_completo_riego.csv) |  |
 
 ## Entregables del ejercicio teórico (PDF)
 
