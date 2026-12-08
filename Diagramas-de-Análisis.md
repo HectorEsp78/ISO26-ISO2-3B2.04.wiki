@@ -201,3 +201,24 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 ![Secuencia de análisis CU08](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Secuencia.png?raw=true)
 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU08/CU08_Analisis_Secuencia.puml)
+
+
+---
+
+## CU22 · Guardar estado de operaciones en curso
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 12 · **Issue:** #133
+
+### Diagrama de clases de análisis (BCE)
+
+![[Clases de análisis CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Clases.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Clases.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Clases.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Guardar, recuperar y confirmar una operación en curso**
+
+![[Secuencia de análisis CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.png?raw=true)
+
+[[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.puml)
