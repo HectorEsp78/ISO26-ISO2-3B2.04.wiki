@@ -27,5 +27,4 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 | [Diagramas de diseño](Diagramas-de-Diseño) | Diagramas de clases y de secuencia de diseño y mockups de cada caso de uso |
 | [Informes de pruebas](Informes-de-pruebas) | Casos de prueba, tests e informes de JaCoCo y Surefire de cada caso de uso |
 | [Trabajo teórico](Trabajo-Teórico) | Parejas, reparto y entregables de los problemas de testing |
-| [Parte Testing](Parte-Testing) | Repositorios y entregables de la parte de testing (ET.02) |
 | [Autoevaluación y experiencia](Autoevaluación-y-Experiencia) | Valoración personal de cada integrante |
