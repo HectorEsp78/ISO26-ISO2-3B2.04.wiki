@@ -14,9 +14,9 @@ Segundo trabajo teórico y segunda parte de las prácticas (ET.02).
 
 | Problema | Paso 1 (implementación) | Paso 2 (casos de prueba, PDF) | Paso 3 (JUnit + Jacoco/Surefire) |
 |---|---|---|---|
-| P1 – Aparcamiento | Carla y Óscar | … | … |
-| P2 – Becas | Héctor y Pablo | … | Carla y Óscar |
-| P3 – Riego | Alberto y Álvaro | Óscar y Carla | … |
+| P1 – Aparcamiento | Carla y Óscar | Héctor y Pablo | Alberto y Álvaro |
+| P2 – Becas | Héctor y Pablo | Alberto y Álvaro | Carla y Óscar |
+| P3 – Riego | Alberto y Álvaro | Carla y Óscar | Héctor y Pablo |
 
 ## Entregables del ejercicio teórico (PDF)
 
