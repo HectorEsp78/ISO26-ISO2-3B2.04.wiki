@@ -16,7 +16,6 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 |---|---|
 | [Equipo y roles](Equipo-y-roles) | Quién es quién y quién coordina |
 | [Actas](Actas-de-reuniones) | Una por reunión, con decisiones y compromisos |
-| [Documentos de planificación](Documentos-de-planificación) | Requisitos, casos de uso, PUD, decisiones, gestión de la configuración y gestión de la calidad (PDF) |
 | [Planificación](Planificación) | Planificación vigente (PUD v2.0): reparto, iteraciones, costes y calendario |
 | [Requisitos y casos de uso](Requisitos-y-Casos-de-Uso) | Requisitos funcionales y casos de uso priorizados |
 | [Decisiones](Decisions) | Registro de decisiones del proyecto |
