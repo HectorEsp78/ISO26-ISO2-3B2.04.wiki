@@ -20,6 +20,7 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 | [Requisitos y casos de uso](Requisitos-y-Casos-de-Uso) | Requisitos funcionales y casos de uso priorizados |
 | [Decisiones](Decisions) | Registro de decisiones del proyecto |
 | [Gestión de la calidad](Gestión-de-calidad) | Requisitos de calidad y cómo se miden |
+| [Gestión de la configuración](Gestión-de-la-configuración) | Plan de gestión de la configuración |
 | [Tecnologías utilizadas](Tecnologías-utilizadas) | Cliente JavaFX, servidor Java, MySQL, Maven, JUnit, GitHub y demás herramientas |
 | [Especificación de los Casos de Uso](Especificación-de-los-Casos-de-Uso) | Especificación detallada de cada caso de uso: precondiciones, postcondiciones, flujos, datos y reglas, y criterios de aceptación |
 | [Diagramas de análisis](Diagramas-de-Análisis) | Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso |
