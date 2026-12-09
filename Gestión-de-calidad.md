@@ -18,6 +18,7 @@ Los requisitos de calidad que nos corresponden son RF22, RF23 y RF24, que se cor
 
 ## Cómo verificamos cada requisito de calidad
 Resumen del apartado 3.4 del plan (versión 2.0). Las pruebas son JUnit 5, se ejecutan con `mvn verify` y las lanza la integración continua (check **build**) en cada pull request.
+
 | Requisito | Cómo lo verificamos | Se cumple si |
 | :--- | :--- | :--- |
 | RF22 · Fiabilidad (CU22) | Pruebas de integración que interrumpen una operación compleja a mitad (excepción simulada, cierre de la conexión, parada del servidor) y comprueban en la base de datos que se deshace entera o se puede recuperar | 100 % de interrupciones sin datos a medias |
@@ -28,6 +29,7 @@ Resumen del apartado 3.4 del plan (versión 2.0). Las pruebas son JUnit 5, se ej
 | Modularidad | Build desde cero en la integración continua y revisión del pull request (el cliente no usa el servidor, sin dependencias nuevas sin DEC) | Build en verde |
 | Cobertura | JaCoCo (`jacoco:check`) en cada `mvn verify` | ≥ 75 % de ramas por módulo (DEC-060) |
 | Adecuación funcional | Pruebas cruzadas por otro integrante (DEC-052) contra los criterios de aceptación | Informe en «Informes de pruebas» |
+
 Detalle completo, con quién lo hace, cuándo y qué evidencia queda: apartado 3.4 del [Plan de gestión de la calidad](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/planificacion/Plan_de_Gestion_de_la_Calidad.pdf).
 
 [← Volver al inicio](Home)
