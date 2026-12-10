@@ -2526,7 +2526,7 @@ Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor`
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
-
+</details>
 </details>
 
 <details>
