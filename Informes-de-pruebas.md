@@ -1,4 +1,7 @@
-# Informe de pruebas — CU12: Gestionar pacientes
+# Informes de pruebas
+
+<details>
+<summary><strong>Informe de pruebas — CU12: Gestionar pacientes</strong></summary>
 
 - **Caso de uso:** CU12 — Gestionar pacientes (RF12)
 - **Responsable de las pruebas:** Álvaro Braojos Martín (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Héctor Espinosa Navarro.
@@ -285,7 +288,10 @@ Las 2 ramas sin cubrir de `PacienteService` son los casos en que `dao.actualizar
 ### 4.4 Defectos / No conformidades detectadas
 - Ninguno: los 67 casos aprobados pasaron en verde a la primera, sin tocar código de producción.
 
-# Informe de pruebas — CU13: Gestionar citas médicas
+</details>
+
+<details>
+<summary><strong>Informe de pruebas — CU13: Gestionar citas médicas</strong></summary>
 
 - **Caso de uso:** CU13 — Gestionar citas médicas (RF13)
 - **Responsable de las pruebas:** Héctor Espinosa Navarro (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Álvaro Braojos Martín.
@@ -686,7 +692,10 @@ Las 3 ramas de `GestorCitasCliente` que no cubre nadie son esa misma búsqueda s
 - **Surefire:** `servidor/target/surefire-reports/` y `cliente/target/surefire-reports/` (`TEST-*PruebasCU13Test.xml`)
 - **JaCoCo:** `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
 
-# Informe de pruebas — CU09: Gestionar informes
+</details>
+
+<details>
+<summary><strong>Informe de pruebas — CU09: Gestionar informes</strong></summary>
 
 - **Caso de uso:** CU09 — Gestionar informes (`RF09`)
 - **Responsable de las pruebas:** Óscar Carrasco Ramírez. Implementación del CU09: Carla Dacuña Fernández (DEC-052, DEC-096).
@@ -952,8 +961,10 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
   - *Esperado vs. obtenido:* al subir una imagen a una prueba no realizada (`realizada = false`) se esperaba `ExcepcionInformes(PRUEBA_NO_REALIZADA)`, pero `subirImagen` no comprobaba `prueba.realizada()` y guardaba la imagen (discrepando de `InformeService.adjuntarImagen`).
   - *Estado:* **Corregido y verificado** en verde tras aprobación del responsable.
 
+</details>
 
-# Informe de pruebas — CU06: Solicitar prueba diagnóstica
+<details>
+<summary><strong>Informe de pruebas — CU06: Solicitar prueba diagnóstica</strong></summary>
 
 - **Caso de uso:** CU06 — Solicitar prueba diagnóstica (implementación de Pablo Pardo Sánchez; pruebas de Alberto Calvo De Mora Riballo, DEC-096)
 - **Módulos probados:** `comun`, `servidor`, `cliente` (sin la capa `presentacion`)
@@ -1120,16 +1131,18 @@ Todos los módulos superan el umbral, por lo que no se añadieron casos de caja 
 - **Surefire:** `<modulo>/target/reports/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
+</details>
 
-# Informe de pruebas — CU10: Registrar realización de prueba
+<details>
+<summary><strong>Informe de pruebas — CU10: Registrar realización de prueba</strong></summary>
 
-**Caso de uso:** CU10 — Registrar realización de prueba (RF10)
-**Responsable de las pruebas:** Pablo Pardo Sánchez (pruebas cruzadas, DEC-052). **Implementación:** Alberto Calvo De Mora Riballo.
-**Módulos probados:** comun, servidor y cliente (sin la capa `presentacion`)
-**Criterio de diseño:** Clases de Equivalencia + Valores Límite + Combinación Each Use (con aislamiento de clases inválidas)
-**Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
-**Fecha:** 2026-12-07
-**Rama / PR:** `feature/pruebas-CU10` · PR #97 · issue #45
+- **Caso de uso:** CU10 — Registrar realización de prueba (RF10)
+- **Responsable de las pruebas:** Pablo Pardo Sánchez (pruebas cruzadas, DEC-052). **Implementación:** Alberto Calvo De Mora Riballo.
+- **Módulos probados:** comun, servidor y cliente (sin la capa `presentacion`)
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite + Combinación Each Use (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+- **Fecha:** 2026-12-07
+- **Rama / PR:** `feature/pruebas-CU10` · PR #97 · issue #45
 
 ---
 
@@ -1409,7 +1422,10 @@ Todos los módulos superan el umbral, por lo que no se añadieron casos de caja 
 - **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html`
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
 
-# Informe de pruebas — CU02: Enviar notificación
+</details>
+
+<details>
+<summary><strong>Informe de pruebas — CU02: Enviar notificación</strong></summary>
 
 - **Caso de uso:** CU02 — Enviar notificación (`RF02`)
 - **Responsable de las pruebas:** Óscar Carrasco Ramírez. Implementación del CU02: Carla Dacuña Fernández (`DEC-052`, `DEC-096`).
@@ -1503,9 +1519,105 @@ Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos,
 | `CP-CU02-16` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` con `inicio == ahora` | `revisarAvisos()` | `AVL-I1` | `0` avisos generados ni enviados |
 | `CP-CU02-17` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` con `inicio == ahora + 48 h + 1 min` | `revisarAvisos()` | `AVL-I2` | `0` avisos generados ni enviados |
 | `CP-CU02-18` | `NotificacionService.revisarAvisos` | Cita `CANCELADA` y cita `REALIZADA` dentro de 24 h | `revisarAvisos()` | `CEI-6` (CA-05) | `0` avisos generados ni enviados |
-| `CP-CU02-19` | `NotificacionService.revisarAvisos` + `PlantillasNotificacion` | Cita `PROGRAMADA` en 12 h con tipo `"No requiere preparación"` (y nulo/vacío
+| `CP-CU02-19` | `NotificacionService.revisarAvisos` + `PlantillasNotificacion` | Cita `PROGRAMADA` en 12 h con tipo `"No requiere preparación"` (y nulo/vacío) | `revisarAvisos()` | `CEI-7` (FA-06, `DEC-105`) | Solo genera `RECORDATORIO_CITA`, nunca `PREPARACION_PRUEBA` |
+| `CP-CU02-20` | `NotificacionService.revisarAvisos` | Cita `PROGRAMADA` en 12 h cuyo tipo no existe en `ICatalogoPruebas` | `revisarAvisos()` | `CEI-8` | Genera `RECORDATORIO_CITA` con `"su prueba"` sin lanzar excepción |
+| `CP-CU02-21` | `NotificacionService.revisarAvisos` | Cita en 12 h de paciente dado de baja / inexistente | `revisarAvisos()` | `CEI-9` (RN-01, CA-06) | `0` avisos para esa cita y continúa procesando otras citas |
+| `CP-CU02-22` | `NotificacionService.revisarAvisos` | Notificación `PENDIENTE` con `intentos = 3` (`MAX_INTENTOS`) | `revisarAvisos()` | `AVL-I3` (RN-06, CA-09) | No vuelve a intentar el envío (`0` llamadas al canal) |
+| `CP-CU02-23` | `NotificacionService.revisarAvisos` | Notificación `PENDIENTE` cuya cita fue cancelada o ya empezó | `revisarAvisos()` | `CEI-10` (FA-05) | No reintenta el envío (`0` llamadas al canal) |
+| `CP-CU02-24` | `NotificacionService.revisarAvisos` | Dos ejecuciones seguidas de `revisarAvisos()` sobre la misma cita | 2.ª llamada a `revisarAvisos()` | `CEI-11` (RN-03, FA-02) | `0` avisos nuevos ni reenvíos en la 2.ª revisión |
+| `CP-CU02-25` | `NotificacionService.listarNotificaciones` / `abrir` / `GestorCliente` | — | `dni = null` / `""` / `"   "` | `CEI-12` | `CAMPO_OBLIGATORIO` (`dni`) sin llamar al servicio en cliente |
+| `CP-CU02-26` | `NotificacionService.abrirNotificacion` / `EnMemoria.abrir` | No existe notificación `999` | `dni = "12345678Z"`, `id = 999` | `CEI-13` (FA-08) | `NOTIFICACION_NO_ENCONTRADA` |
+| `CP-CU02-27` | `NotificacionService.abrirNotificacion` / `EnMemoria.abrir` | Notificación pertenece a `X1234567L` | `dni = "12345678Z"`, `id` ajeno | `CEI-14` (RN-07, FA-08) | `NOTIFICACION_NO_ENCONTRADA` (sin revelar existencia) |
+| `CP-CU02-28` | `GestorNotificacionesCliente` + `ServicioNotificacionesSocket` | Puerto cerrado / sin servidor | `listar()` y `abrir(1)` | `CEI-15` (FA-09) | `SIN_CONEXION` (`sinConexion == true`) |
+| `CP-CU02-29` | `OperacionesNotificaciones` + `ServicioNotificacionesSocket` | — | `LISTAR_NOTIFICACIONES` sin/con exceso de args; respuesta `"HOLA"` o `"OK;1;2"` | `CEI-16` (`DEC-106`) | `PETICION_NO_VALIDA` en servidor; `RESPUESTA_NO_VALIDA` en cliente |
 
-# Informe de pruebas — CU01: Gestionar citas del paciente
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU02-01..08`, `11..27`, `29` | `servidor` | `NotificacionServicePruebasCU02Test` | `cp01AvisarInformeDisponibleNominal()` .. `cp29OperacionesProtocoloArgumentosIncorrectos()` | [`NotificacionServicePruebasCU02Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/notificaciones/NotificacionServicePruebasCU02Test.java) |
+| `CP-CU02-09..10`, `25..29` | `cliente` | `GestorNotificacionesClientePruebasCU02Test` | `cp09ListarSinNotificaciones()`, `cp10ListarAbrirYFormatearEnMemoria()`, `cp25ClienteSinDni(...)`, `cp26Y27AbrirInexistenteOAjenaEnMemoria()`, `cp28SinConexionPorSocket()`, `cp29RespuestaMalFormadaPorSocket()` | [`GestorNotificacionesClientePruebasCU02Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorNotificacionesClientePruebasCU02Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios (Java puro, sin Mockito ni dependencias externas):** `BaseDatosNotificaciones.CanalDePrueba` (`ICanalNotificacion` con contador de llamadas y fallos programables), `BaseDatosNotificaciones.PACIENTES` (`ComprobacionPaciente`), stubs anónimos de `ICatalogoPruebas` y `ServicioNotificaciones`, y `ServerSocket(0)` en hilo demonio para `ServicioNotificacionesSocket`.
+- **Fixtures y determinismo:** H2 en memoria en modo MySQL ejecutando `01_esquema.sql` (`BaseDatosNotificaciones.nueva()`, `DEC-093`), `Clock.fixed(...)` para controlar las ventanas de 24 h y 48 h con exactitud de minutos, y `@ParameterizedTest` con `@NullAndEmptySource` para las validaciones de DNI obligatorio.
+- **Exclusiones:** Capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn -o org.apache.maven.plugins:maven-surefire-report-plugin:3.6.1:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire — CU02)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `NotificacionTest` | 3 | 3 | 0 | 0 | 0 | 0.022 |
+| `comun` | `ProtocoloNotificacionesTest` | 7 | 7 | 0 | 0 | 0 | 0.037 |
+| `servidor` | `CanalNotificacionSimuladoTest` | 1 | 1 | 0 | 0 | 0 | 0.008 |
+| `servidor` | `NotificacionDAOTest` | 10 | 10 | 0 | 0 | 0 | 0.118 |
+| `servidor` | `NotificacionServicePruebasCU02Test` | 30 | 30 | 0 | 0 | 0 | 0.405 |
+| `servidor` | `NotificacionServiceTest` | 34 | 34 | 0 | 0 | 0 | 0.351 |
+| `servidor` | `PlanificadorAvisosTest` | 3 | 3 | 0 | 0 | 0 | 0.218 |
+| `servidor` | `PlantillasNotificacionTest` | 4 | 4 | 0 | 0 | 0 | 0.004 |
+| `servidor` | `OperacionesNotificacionesTest` | 8 | 8 | 0 | 0 | 0 | 0.015 |
+| `servidor` | `ServidorNotificacionesTest` | 1 | 1 | 0 | 0 | 0 | 0.024 |
+| `cliente` | `FormatosNotificacionesTest` | 4 | 4 | 0 | 0 | 0 | 0.046 |
+| `cliente` | `GestorNotificacionesClientePruebasCU02Test` | 8 | 8 | 0 | 0 | 0 | 0.070 |
+| `cliente` | `GestorNotificacionesClienteTest` | 7 | 7 | 0 | 0 | 0 | 0.015 |
+| `cliente` | `FabricaServicioNotificacionesTest` | 5 | 5 | 0 | 0 | 0 | 0.012 |
+| `cliente` | `ServicioNotificacionesEnMemoriaTest` | 4 | 4 | 0 | 0 | 0 | 0.014 |
+| `cliente` | `ServicioNotificacionesSocketTest` | 5 | 5 | 0 | 0 | 0 | 0.029 |
+| **Total CU02** | **16 clases** | **134** | **134** | **0** | **0** | **0** | **1.388** |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.Notificacion` | `6 / 6` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.TipoNotificacion` / `EstadoNotificacion` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `protocolo.ProtocoloNotificaciones` | `15 / 16` | `93.8 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`413 / 471`** | **`87.7 %`** | **`90.9 %`** | **`90.6 %`** | ✅ |
+| `servidor` | `notificaciones.NotificacionService` | `44 / 48` | `91.7 %` | `96.1 %` | `96.1 %` | ✅ |
+| `servidor` | `notificaciones.NotificacionDAO` | `8 / 16` | `50.0 %` | `89.3 %` | `89.8 %` | ℹ️ |
+| `servidor` | `notificaciones.PlantillasNotificacion` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `notificaciones.PlanificadorAvisos` | `6 / 6` | `100.0 %` | `93.9 %` | `97.2 %` | ✅ |
+| `servidor` | `red.OperacionesNotificaciones` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `notificaciones.NotificacionException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `notificaciones.CanalNotificacionSimulado` / `informes.NotificadorSimulado` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`521 / 564`** | **`92.4 %`** | **`95.1 %`** | **`96.2 %`** | ✅ |
+| `cliente` | `logica.GestorNotificacionesCliente` | `15 / 16` | `93.8 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.MensajesNotificaciones` | `18 / 18` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.FormatosNotificaciones` | `10 / 10` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.ResultadoNotificaciones` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioNotificacionesEnMemoria` | `10 / 10` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioNotificacionesSocket` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.FabricaServicioNotificaciones` | `12 / 12` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ExcepcionNotificaciones` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente` *(sin `presentacion`)*** | **`1045 / 1275`** | **`82.0 %`** | **`85.3 %`** | **`86.4 %`** | ✅ |
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno detectado — todos los casos aprobados (`CP-CU02-01` a `CP-CU02-29`) pasaron en verde.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+</details>
+
+<details>
+<summary><strong>Informe de pruebas — CU01: Gestionar citas del paciente</strong></summary>
 
 - **Caso de uso:** CU01 — Gestionar citas del paciente (`RF01`)
 - **Responsable de las pruebas:** Carla Dacuña Fernández (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación del CU01: Óscar Carrasco Ramírez.
@@ -1972,8 +2084,10 @@ Observación de uso, no es un defecto: el campo de hora del diálogo de cambio e
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
+</details>
 
-# Informe de pruebas — CU03: Consultar historial de pruebas
+<details>
+<summary><strong>Informe de pruebas — CU03: Consultar historial de pruebas</strong></summary>
  
 - **Caso de uso:** CU03 — Consultar historial de pruebas (RF03, actor: Paciente). Responsable de CU03: Álvaro Braojos Martín
 - **Pruebas cruzadas (DEC-052) realizadas por:** Alberto Calvo de Mora Riballo
@@ -2168,119 +2282,119 @@ Se aplica Each Use mínimo sobre las clases y límites válidos (máximo de valo
  
 | ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
 | :--- | :--- | :--- | :--- | :--- |
-| `CP-CU03-01` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNominal()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-02` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieX()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-03` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieY()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-04` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieZ()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-05` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniConEspaciosYMinusculas()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-06` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoAbierto()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-07` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoDeUnDia()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-08` | `servidor` | `HistorialServicePruebasCU03Test` | `historialCompleto()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-09` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeIncluyeLaPruebaDeLasCeroHoras()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-10` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaIncluyeLaPruebaDeLasVeintitresCincuentaYNueve()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-11` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoDeUnSoloDia()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-12` | `servidor` | `HistorialServicePruebasCU03Test` | `estadoDelInforme()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-13` | `servidor` | `HistorialServicePruebasCU03Test` | `dniNormalizado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-14` | `servidor` | `HistorialServicePruebasCU03Test` | `pacienteSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-15` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-16` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeFinalizado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-17` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeEnBorrador()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-18` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleSinInforme()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-19` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarCorrecta()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-20` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarSinFechas()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-21` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConIdConEspacios()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-22` | `servidor` | `ServidorHistorialPruebasCU03Test` | `historialYDetallePorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
-| `CP-CU03-23` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `historialIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-24` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `textosConSeparadores()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-25` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-26` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `peticionesConNulos()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-27` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaValida()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-28` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-29` | `cliente` | `FormatosHistorialPruebasCU03Test` | `sinFecha()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-30` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniNormalizado()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-31` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `conFechas()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-32` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `listaVacia()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-33` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleConInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-34` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleSinInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-35` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `consultarYObtener()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
-| `CP-CU03-36` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `configuracionValida()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
-| `CP-CU03-37` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `datosDeEjemplo()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
-| `CP-CU03-38` | `cliente` | `FormatosHistorialPruebasCU03Test` | `formatosDePantalla()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-38` | `cliente` | `MensajesYFormatosHistorialPruebasCU03Test` | `etiquetasYMensajes()` | [`MensajesYFormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/MensajesYFormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-39` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniVacio()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-40` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniEnBlanco()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-41` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNulo()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-42` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-43` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSieteDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-44` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNueveDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-45` | `comun` | `ValidadorHistorialPruebasCU03Test` | `niePrefijoW()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-46` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-47` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniCaracterNoPermitido()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-48` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSinLetra()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-49` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoInvertido()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
-| `CP-CU03-50` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoNumerico()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-51` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNegativo()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-52` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoCuadra()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-53` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `booleanoNoValido()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-54` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `fechaHoraNoValida()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-55` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleConNumeroDeCamposIncorrecto()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
-| `CP-CU03-56` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniVacio()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-57` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-58` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-59` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-60` | `servidor` | `HistorialServicePruebasCU03Test` | `historialRangoInvertido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-61` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeExcluyeLoDelDiaAnterior()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-62` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaExcluyeLoDelDiaSiguiente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-63` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSinCanceladas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-64` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSoloDelPaciente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-65` | `servidor` | `HistorialServicePruebasCU03Test` | `noRegistradoConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-66` | `servidor` | `HistorialServicePruebasCU03Test` | `deBajaConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-67` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleInexistente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-68` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdCero()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-69` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdNegativo()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-70` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDeOtroPaciente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-71` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDePruebaCancelada()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-72` | `servidor` | `HistorialServicePruebasCU03Test` | `lasTresCausasSeVenIgual()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-73` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-74` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-75` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniVacio()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-76` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
-| `CP-CU03-77` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `desdeNoIso()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-78` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `hastaImposible()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-79` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConDosArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-80` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConCuatroArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-81` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConArgumentosIncorrectos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-82` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idVacio()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-83` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idNoNumerico()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-84` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idDesbordado()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-85` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `errorDelServicio()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
-| `CP-CU03-86` | `servidor` | `ServidorHistorialPruebasCU03Test` | `detalleAjenoPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
-| `CP-CU03-87` | `servidor` | `ServidorHistorialPruebasCU03Test` | `pacienteDeBajaPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
-| `CP-CU03-88` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaIso()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-89` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaSinCeros()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-90` | `cliente` | `FormatosHistorialPruebasCU03Test` | `febreroNoBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-91` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia31DeAbril()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-92` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia0()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-93` | `cliente` | `FormatosHistorialPruebasCU03Test` | `mes13()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-94` | `cliente` | `FormatosHistorialPruebasCU03Test` | `textoLibre()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
-| `CP-CU03-95` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniVacio()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-96` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniLetraErronea()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-97` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `desdeNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-98` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `hastaImposible()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-99` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `rangoInvertido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-100` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `variosErrores()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-101` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pacienteNoEncontradoYDeBaja()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-102` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `sinConexionAlConsultar()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-103` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `errorDelServicio()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-104` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pruebaNoEncontrada()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-105` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerDniNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-106` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerSinConexion()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
-| `CP-CU03-107` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestaDeError()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
-| `CP-CU03-108` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestasMalFormadas()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
-| `CP-CU03-109` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `sinConexion()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
-| `CP-CU03-110` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertosFueraDeRango()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
-| `CP-CU03-111` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertoYModoNoValidos()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
-| `CP-CU03-112` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `errores()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
+| `CP-CU03-01` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNominal()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-02` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieX()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-03` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieY()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-04` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieZ()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-05` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniConEspaciosYMinusculas()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-06` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoAbierto()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-07` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoDeUnDia()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-08` | `servidor` | `HistorialServicePruebasCU03Test` | `historialCompleto()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-09` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeIncluyeLaPruebaDeLasCeroHoras()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-10` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaIncluyeLaPruebaDeLasVeintitresCincuentaYNueve()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-11` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoDeUnSoloDia()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-12` | `servidor` | `HistorialServicePruebasCU03Test` | `estadoDelInforme()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-13` | `servidor` | `HistorialServicePruebasCU03Test` | `dniNormalizado()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-14` | `servidor` | `HistorialServicePruebasCU03Test` | `pacienteSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-15` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-16` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeFinalizado()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-17` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeEnBorrador()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-18` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleSinInforme()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-19` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarCorrecta()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-20` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarSinFechas()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-21` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConIdConEspacios()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-22` | `servidor` | `ServidorHistorialPruebasCU03Test` | `historialYDetallePorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-23` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `historialIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-24` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `textosConSeparadores()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-25` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-26` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `peticionesConNulos()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-27` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaValida()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-28` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-29` | `cliente` | `FormatosHistorialPruebasCU03Test` | `sinFecha()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-30` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniNormalizado()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-31` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `conFechas()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-32` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `listaVacia()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-33` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleConInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-34` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleSinInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-35` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `consultarYObtener()` | [`ServicioHistorialSocketPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-36` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `configuracionValida()` | [`FabricaServicioHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-37` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `datosDeEjemplo()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
+| `CP-CU03-38` | `cliente` | `FormatosHistorialPruebasCU03Test` | `formatosDePantalla()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-38` | `cliente` | `MensajesYFormatosHistorialPruebasCU03Test` | `etiquetasYMensajes()` | [`MensajesYFormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/MensajesYFormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-39` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniVacio()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-40` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniEnBlanco()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-41` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNulo()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-42` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-43` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSieteDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-44` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNueveDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-45` | `comun` | `ValidadorHistorialPruebasCU03Test` | `niePrefijoW()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-46` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-47` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniCaracterNoPermitido()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-48` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSinLetra()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-49` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoInvertido()` | [`ValidadorHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-50` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoNumerico()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-51` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNegativo()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-52` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoCuadra()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-53` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `booleanoNoValido()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-54` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `fechaHoraNoValida()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-55` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleConNumeroDeCamposIncorrecto()` | [`ProtocoloHistorialPruebasCU03Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-56` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniVacio()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-57` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-58` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-59` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-60` | `servidor` | `HistorialServicePruebasCU03Test` | `historialRangoInvertido()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-61` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeExcluyeLoDelDiaAnterior()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-62` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaExcluyeLoDelDiaSiguiente()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-63` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSinCanceladas()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-64` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSoloDelPaciente()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-65` | `servidor` | `HistorialServicePruebasCU03Test` | `noRegistradoConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-66` | `servidor` | `HistorialServicePruebasCU03Test` | `deBajaConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-67` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleInexistente()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-68` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdCero()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-69` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdNegativo()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-70` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDeOtroPaciente()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-71` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDePruebaCancelada()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-72` | `servidor` | `HistorialServicePruebasCU03Test` | `lasTresCausasSeVenIgual()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-73` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-74` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-75` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniVacio()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-76` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-77` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `desdeNoIso()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-78` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `hastaImposible()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-79` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConDosArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-80` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConCuatroArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-81` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConArgumentosIncorrectos()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-82` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idVacio()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-83` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idNoNumerico()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-84` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idDesbordado()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-85` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `errorDelServicio()` | [`OperacionesHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-86` | `servidor` | `ServidorHistorialPruebasCU03Test` | `detalleAjenoPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-87` | `servidor` | `ServidorHistorialPruebasCU03Test` | `pacienteDeBajaPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-88` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaIso()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-89` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaSinCeros()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-90` | `cliente` | `FormatosHistorialPruebasCU03Test` | `febreroNoBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-91` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia31DeAbril()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-92` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia0()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-93` | `cliente` | `FormatosHistorialPruebasCU03Test` | `mes13()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-94` | `cliente` | `FormatosHistorialPruebasCU03Test` | `textoLibre()` | [`FormatosHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-95` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniVacio()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-96` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniLetraErronea()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-97` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `desdeNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-98` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `hastaImposible()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-99` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `rangoInvertido()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-100` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `variosErrores()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-101` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pacienteNoEncontradoYDeBaja()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-102` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `sinConexionAlConsultar()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-103` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `errorDelServicio()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-104` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pruebaNoEncontrada()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-105` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerDniNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-106` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerSinConexion()` | [`GestorHistorialClientePruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-107` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestaDeError()` | [`ServicioHistorialSocketPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-108` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestasMalFormadas()` | [`ServicioHistorialSocketPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-109` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `sinConexion()` | [`ServicioHistorialSocketPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-110` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertosFueraDeRango()` | [`FabricaServicioHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-111` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertoYModoNoValidos()` | [`FabricaServicioHistorialPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-112` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `errores()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
  
 ### 3.2 Dobles de prueba, fixtures y notas de implementación
 - **Dobles / stubs propios (Java puro, sin Mockito ni dependencias nuevas):** servicio anónimo de `IHistorialService` en `OperacionesHistorialPruebasCU03Test`; `DaoEspia extends HistorialDAO` en `HistorialServicePruebasCU03Test`; servicio anónimo de `ServicioHistorial` en `GestorHistorialClientePruebasCU03Test`; servidor falso con `ServerSocket` en `ServicioHistorialSocketPruebasCU03Test`.
@@ -2333,7 +2447,7 @@ Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor`
  
 ### 4.4 Defectos / No conformidades detectadas
  
-**NC-CU03-01 — `HistorialService.consultarHistorial` comprueba el paciente antes de validar el rango de fechas** (issue #<nº del issue de la NC>, a cargo de Álvaro).
+**NC-CU03-01 — `HistorialService.consultarHistorial` comprueba el paciente antes de validar el rango de fechas** (issue `#<nº del issue de la NC>`, a cargo de Álvaro).
  
 - **Casos:** `CP-CU03-65` y `CP-CU03-66` (marcados `@Disabled` para no romper el build; no se ha tocado el código de producción, DEC-052).
 - **Esperado** (especificación, flujo 6.1: el paso 4 valida DNI y fechas antes del paso 5, que comprueba el paciente): con `hasta` anterior a `desde`, respuesta `CAMPO_NO_VALIDO` en `hasta`, sea cual sea el estado del paciente.
@@ -2345,8 +2459,10 @@ Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor`
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
+</details>
 
-# Informe de pruebas — CU15: Administrar listas de espera
+<details>
+<summary><strong>Informe de pruebas — CU15: Administrar listas de espera</strong></summary>
 
 - **Caso de uso:** CU15 — Administrar listas de espera (`RF15`, actor: Personal Administrativo)
 - **Responsable de las pruebas:** Carla Dacuña Fernández (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación del CU15: Óscar Carrasco Ramírez.
@@ -2520,175 +2636,175 @@ Cada fila es un método JUnit 6. Los 49 casos de diseño quedan cubiertos; un te
 
 | ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
 | :--- | :--- | :--- | :--- | :--- |
-| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `desempateYFechaNula()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `normalizacion()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `ordenPrioridadYFifo()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-01` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `prioridadYEstado()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-01` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarOrdenado()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-01` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinFiltrosOrdenado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-01` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarSinFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-01..06` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-02..06` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-02` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-02..06` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarConFiltros()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-02` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorTipo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-03` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-04` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorEstado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-05` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorDniNormalizado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-06` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtrosCombinados()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-07` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarSinResultados()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-07` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinResultados()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-08` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscarDniNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-08` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarDniNoValido()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarErrorDelServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarFiltrosNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-09` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearConTipoInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearYLeer()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-09` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarUrgente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-09` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-09/12` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-10` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPreferente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-11` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarOrdinario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-12` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinPrioridadYObservacionesLimite()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-12` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `observacionesLimiteYVacias()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-12` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPrioridadPorDefectoYObservacionesLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-12` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSinPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-13` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `etiquetas()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-13/14/19` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeCampo()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-13` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinSolicitud()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-13` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSinSolicitud()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-13/14` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSolicitudNoValida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-13/19` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-13..19 y 31..33` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `erroresPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-14` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSolicitudNoValida()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-14` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-14` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-15..18, 24, 26, 27, 45` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesPropios()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-15..18` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-15` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-15/16/17/18` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarErroresDeNegocio()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-16` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteDeBaja()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-18` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `existeActivaPorSolicitud()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarDuplicada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarTrasRetirada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-18` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarDuplicada()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-19` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarObservacionesDemasiadoLargasYVariosErrores()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-19` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarObservacionesDemasiadoLargas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-20` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `cambiarPrioridadConservaFecha()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-20/21` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridad()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-20` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridad()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-20` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-20` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-20/22/23/24/25` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-21` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-22/23/25` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-22` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-23` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoDemasiadoLargo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-24/26/27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-24` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-24` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-25` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadNula()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-25/26` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-26` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarPorIdInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-26/27` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `entradaNoModificable()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `puedeGestionar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-27` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridadNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaNoModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `fechasYCodigos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-28/29` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaAbierta()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosDescuentanCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFranjaNoMultiplo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosIgnoranCitasCanceladas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosSoloFuturos()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-28` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-28/29/30` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-28` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `huecosSoloFuturos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-29` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosUnDiaYVariosDias()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-30/37..42` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeHuecos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaCerrada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFinDeSemana()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-30` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecosVacio()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-31/32/33` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-31` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRecursoInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-31/32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-31/32/33` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-32` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFechasNulas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosFechaVaciaLaResuelveElServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-33` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRangoInvertido()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-34` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `asignada()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHueco()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-34` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarAsignada()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHueco()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCamposObligatoriosYEntrada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-34` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHueco()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-35/36` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoDuracion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-35` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionPorDefecto()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-35` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHuecoSinDuracionYCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-35/36` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoDuracion()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-36` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-37..42` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-37/38/39/40` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoErroresDeCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-37/38/39/40` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoErroresDeCita()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoPacienteDeBajaAntesDeConfirmar()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoSolicitudYaNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-41` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `pacienteDeBajaAntesDeAsignar()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiFallaElDao()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiLaEntradaYaNoEsModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoFallaLaCompensacion()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-43` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `retirada()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
-| `CP-CU15-43` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-43` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarRetirada()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirar()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarMotivoLimites()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-43` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-43/44` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
-| `CP-CU15-44` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarMotivoNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-44` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-44/45` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirarErrores()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-45` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarNoModificable()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-45` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `retirarNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
-| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
-| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `falloInesperadoYOperacionDesconocida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarConFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `numeroDeArgumentosIncorrecto()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `asignacion()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaAsignadaYRetirada()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaIdaYVuelta()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `errores()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `huecos()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `listaDeEntradas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `peticiones()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `respuestasMalFormadas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorDelServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorSinDetalle()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `respuestaNoValida()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-47` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `cicloCompletoPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-48` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajeGeneral()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-48` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `sinConexion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `servidorCierraSinResponder()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `sinServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
-| `CP-CU15-48` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `reinicioConservaLasEntradas()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `configuracionNoValida()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `seleccionaElServicio()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
-| `CP-CU15-49` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogosConError()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
-| `CP-CU15-49` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `datosDeEjemplo()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `desempateYFechaNula()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `normalizacion()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `ordenPrioridadYFifo()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `prioridadYEstado()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarOrdenado()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinFiltrosOrdenado()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarSinFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-01..06` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-02..06` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-02` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-02..06` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarConFiltros()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-02` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorTipo()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-03` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-04` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorEstado()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-05` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorDniNormalizado()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-06` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtrosCombinados()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-07` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarSinResultados()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-07` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinResultados()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-08` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscarDniNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarDniNoValido()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarErrorDelServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarFiltrosNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-09` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearConTipoInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearYLeer()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarUrgente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-09/12` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-10` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPreferente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-11` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarOrdinario()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-12` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinPrioridadYObservacionesLimite()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `observacionesLimiteYVacias()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPrioridadPorDefectoYObservacionesLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSinPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `etiquetas()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13/14/19` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeCampo()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinSolicitud()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-13` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSinSolicitud()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-13/14` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSolicitudNoValida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13/19` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-13..19 y 31..33` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `erroresPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-14` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSolicitudNoValida()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-14` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-14` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-15..18, 24, 26, 27, 45` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesPropios()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-15..18` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-15` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-15/16/17/18` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarErroresDeNegocio()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-16` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteDeBaja()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `existeActivaPorSolicitud()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarDuplicada()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarTrasRetirada()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarDuplicada()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-19` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarObservacionesDemasiadoLargasYVariosErrores()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-19` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarObservacionesDemasiadoLargas()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-20` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `cambiarPrioridadConservaFecha()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-20/21` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridad()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridad()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-20/22/23/24/25` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-21` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-22/23/25` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-22` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-23` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoDemasiadoLargo()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-24/26/27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-24` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-24` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-25` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadNula()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-25/26` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarPorIdInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-26/27` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `entradaNoModificable()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `puedeGestionar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridadNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaNoModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `fechasYCodigos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-28/29` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaAbierta()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosDescuentanCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFranjaNoMultiplo()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosIgnoranCitasCanceladas()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosSoloFuturos()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-28/29/30` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-28` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `huecosSoloFuturos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-29` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosUnDiaYVariosDias()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30/37..42` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeHuecos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaCerrada()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFinDeSemana()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecosVacio()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-31/32/33` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-31` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRecursoInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-31/32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-31/32/33` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-32` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFechasNulas()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosFechaVaciaLaResuelveElServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-33` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRangoInvertido()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `asignada()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHueco()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarAsignada()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHueco()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCamposObligatoriosYEntrada()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHueco()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-35/36` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoDuracion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-35` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionPorDefecto()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-35` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHuecoSinDuracionYCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-35/36` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoDuracion()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-36` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-37..42` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-37/38/39/40` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoErroresDeCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-37/38/39/40` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoErroresDeCita()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoPacienteDeBajaAntesDeConfirmar()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoSolicitudYaNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `pacienteDeBajaAntesDeAsignar()` | [`ServidorListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiFallaElDao()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiLaEntradaYaNoEsModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoFallaLaCompensacion()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `retirada()` | [`EntradaListaEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-43` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarRetirada()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirar()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarMotivoLimites()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-43/44` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-44` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarMotivoNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-44` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-44/45` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirarErrores()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-45` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarNoModificable()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `retirarNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `falloInesperadoYOperacionDesconocida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarConFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `numeroDeArgumentosIncorrecto()` | [`OperacionesListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `asignacion()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaAsignadaYRetirada()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaIdaYVuelta()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `errores()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `huecos()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `listaDeEntradas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `peticiones()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `respuestasMalFormadas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](../blob/develop/comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorDelServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorSinDetalle()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `respuestaNoValida()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-47` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `cicloCompletoPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajeGeneral()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `sinConexion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `servidorCierraSinResponder()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `sinServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-48` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `reinicioConservaLasEntradas()` | [`ServidorListasEsperaPruebasCU15Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `configuracionNoValida()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `seleccionaElServicio()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogosConError()` | [`GestorListasEsperaClientePruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `datosDeEjemplo()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
 
 ### 3.2 Dobles de prueba, fixtures y notas de implementación
 - **Dobles / Stubs propios:** DAO en memoria, pacientes, solicitudes, citas y agendas falsos para `ListaEsperaService`; servicio doble para `OperacionesListasEspera`; servicio doble para `GestorListasEsperaCliente`; servidor falso de un solo uso (`ServerSocket(0)`) para `ServicioListasEsperaSocket`. Todo en Java puro, sin Mockito.
@@ -2774,4 +2890,6 @@ Corrección: se añade la comprobación `idSolicitud <= 0` antes de las demás, 
 ### 4.5 Rutas a los informes HTML generados
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
+</details>
 
