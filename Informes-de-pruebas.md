@@ -2893,3 +2893,356 @@ Corrección: se añade la comprobación `idSolicitud <= 0` antes de las demás, 
 
 </details>
 
+<details>
+<summary><strong>Informe de pruebas — CU22: Guardar estado de operaciones en curso</strong></summary>
+
+- **Caso de uso:** CU22 — Guardar estado de operaciones en curso (autor: Alberto)
+- **Probado por:** Álvaro (pruebas cruzadas, DEC-052, reparto del Acta 8)
+- **Módulos probados:** `comun`, `servidor` y `cliente` (el cliente entró en develop con la PR #152).
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+- **Fecha:** 2026-12-10
+
+> **Numeración:** Alberto ya usa `CP-CU22-01` a `CP-CU22-66` en sus pruebas unitarias. Para no mezclarlos, los casos de las pruebas cruzadas empiezan en **`CP-CU22-101`**.
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU22/CU22_Guardar_estado_operaciones.pdf` (flujos 6.1-6.5, FA-01..09, RN-01..10, CA-01..13)
+- Decisiones: DEC-110 a DEC-116, DEC-033, DEC-052, DEC-060
+- Clases bajo prueba: `ValidadorOperacionEnCurso`, `TipoOperacion`, `ProtocoloOperaciones` (comun); `OperacionEnCursoService`, `EjecutorAltaPaciente`, `EjecutorProgramarCita`, `EjecutorReprogramarCitas`, `red.OperacionesEnCurso` (servidor); `GestorOperacionesCliente`, `MensajesOperaciones`, `ServicioOperacionesEnMemoria`, `ServicioOperacionesSocket`, `FabricaServicioOperaciones` (cliente). Las pantallas JavaFX (`presentacion`) se prueban a mano (excluidas de la cobertura, DEC-060).
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `guardar(idUsuario, id, tipo, datos)` (flujos 6.1 y 6.2)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idUsuario` | `CEV-1`: texto normal (`recepcion1`)<br>`CEV-2`: con espacios alrededor (`" recepcion1 "`), se recorta | `AVL-V1`: 1 carácter<br>`AVL-V2`: 20 caracteres | `CEI-1`: nulo<br>`CEI-2`: solo espacios | `AVL-I1`: 21 caracteres |
+| `id` (operación) | `CEV-3`: vacío → crea una nueva<br>`CEV-4`: suya, `EN_CURSO` y sin caducar → la actualiza | `AVL-V3`: guardada hace 23 h 59 min (aún vale) | `CEI-3`: no existe<br>`CEI-4`: de otro usuario<br>`CEI-5`: `CONFIRMADA`<br>`CEI-6`: `DESCARTADA` | `AVL-I2`: guardada hace justo 24 h (caducada) |
+| `tipo` | `CEV-5`: `ALTA_PACIENTE`<br>`CEV-6`: `PROGRAMAR_CITA`<br>`CEV-7`: `REPROGRAMAR_CITAS` | — | `CEI-7`: vacío<br>`CEI-8`: no existe (`ALTA`)<br>`CEI-9`: en minúsculas (`alta_paciente`)<br>`CEI-10`: distinto del guardado al actualizar (RN-08) | — |
+| `datos` | `CEV-8`: un solo dato (operación a medias)<br>`CEV-9`: todos los datos del tipo<br>`CEV-10`: contenido incorrecto (DNI mal escrito, fecha pasada) (RN-03)<br>`CEV-11`: algún dato vacío (no se guarda) | `AVL-V4`: un dato de 2000 caracteres<br>`AVL-V5`: 4000 caracteres en total | `CEI-11`: sin datos<br>`CEI-12`: todos los datos vacíos<br>`CEI-13`: un dato que no es del tipo | `AVL-I3`: un dato de 2001 caracteres<br>`AVL-I4`: 4001 caracteres en total<br>`AVL-I5`: 21 datos |
+
+#### Operaciones: `recuperar`, `listar`, `confirmar`, `descartar` (flujos 6.3-6.5)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos | Clases inválidas (`CEI`) | Límites inválidos |
+| :--- | :--- | :--- | :--- | :--- |
+| Estado de la operación | `CEV-12`: `EN_CURSO` sin caducar<br>`CEV-13`: `CONFIRMADA` o `DESCARTADA` al **recuperar** (se puede ver, RN-09) | `AVL-V3` | `CEI-5`, `CEI-6` al confirmar/descartar (RN-05)<br>`CEI-14`: otra petición la cambió a la vez (FA-08) | `AVL-I2` |
+| Propietario | `CEV-14`: la operación es suya | — | `CEI-3`, `CEI-4` (RN-02: mismo error, no se revela) | — |
+| Filtro `tipo` en `listar` | `CEV-15`: vacío = todos<br>`CEV-16`: un tipo concreto | — | `CEI-8` | — |
+| Resultado de la operación real al confirmar | `CEV-17`: la acepta | `AVL-V6`: texto de 255 caracteres | `CEI-15`: la rechaza (p. ej. `DNI_DUPLICADO`) (RN-06) | `AVL-I6`: texto de 256 caracteres (se recorta a 255) |
+
+#### Ejecutores (al confirmar)
+
+| Variable | Clases válidas | Límites válidos | Clases inválidas | Límites inválidos |
+| :--- | :--- | :--- | :--- | :--- |
+| Lote `citas` (REPROGRAMAR_CITAS) | `CEV-18`: varias líneas correctas<br>`CEV-19`: con huecos vacíos (lo vacío no cambia)<br>`CEV-20`: con líneas en blanco entre medias | `AVL-V7`: una sola línea | `CEI-16`: una cita del lote la rechaza CU13<br>`CEI-17`: línea con 3 partes<br>`CEI-18`: línea con solo el id<br>`CEI-19`: id no numérico o fecha mal escrita<br>`CEI-20`: cita que no existe | `AVL-I7`: lote vacío |
+| Datos de `PROGRAMAR_CITA` | `CEV-21`: correctos, sin duración | — | `CEI-21`: `idRecurso` no numérico<br>`CEI-22`: `inicio` mal escrito<br>`CEI-23`: CU13 la rechaza (`SOLAPE_RECURSO`) | — |
+| Datos de `ALTA_PACIENTE` | `CEV-22`: correctos | — | `CEI-24`: CU12 la rechaza (`DNI_DUPLICADO`) | — |
+
+#### Protocolo y red
+
+| Variable | Clases válidas | Clases inválidas |
+| :--- | :--- | :--- |
+| Valores con caracteres especiales | `CEV-23`: `;`, `\` y saltos de línea en los datos (el lote de citas lleva saltos de línea) | — |
+| Lista | `CEV-24`: con operaciones<br>`CEV-25`: vacía (`OK;0`) | — |
+| Número de argumentos | `CEV-26`: el correcto | `CEI-25`: de más o de menos (`PETICION_NO_VALIDA`) |
+| `id` en la petición | `CEV-27`: número | `CEI-26`: vacío en recuperar (`CAMPO_OBLIGATORIO;id`)<br>`CEI-27`: no numérico (`CAMPO_NO_VALIDO;id`) |
+
+#### Cliente (`GestorOperacionesCliente`, servicios y fábrica)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos | Clases inválidas (`CEI`) | Límites inválidos |
+| :--- | :--- | :--- | :--- | :--- |
+| Usuario del cliente | `CEV-28`: `" recepcion1 "` (se recorta) | `AVL-V2` | `CEI-28`: nulo / vacío → no se llama al servidor | `AVL-I1` |
+| Datos al guardar | `CEV-29`: forma correcta → se envían normalizados | — | `CEI-29`: sin datos → no se llama al servidor<br>`CEI-30`: dato de 2001 caracteres → no se llama | `AVL-I3` |
+| Respuesta del servidor | `CEV-30`: OK (guardar, listar con y sin operaciones, recuperar, confirmar, descartar) | — | `CEI-31`: error de CU22 (`OPERACION_NO_ENCONTRADA`, `_CADUCADA`, `_NO_EN_CURSO`)<br>`CEI-32`: error de CU12/CU13 al confirmar (`DNI_DUPLICADO`, `SOLAPE_RECURSO;citas:2`)<br>`CEI-33`: respuesta mal formada (`RESPUESTA_NO_VALIDA`) | — |
+| Conexión | `CEV-31`: servidor en marcha | — | `CEI-34`: nadie escucha en el puerto / cierra sin responder (FA-07) | — |
+| Configuración (`FabricaServicioOperaciones`) | `CEV-32`: modo `memoria`<br>`CEV-33`: modo `socket` con host y puerto<br>`CEV-34`: sin usuario → `recepcion1` | `AVL-V8`: puerto 1 y 65535 | `CEI-35`: modo desconocido<br>`CEI-36`: puerto no numérico | `AVL-I8`: puerto 0 y 65536 |
+| Confirmar en modo memoria | `CEV-35`: datos imprescindibles rellenos | — | `CEI-37`: falta uno imprescindible (p. ej. `telefono` en un alta) | — |
+
+### 1.3 Reglas de negocio y flujos alternativos cubiertos
+- **RN-01** guardar no ejecuta nada · **RN-02** cada usuario solo ve lo suyo · **RN-03** solo se valida la forma · **RN-04** caducidad de 24 h que se renueva · **RN-05** solo `EN_CURSO` se cambia/confirma/descarta · **RN-06** si la operación real falla no cambia nada · **RN-07** lote todo o nada · **RN-08** no cambia de tipo · **RN-09** no se borra nada
+- **FA-01** a **FA-08** con pruebas automáticas (FA-07 en el cliente). **FA-09** y **CA-11** dependen de la pantalla JavaFX: se prueban a mano (apartado 2.4).
+
+---
+
+## 2. Combinarlos
+
+### 2.1 Casos válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU22-101` | `OperacionEnCursoService.guardar` | — | `recepcion1`, id vacío, `ALTA_PACIENTE`, solo `dni=12345678Z` | `CEV-1`, `CEV-3`, `CEV-5`, `CEV-8`, RN-01 | `EN_CURSO`, caduca a las 24 h; el ejecutor **no** se llama |
+| `CP-CU22-102` | `guardar` | — | 20 caracteres, id vacío, `PROGRAMAR_CITA`, los 5 datos | `AVL-V2`, `CEV-6`, `CEV-9` | `EN_CURSO` con los 5 datos |
+| `CP-CU22-103` | `guardar` | — | `" recepcion1 "`, id vacío, `REPROGRAMAR_CITAS`, lote de 2 líneas | `CEV-2`, `CEV-7` | Se guarda con usuario `recepcion1` (recortado) |
+| `CP-CU22-104` | `guardar` | — | `r` (1 carácter), `ALTA_PACIENTE`, `dni=1234`, `fechaNacimiento=1800-01-01` | `AVL-V1`, `CEV-10`, RN-03 | Se guarda (no se valida el contenido) |
+| `CP-CU22-105` | `guardar` | — | `ALTA_PACIENTE`, `dni=12345678Z`, `nombre="  "` | `CEV-11` | Se guarda solo `dni`; `nombre` no aparece |
+| `CP-CU22-106` | `guardar` | — | `ALTA_PACIENTE`, `direccion` de 2000 caracteres | `AVL-V4` | Se guarda |
+| `CP-CU22-107` | `guardar` | — | `ALTA_PACIENTE`, `nombre` y `apellidos` de 2000 cada uno | `AVL-V5` | Se guarda |
+| `CP-CU22-108` | `guardar` (actualizar) | Suya, `EN_CURSO`, guardada hace 23 h 59 min | mismo id y tipo, datos nuevos | `CEV-4`, `AVL-V3`, RN-04, CA-02 | Mismo id, datos sustituidos, caducidad renovada (+24 h desde ahora); sigue habiendo 1 sola |
+| `CP-CU22-109` | `recuperar` | Suya, `EN_CURSO` | su id | `CEV-12`, `CEV-14`, CA-03 | Devuelve todos sus datos |
+| `CP-CU22-110` | `recuperar` | Suya, `CONFIRMADA` hace más de 24 h | su id | `CEV-13`, RN-09 | Se puede ver, con su resultado |
+| `CP-CU22-111` | `listar` | 3 suyas en curso (guardadas a horas distintas), 1 confirmada, 1 descartada, 1 caducada y 1 de otro usuario | tipo vacío | `CEV-15`, RN-02, RN-04, RN-09 | Solo las 3 en curso, de la más reciente a la más antigua |
+| `CP-CU22-112` | `listar` | Las mismas | `PROGRAMAR_CITA` | `CEV-16` | Solo las de ese tipo |
+| `CP-CU22-113` | `confirmar` | Suya, `EN_CURSO`, ejecutor acepta | su id | `CEV-17`, CA-05 | `CONFIRMADA` con el texto del ejecutor; el ejecutor se llama 1 vez con los datos guardados |
+| `CP-CU22-114` | `confirmar` | Ejecutor devuelve un texto de 256 caracteres | su id | `AVL-V6` / `AVL-I6` | El resultado guardado tiene 255 caracteres |
+| `CP-CU22-115` | `descartar` | Suya, `EN_CURSO` | su id | CA-10 | `DESCARTADA`; ya no sale en la lista |
+| `CP-CU22-116` | `EjecutorReprogramarCitas` | 3 citas existentes | 3 líneas, una con huecos vacíos y una línea en blanco en medio | `CEV-18`, `CEV-19`, `CEV-20` | «3 citas reprogramadas»; lo vacío no cambia |
+| `CP-CU22-117` | `EjecutorReprogramarCitas` | 1 cita | 1 línea | `AVL-V7` | «1 cita reprogramada» |
+| `CP-CU22-118` | `EjecutorProgramarCita` | — | datos correctos sin duración | `CEV-21` | «Cita N programada»; duración nula pasa a CU13 |
+| `CP-CU22-119` | `EjecutorAltaPaciente` | — | 9 datos correctos | `CEV-22` | «Paciente 12345678Z dado de alta» |
+| `CP-CU22-120` | `ProtocoloOperaciones` | — | operación con `;`, `\` y saltos de línea en los datos | `CEV-23` | Petición y respuesta se leen igual al otro lado (ida y vuelta) |
+| `CP-CU22-121` | `ProtocoloOperaciones` / `TipoOperacion.resumir` | — | lista con un alta, una cita y un lote de 3 líneas; y lista vacía | `CEV-24`, `CEV-25` | Resúmenes «12345678Z Ana López», «12345678Z 2026-12-10T09:30», «3 citas»; lista vacía = `OK;0` |
+| `CP-CU22-122` | `red.OperacionesEnCurso` | Servicio real con DAO en memoria | `GUARDAR_OPERACION` y luego `RECUPERAR_OPERACION` por el socket lógico | `CEV-26`, `CEV-27` | `OK;…` con la misma operación |
+
+### 2.2 Casos inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada (resto válidos) | Prueba | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU22-123` | `guardar` | — | usuario nulo | `CEI-1` | `CAMPO_OBLIGATORIO;idUsuario` |
+| `CP-CU22-124` | `guardar` | — | usuario `"   "` | `CEI-2` | `CAMPO_OBLIGATORIO;idUsuario` |
+| `CP-CU22-125` | `guardar` | — | usuario de 21 caracteres | `AVL-I1` | `CAMPO_NO_VALIDO;idUsuario` |
+| `CP-CU22-126` | `guardar` | — | tipo vacío | `CEI-7` | `CAMPO_OBLIGATORIO;tipo` |
+| `CP-CU22-127` | `guardar` | — | tipo `ALTA` | `CEI-8` | `CAMPO_NO_VALIDO;tipo` |
+| `CP-CU22-128` | `guardar` | — | tipo `alta_paciente` | `CEI-9` | `CAMPO_NO_VALIDO;tipo` |
+| `CP-CU22-129` | `guardar` | — | sin datos | `CEI-11`, FA-01 | `CAMPO_OBLIGATORIO;datos` |
+| `CP-CU22-130` | `guardar` | — | todos los datos vacíos | `CEI-12`, FA-01 | `CAMPO_OBLIGATORIO;datos` |
+| `CP-CU22-131` | `guardar` | — | `ALTA_PACIENTE` con dato `citas` | `CEI-13`, FA-01 | `CAMPO_NO_VALIDO;citas` |
+| `CP-CU22-132` | `guardar` | — | un dato de 2001 caracteres | `AVL-I3` | `CAMPO_NO_VALIDO;<ese dato>` |
+| `CP-CU22-133` | `guardar` | — | 4001 caracteres en total | `AVL-I4` | `CAMPO_NO_VALIDO;datos` |
+| `CP-CU22-134` | `ValidadorOperacionEnCurso.validarDatos` | — | 21 datos | `AVL-I5` | `CAMPO_NO_VALIDO;datos` |
+| `CP-CU22-135` | `guardar` (actualizar) | No existe | id 999 | `CEI-3`, FA-02 | `OPERACION_NO_ENCONTRADA` |
+| `CP-CU22-136` | `guardar` (actualizar) | Es de `recepcion2` | su id | `CEI-4`, FA-02, RN-02 | `OPERACION_NO_ENCONTRADA` (no se cambia nada) |
+| `CP-CU22-137` | `guardar` (actualizar) | Guardada hace justo 24 h | su id | `AVL-I2`, FA-03 | `OPERACION_CADUCADA` |
+| `CP-CU22-138` | `guardar` (actualizar) | `CONFIRMADA` | su id | `CEI-5`, FA-04 | `OPERACION_NO_EN_CURSO` |
+| `CP-CU22-139` | `guardar` (actualizar) | `EN_CURSO` de tipo `ALTA_PACIENTE` | tipo `PROGRAMAR_CITA` | `CEI-10`, RN-08 | `CAMPO_NO_VALIDO;tipo` |
+| `CP-CU22-140` | `recuperar` | Guardada hace justo 24 h | su id | `AVL-I2`, RN-04 | `OPERACION_CADUCADA` |
+| `CP-CU22-141` | `recuperar` | Es de otro usuario / no existe | su id / 999 | `CEI-4`, `CEI-3` | `OPERACION_NO_ENCONTRADA` en los dos (mismo error) |
+| `CP-CU22-142` | `listar` | — | tipo `ALTA` | `CEI-8` | `CAMPO_NO_VALIDO;tipo` |
+| `CP-CU22-143` | `confirmar` | Ejecutor rechaza con `DNI_DUPLICADO;dni` | su id | `CEI-15`, FA-05, RN-06 | Mismo error; sigue `EN_CURSO` con sus datos y su caducidad |
+| `CP-CU22-144` | `confirmar` dos veces | Primera vez bien | su id | `CEI-5`, RN-05, CA-07 | La 2.ª: `OPERACION_NO_EN_CURSO`; el ejecutor solo se llamó 1 vez |
+| `CP-CU22-145` | `confirmar` | Guardada hace justo 24 h | su id | `AVL-I2`, CA-08 | `OPERACION_CADUCADA`; el ejecutor **no** se llama |
+| `CP-CU22-146` | `confirmar` | Es de otro usuario | su id | `CEI-4`, CA-09 | `OPERACION_NO_ENCONTRADA`; el ejecutor no se llama |
+| `CP-CU22-147` | `confirmar` | Otra petición se adelantó (la actualización no se aplica) | su id | `CEI-14`, FA-08 | `OPERACION_NO_EN_CURSO` |
+| `CP-CU22-148` | `descartar` | Ya `DESCARTADA` | su id | `CEI-6`, RN-05 | `OPERACION_NO_EN_CURSO` |
+| `CP-CU22-149` | `confirmar` | `DESCARTADA` | su id | `CEI-6`, CA-10 | `OPERACION_NO_EN_CURSO`; el ejecutor no se llama |
+| `CP-CU22-150` | `EjecutorReprogramarCitas` | 3 citas; CU13 rechaza la 2.ª (`SOLAPE_RECURSO`) | 3 líneas | `CEI-16`, RN-07, CA-06 | Error `SOLAPE_RECURSO;citas:2`; la 1.ª vuelve a su recurso, inicio y duración; la 3.ª no se toca |
+| `CP-CU22-151` | `EjecutorReprogramarCitas` | 2 citas | línea 2 con 3 partes | `CEI-17` | `CAMPO_NO_VALIDO;citas:2`; no se toca ninguna cita |
+| `CP-CU22-152` | `EjecutorReprogramarCitas` | — | línea `15,,,` | `CEI-18` | `CAMPO_OBLIGATORIO;citas:1` |
+| `CP-CU22-153` | `EjecutorReprogramarCitas` | — | `x,2,2026-12-10T09:30,20` y `15,2,10/12/2026,20` | `CEI-19` | `CAMPO_NO_VALIDO;citas:1` en los dos |
+| `CP-CU22-154` | `EjecutorReprogramarCitas` | La cita de la línea 1 no existe | 1 línea | `CEI-20` | Código de CU13 (`CITA_NO_ENCONTRADA`) con `citas:1` |
+| `CP-CU22-155` | `EjecutorReprogramarCitas` | — | `citas` vacío o solo líneas en blanco | `AVL-I7` | `CAMPO_OBLIGATORIO;citas` |
+| `CP-CU22-156` | `EjecutorProgramarCita` | — | `idRecurso=dos` / `inicio=10/12/2026 9:30` | `CEI-21`, `CEI-22` | `CAMPO_NO_VALIDO;idRecurso` / `CAMPO_NO_VALIDO;inicio`; CU13 no se llama |
+| `CP-CU22-157` | `EjecutorProgramarCita` | CU13 responde `SOLAPE_RECURSO;idRecurso` | datos correctos | `CEI-23` | Mismo código y detalle |
+| `CP-CU22-158` | `EjecutorAltaPaciente` | CU12 responde `DNI_DUPLICADO` en `dni` | 9 datos | `CEI-24` | `DNI_DUPLICADO;dni` |
+| `CP-CU22-159` | `red.OperacionesEnCurso` | — | `RECUPERAR_OPERACION;recepcion1` (falta el id) y con un argumento de más | `CEI-25` | `ERROR;PETICION_NO_VALIDA` |
+| `CP-CU22-160` | `red.OperacionesEnCurso` | — | `RECUPERAR_OPERACION;recepcion1;` y `…;abc` | `CEI-26`, `CEI-27` | `ERROR;CAMPO_OBLIGATORIO;id` / `ERROR;CAMPO_NO_VALIDO;id` |
+
+### 2.3 Cliente (casos automáticos)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU22-161` | `GestorOperacionesCliente.guardar` | Servicio en memoria | usuario `" recepcion1 "`, id nulo, `ALTA_PACIENTE`, `dni=12345678Z` | `CEV-28`, `CEV-29`, `CEV-30` | Éxito, mensaje «Operación guardada…24 horas», `idUsuario()` = `recepcion1` |
+| `CP-CU22-162` | `GestorOperacionesCliente.listar` | Sin operaciones / con 2 | tipo nulo | `CEV-30`, `CEV-25` | Vacía: éxito con «No tienes operaciones guardadas.»; con 2: éxito y mensaje vacío |
+| `CP-CU22-163` | `recuperar`, `confirmar`, `descartar` | Operación suya en curso | su id | `CEV-30`, CA-03, CA-05, CA-10 | Éxito; al confirmar el mensaje es el resultado de la operación; al descartar «Operación descartada.» |
+| `CP-CU22-164` | `ServicioOperacionesSocket` + `GestorOperacionesCliente` | Servidor de prueba que responde `OK` | guardar y listar | `CEV-31`, CA-12 | La petición sale con el protocolo de DEC-114 y la respuesta se lee bien |
+| `CP-CU22-165` | `FabricaServicioOperaciones.crear` / `usuario` | — | modo `memoria`; modo `socket` con puerto 1 y 65535; sin usuario | `CEV-32`, `CEV-33`, `CEV-34`, `AVL-V8` | Servicio en memoria / socket con ese host y puerto / usuario `recepcion1` |
+| `CP-CU22-166` | `GestorOperacionesCliente` (todas las operaciones) | Servicio que cuenta llamadas | usuario nulo y usuario vacío | `CEI-28` | Error «Falta el dato obligatorio «Usuario».», campo `idUsuario`; el servicio **no** se llama |
+| `CP-CU22-167` | `GestorOperacionesCliente.guardar` | Servicio que cuenta llamadas | usuario de 21 caracteres | `AVL-I1` | Error «El dato «Usuario» no es válido…20 caracteres.»; no se llama |
+| `CP-CU22-168` | `GestorOperacionesCliente.guardar` | Servicio que cuenta llamadas | sin datos | `CEI-29`, FA-01 | «No hay ningún dato que guardar: rellena al menos uno.», campo `datos`; no se llama |
+| `CP-CU22-169` | `GestorOperacionesCliente.guardar` | Servicio que cuenta llamadas | `direccion` de 2001 caracteres | `CEI-30`, `AVL-I3` | Error en «Dirección» (campo `direccion`); no se llama |
+| `CP-CU22-170` | `GestorOperacionesCliente.recuperar` | Operación de otro usuario | su id | `CEI-31`, FA-02 | «Esa operación guardada no existe o no es tuya.», sin campo |
+| `CP-CU22-171` | `GestorOperacionesCliente.confirmar` | Guardada hace 24 h (reloj fijo) | su id | `CEI-31`, FA-03 | «Esa operación ha caducado…» |
+| `CP-CU22-172` | `GestorOperacionesCliente.descartar` | Ya confirmada | su id | `CEI-31`, FA-04 | «Esa operación ya se ha confirmado o descartado…» |
+| `CP-CU22-173` | `GestorOperacionesCliente.confirmar` | El servicio responde `DNI_DUPLICADO;dni` | su id | `CEI-32`, FA-05 | «Ya existe un paciente con ese DNI/NIE.», campo `dni` |
+| `CP-CU22-174` | `GestorOperacionesCliente.confirmar` | El servicio responde `SOLAPE_RECURSO;citas:2` | su id | `CEI-32`, RN-07 | Mensaje que empieza por «Línea 2: », campo `citas` |
+| `CP-CU22-175` | `MensajesOperaciones.campoAfectado` | — | `FECHA_PASADA` sin detalle, `TARJETA_DUPLICADA` sin detalle, `OPERACION_CADUCADA` | `CEI-32` | `inicio`, `tarjetaSanitaria` y `null` |
+| `CP-CU22-176` | `ServicioOperacionesSocket` + `GestorOperacionesCliente` | Nadie escucha en el puerto | guardar | `CEI-34`, FA-07 | `sinConexion` = true, éxito = false, «No hay conexión con el servidor…» |
+| `CP-CU22-177` | `ServicioOperacionesSocket` | El servidor cierra sin responder | recuperar | `CEI-34`, FA-07 | `SIN_CONEXION` |
+| `CP-CU22-178` | `ServicioOperacionesSocket` | El servidor responde `HOLA` / `OK;x` en una lista | recuperar / listar | `CEI-33` | `RESPUESTA_NO_VALIDA` |
+| `CP-CU22-179` | `FabricaServicioOperaciones.crear` | — | modo `nube`; puerto `abc`; puerto 0; puerto 65536 | `CEI-35`, `CEI-36`, `AVL-I8` | `IllegalArgumentException` en los cuatro |
+| `CP-CU22-180` | `ServicioOperacionesEnMemoria.confirmar` | Alta guardada sin `telefono` | su id | `CEI-37` | `CAMPO_OBLIGATORIO;telefono`; sigue `EN_CURSO` |
+
+### 2.4 Casos manuales (pantalla JavaFX)
+
+Se ejecutan con `cd cliente; mvn javafx:run "-Dradiodiagnostico.modo=memoria" "-Dradiodiagnostico.rol=administrativo"` (PM-02 con `"-Dradiodiagnostico.modo=socket"` y sin arrancar el servidor), en la pestaña «Operaciones guardadas (CU22)».
+
+| ID | Qué se hace | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| `PM-CU22-01` | Empezar un formulario nuevo sin guardarlo y pulsar «Descartar» | FA-09 | Solo se limpia el formulario; no aparece ningún error ni cambia la lista |
+| `PM-CU22-02` | Modo `socket` sin servidor: escribir datos y pulsar «Guardar» | FA-07, CA-11 | Mensaje de falta de conexión; lo escrito sigue en el formulario |
+| `PM-CU22-03` | Confirmar un alta a la que le falta el teléfono (modo memoria) | CA-11, FA-05 | Mensaje de error, se señala el campo y lo escrito no se pierde |
+
+**Total: 80 casos automáticos** (27 válidos y 53 inválidos o de excepción) **+ 3 manuales**.
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU22-101` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `guardarNueva()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-102` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `usuarioLimiteYTodosLosDatos()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-103` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `usuarioRecortado()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-104` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `contenidoNoSeValida()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-105` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `datoVacioNoSeGuarda()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-106` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `datoDe2000()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-107` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `total4000()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-108` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarRenuevaCaducidad()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-109` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `recuperarPropia()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-110` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `recuperarConfirmadaAntigua()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-111` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `listarTodas()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-112` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `listarPorTipo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-113` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmar()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-114` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `resultadoRecortado()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-115` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `descartar()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-116` | `servidor` | `EjecutoresPruebasCU22Test` | `loteCorrecto()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-117` | `servidor` | `EjecutoresPruebasCU22Test` | `loteDeUnaLinea()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-118` | `servidor` | `EjecutoresPruebasCU22Test` | `programarCita()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-119` | `servidor` | `EjecutoresPruebasCU22Test` | `altaPaciente()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-120` | `comun` | `ProtocoloOperacionesPruebasCU22Test` | `caracteresEspeciales()` | [`ProtocoloOperacionesPruebasCU22Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloOperacionesPruebasCU22Test.java) |
+| `CP-CU22-121` | `comun` | `ProtocoloOperacionesPruebasCU22Test` | `listaYResumenes()` | [`ProtocoloOperacionesPruebasCU22Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloOperacionesPruebasCU22Test.java) |
+| `CP-CU22-122` | `servidor` | `OperacionesEnCursoPruebasCU22Test` | `guardarYRecuperar()` | [`OperacionesEnCursoPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesEnCursoPruebasCU22Test.java) |
+| `CP-CU22-123` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `usuarioNulo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-124` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `usuarioEnBlanco()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-125` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `usuarioLargo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-126` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `tipoVacio()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-127` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `tipoInexistente()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-128` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `tipoMinusculas()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-129` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `sinDatos()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-130` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `datosTodosVacios()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-131` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `datoDeOtroTipo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-132` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `datoDe2001()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-133` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `total4001()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-134` | `comun` | `ValidadorOperacionEnCursoPruebasCU22Test` | `veintiunDatos()` | [`ValidadorOperacionEnCursoPruebasCU22Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorOperacionEnCursoPruebasCU22Test.java) |
+| `CP-CU22-135` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarInexistente()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-136` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarAjena()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-137` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarCaducada()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-138` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarConfirmada()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-139` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `actualizarCambiandoTipo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-140` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `recuperarCaducada()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-141` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `recuperarAjenaOInexistente()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-142` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `listarTipoInexistente()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-143` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarFalla()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-144` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarDosVeces()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-145` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarCaducada()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-146` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarAjena()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-147` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarConCambioSimultaneo()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-148` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `descartarDosVeces()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-149` | `servidor` | `OperacionEnCursoServicePruebasCU22Test` | `confirmarDescartada()` | [`OperacionEnCursoServicePruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/OperacionEnCursoServicePruebasCU22Test.java) |
+| `CP-CU22-150` | `servidor` | `EjecutoresPruebasCU22Test` | `loteSeDeshace()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-151` | `servidor` | `EjecutoresPruebasCU22Test` | `lineaConTresPartes()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-152` | `servidor` | `EjecutoresPruebasCU22Test` | `lineaSoloId()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-153` | `servidor` | `EjecutoresPruebasCU22Test` | `lineaMalEscrita()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-154` | `servidor` | `EjecutoresPruebasCU22Test` | `citaInexistente()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-155` | `servidor` | `EjecutoresPruebasCU22Test` | `loteVacio()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-156` | `servidor` | `EjecutoresPruebasCU22Test` | `programarDatosMalEscritos()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-157` | `servidor` | `EjecutoresPruebasCU22Test` | `programarRechazada()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-158` | `servidor` | `EjecutoresPruebasCU22Test` | `altaRechazada()` | [`EjecutoresPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/operaciones/EjecutoresPruebasCU22Test.java) |
+| `CP-CU22-159` | `servidor` | `OperacionesEnCursoPruebasCU22Test` | `numeroDeArgumentos()` | [`OperacionesEnCursoPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesEnCursoPruebasCU22Test.java) |
+| `CP-CU22-160` | `servidor` | `OperacionesEnCursoPruebasCU22Test` | `idDeLaPeticion()` | [`OperacionesEnCursoPruebasCU22Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesEnCursoPruebasCU22Test.java) |
+| `CP-CU22-161` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `guardar()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-162` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `listar()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-163` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `recuperarConfirmarDescartar()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-164` | `cliente` | `ServicioOperacionesPruebasCU22Test` | `guardarYListarPorSocket()` | [`ServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-165` | `cliente` | `FabricaServicioOperacionesPruebasCU22Test` | `configuracionValida()` | [`FabricaServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-166` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `sinUsuario()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-167` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `usuarioLargo()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-168` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `guardarSinDatos()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-169` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `datoDemasiadoLargo()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-170` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `recuperarAjena()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-171` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `confirmarCaducada()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-172` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `descartarConfirmada()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-173` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `confirmarDniDuplicado()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-174` | `cliente` | `GestorOperacionesClientePruebasCU22Test` | `confirmarLoteConLinea()` | [`GestorOperacionesClientePruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorOperacionesClientePruebasCU22Test.java) |
+| `CP-CU22-175` | `cliente` | `MensajesOperacionesPruebasCU22Test` | `campoAfectadoSinDetalle()` | [`MensajesOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/MensajesOperacionesPruebasCU22Test.java) |
+| `CP-CU22-176` | `cliente` | `ServicioOperacionesPruebasCU22Test` | `sinServidor()` | [`ServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-177` | `cliente` | `ServicioOperacionesPruebasCU22Test` | `servidorCierraSinResponder()` | [`ServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-178` | `cliente` | `ServicioOperacionesPruebasCU22Test` | `respuestaMalFormada()` | [`ServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-179` | `cliente` | `FabricaServicioOperacionesPruebasCU22Test` | `configuracionNoValida()` | [`FabricaServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioOperacionesPruebasCU22Test.java) |
+| `CP-CU22-180` | `cliente` | `ServicioOperacionesPruebasCU22Test` | `memoriaConfirmarSinTelefono()` | [`ServicioOperacionesPruebasCU22Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioOperacionesPruebasCU22Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** ejecutores falsos que cuentan llamadas y pueden fallar (servidor); CU12 y CU13 simulados con clases propias (`CitasSimuladas`, `PacientesSimulados`) que apuntan cada llamada; DAO en memoria (el del autor, `DaoEnMemoria`, en `operaciones`, y uno propio en `red`); en el cliente, un servicio que cuenta llamadas (`ServicioQueCuenta`) y un servidor TCP de prueba (`ServidorDePrueba`) que responde lo que se le indica. Sin Mockito ni dependencias nuevas.
+- **Fixtures y determinismo:** relojes ajustables a mano o `Clock.fixed(...)` (caducidad de 24 h probada al minuto y en el límite exacto); puertos efímeros (`new ServerSocket(0)`).
+- **Clases nuevas:** todas las pruebas van en clases `*PruebasCU22Test` nuevas; no se modifican los tests de Alberto ni el código de producción.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`); FA-09 y CA-11 se cubren con los casos manuales PM-CU22-01..03.
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorOperacionEnCursoPruebasCU22Test` | 1 | 1 | 0 | 0 | 0 | 0.006 |
+| `comun` | `ProtocoloOperacionesPruebasCU22Test` | 2 | 2 | 0 | 0 | 0 | 0.006 |
+| `servidor` | `EjecutoresPruebasCU22Test` | 13 | 13 | 0 | 0 | 0 | 0.027 |
+| `servidor` | `OperacionEnCursoServicePruebasCU22Test` | 41 | 41 | 0 | 0 | 0 | 0.064 |
+| `servidor` | `OperacionesEnCursoPruebasCU22Test` | 3 | 3 | 0 | 0 | 0 | 0.006 |
+| `cliente` | `GestorOperacionesClientePruebasCU22Test` | 12 | 12 | 0 | 0 | 0 | 0.021 |
+| `cliente` | `MensajesOperacionesPruebasCU22Test` | 1 | 1 | 0 | 0 | 0 | 0.001 |
+| `cliente` | `FabricaServicioOperacionesPruebasCU22Test` | 2 | 2 | 0 | 0 | 0 | 0.004 |
+| `cliente` | `ServicioOperacionesPruebasCU22Test` | 5 | 5 | 0 | 0 | 0 | 0.020 |
+| **Total** | — | **80** | **80** | **0** | **0** | **0** | **0.155** |
+
+El build completo (`mvn verify`) pasa en verde con estas pruebas incluidas: 346 tests en `comun`, 1010 en `servidor` y 747 en `cliente`, 0 fallos, 0 errores y 0 omitidos.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Datos del build completo (tests del autor + pruebas cruzadas).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.ValidadorOperacionEnCurso` | `43 / 44` | `97.7 %` | `100.0 %` | `98.9 %` | ✅ |
+| `comun` | `dominio.TipoOperacion` | `16 / 17` | `94.1 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.OperacionEnCurso` | `10 / 10` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `protocolo.ProtocoloOperaciones` | `33 / 34` | `97.1 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`678 / 721`** | **`94.0 %`** | **`98.1 %`** | **`97.8 %`** | ✅ |
+| `servidor` | `operaciones.OperacionEnCursoService` | `27 / 28` | `96.4 %` | `100.0 %` | `99.4 %` | ✅ |
+| `servidor` | `operaciones.EjecutorAltaPaciente` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `operaciones.EjecutorProgramarCita` | `6 / 8` | `75.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `operaciones.EjecutorReprogramarCitas` | `27 / 28` | `96.4 %` | `98.1 %` | `99.7 %` | ✅ |
+| `servidor` | `red.OperacionesEnCurso` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`992 / 1093`** | **`90.8 %`** | **`94.8 %`** | **`95.7 %`** | ✅ |
+| `cliente` | `logica.GestorOperacionesCliente` | `14 / 14` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.MensajesOperaciones` | `55 / 57` | `96.5 %` | `100.0 %` | `99.0 %` | ✅ |
+| `cliente` | `logica.FormatosOperaciones` | `9 / 9` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.ResultadoOperaciones` | `0 / 0` | `N/A (0 ramas)` | `80.0 %` | `91.8 %` | ✅ |
+| `cliente` | `servicio.ServicioOperacionesEnMemoria` | `36 / 37` | `97.3 %` | `98.7 %` | `99.7 %` | ✅ |
+| `cliente` | `servicio.ServicioOperacionesSocket` | `4 / 4` | `100.0 %` | `97.3 %` | `95.3 %` | ✅ |
+| `cliente` | `servicio.FabricaServicioOperaciones` | `12 / 12` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ExcepcionServicioOperaciones` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`1867 / 1947`** | **`95.9 %`** | **`99.3 %`** | **`99.2 %`** | ✅ |
+
+### 4.4 Defectos / No conformidades detectadas
+- **DEF-CU22-01** (caso manual `PM-CU22-03`, issue #167): en `PantallaOperaciones`, después de guardar, confirmar o descartar se recarga la lista con `actualizar()` y la barra de mensajes se queda en «Conectando con el servidor…», tapando el mensaje de error o de éxito. Esperado: «Falta el dato obligatorio «Teléfono».». Obtenido: el campo se marca en rojo y lo escrito se conserva, pero no se ve ningún mensaje. Archivo: `cliente/src/main/java/es/uclm/esi/iso2/cliente/presentacion/PantallaOperaciones.java` (`guardar`, `confirmar`, `descartar` → `actualizar` → `ocupado`). Estado: abierto, lo corrige Alberto.
+- Los 80 casos automáticos pasan en verde (la capa de presentación no tiene tests automáticos, DEC-060).
+- Observación (no es defecto según la especificación): si la operación real se ejecuta pero el cambio de estado no se puede guardar porque otra petición se adelantó (FA-08, `CP-CU22-147`), el servicio responde `OPERACION_NO_EN_CURSO` aunque CU12/CU13 ya hayan hecho la operación.
+
+### 4.5 Casos manuales (pantalla JavaFX)
+
+| ID | Resultado |
+| :--- | :--- |
+| `PM-CU22-01` | ✅ Se limpia solo el formulario, la lista sigue igual (3 operaciones) y no sale ningún error |
+| `PM-CU22-02` | ✅ Sale «No hay conexión con el servidor. Comprueba que está en marcha e inténtalo de nuevo.» y el DNI y el nombre escritos siguen en el formulario |
+| `PM-CU22-03` | ❌ El campo Teléfono se marca y lo escrito se conserva, pero el mensaje de error no se ve (DEF-CU22-01) |
+
+### 4.6 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/reports/surefire.html`, `servidor/target/reports/surefire.html`, `cliente/target/reports/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+</details>
+
+
