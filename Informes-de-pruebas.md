@@ -1971,3 +1971,376 @@ Observación de uso, no es un defecto: el campo de hora del diálogo de cambio e
 ### 4.5 Rutas a los informes HTML generados
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
+
+# Informe de pruebas — CU03: Consultar historial de pruebas
+ 
+- **Caso de uso:** CU03 — Consultar historial de pruebas (RF03, actor: Paciente). Responsable de CU03: Álvaro Braojos Martín
+- **Pruebas cruzadas (DEC-052) realizadas por:** Alberto Calvo de Mora Riballo
+- **Módulos probados:** `comun`, `servidor` y `cliente` (la capa `cliente.presentacion` queda fuera, DEC-060)
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-10
+- **Issue:** #153
+ 
+---
+ 
+## 1. Valores de prueba
+ 
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU03/CU03_Consultar_historial_de_pruebas.pdf` (v0.1, 07/12/2026).
+- Decisiones aplicables: DEC-039, DEC-057, DEC-059, DEC-060, DEC-064, DEC-099 a DEC-102, DEC-033, DEC-052.
+- Clases bajo prueba:
+  - `comun`: `ValidadorHistorial`, `ProtocoloHistorial`, `PruebaHistorial`, `DetallePruebaHistorial`.
+  - `servidor`: `HistorialService`, `HistorialDAO` (con H2 en modo MySQL), `OperacionesHistorial`, integración por sockets.
+  - `cliente`: `GestorHistorialCliente`, `FormatosHistorial`, `MensajesHistorial`, `ServicioHistorialSocket`, `ServicioHistorialEnMemoria`, `FabricaServicioHistorial`.
+- Ya existen tests de CU03 (autor del CU). Estas pruebas cruzadas se añaden en clases nuevas `*PruebasCU03Test`, sin modificar las existentes ni el código de producción.
+ 
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+ 
+#### Operación: `consultarHistorial(dni, desde, hasta)` — flujo 6.1
+ 
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` | `CEV-1` DNI · `CEV-2/3/4` NIE X/Y/Z · `CEV-5` con espacios y minúsculas | — | `CEI-1` vacío · `CEI-2` en blanco · `CEI-3` null · `CEI-4` letra de control errónea · `CEI-5` NIE con prefijo W · `CEI-6` NIE con letra errónea · `CEI-7` carácter no permitido · `CEI-8` sin letra | `AVL-I1` 7 dígitos · `AVL-I2` 9 dígitos |
+| Paciente | `CEV-8` registrado y activo | — | `CEI-13` no registrado · `CEI-14` de baja | — |
+| `desde` / `hasta` | `CEV-6` sin límite · `CEV-7` solo una de las dos | `AVL-V1` desde = hasta · `AVL-V2` desde = día de una prueba a las 00:00 · `AVL-V3` hasta = día de una prueba a las 23:59:59 | `CEI-22` (en el protocolo) formato no ISO · `CEI-23` fecha imposible | `AVL-I3` hasta = desde − 1 día · `AVL-I21` desde excluye lo del día anterior (23:59:59) · `AVL-I22` hasta excluye lo del día siguiente (00:00) |
+| Datos del paciente | `CEV-9` varias realizadas, de la más reciente a la más antigua · `CEV-10` informe FINALIZADO · `CEV-11` informe BORRADOR · `CEV-12` sin informe · `CEV-13` sin pruebas · `CEV-14` rango sin pruebas | — | `CEI-15` prueba CANCELADA · `CEI-16` pruebas de otro paciente | — |
+| Orden de validación | — | — | `CEI-17` no registrado + rango invertido · `CEI-18` de baja + rango invertido (flujo 6.1: pasos 4 y 5) | — |
+ 
+#### Operación: `consultarPrueba(dni, idPrueba)` — flujo 6.2
+ 
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` y paciente | las de la operación anterior | — | las de la operación anterior (`CEI-1`, `CEI-4`, `CEI-13`, `CEI-14`) | — |
+| `idPrueba` / prueba | `CEV-15` propia con informe FINALIZADO · `CEV-16` con informe BORRADOR · `CEV-17` sin informe ni observaciones | — | `CEI-19` inexistente · `CEI-20` de otro paciente · `CEI-21` CANCELADA propia | `AVL-I7` id 0 · `AVL-I8` id negativo |
+ 
+#### Operaciones del protocolo `CONSULTAR_HISTORIAL` y `OBTENER_PRUEBA_HISTORIAL` (servidor, `comun`, cliente)
+ 
+| Variable | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Petición del servidor | `CEV-18` correcta · `CEV-19` idPrueba con espacios | — | `CEI-22`, `CEI-23` fechas mal escritas · `CEI-24` idPrueba vacío · `CEI-25` idPrueba no numérico · `CEI-26` error del servicio | `AVL-I9/I10` consultar con 2 y 4 argumentos · `AVL-I11/I12` obtener con 1 y 3 argumentos · `AVL-I13` idPrueba de 20 dígitos |
+| Respuesta | `CEV-20` n = 0 y n = 3 · `CEV-21` textos con `;` y `\` · `CEV-22` detalle con y sin informe · `CEV-23` petición con null | — | `CEI-9` n no numérico · `CEI-10` n no cuadra · `CEI-11` booleano no válido · `CEI-12` fecha y hora mal escrita | `AVL-I4` n negativo · `AVL-I5/I6` detalle con 8 y 10 campos |
+| Cliente ↔ servidor | `CEV-24` fecha dd/mm/aaaa · `CEV-25` configuración · `CEV-26` formatos de pantalla | `AVL-V4` 29/02/2028 · `AVL-V5` puertos 1 y 65535 | `CEI-27` ISO · `CEI-28` sin ceros · `CEI-29` texto · `CEI-30` DNI y fechas a la vez · `CEI-31` sin conexión · `CEI-32` error de campo del servidor u otro · `CEI-33` ERROR con detalle · `CEI-34` respuesta mal formada · `CEI-35` configuración no válida | `AVL-I14` 29/02/2027 · `AVL-I15` 31/04 · `AVL-I16` día 00 · `AVL-I17` mes 13 · `AVL-I18` 31/02 · `AVL-I19/I20` puertos 0 y 65536 |
+ 
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01** el paciente solo ve sus pruebas, y solo si está registrado y activo (`CEI-13`, `CEI-14`, `CEI-16`, `CEI-20`).
+- **RN-02** solo pruebas REALIZADAS (`CEI-15`, `CEI-21`).
+- **RN-03** el informe solo se muestra FINALIZADO (`CEV-11`, `CEV-16`).
+- **RN-04** una prueba ajena, cancelada o inexistente responde igual (`CEI-19`, `CEI-20`, `CEI-21` y su comparación).
+- **RN-05** el detalle no incluye incidencias ni imágenes: solo los 9 campos de DEC-101.
+- **FA-01** sin pruebas (`CEV-13`, `CEV-14`) · **FA-02** DNI vacío o no válido · **FA-03** paciente no registrado o de baja · **FA-04** fecha no válida o rango invertido · **FA-05** prueba que no está en su historial · **FA-06** informe en borrador o inexistente · **FA-07** sin conexión (`CEI-31`) · **CA-08** no se pierde lo escrito (el gestor devuelve `sinConexion` y la pantalla conserva los campos).
+ 
+---
+ 
+## 2. Combinarlos
+ 
+Se aplica Each Use mínimo sobre las clases y límites válidos (máximo de valores válidos de una misma variable: 5, el DNI), y cada clase o límite inválido y cada regla de negocio se prueba **aislado** con valores válidos en el resto de parámetros.
+ 
+> Las filas marcadas con ⚠ (`CP-CU03-…`, orden «fechas antes que paciente») son casos donde, según mi lectura, el código **no hace lo que dice la especificación**. Si fallan al ejecutarse, no tocaré el código de Álvaro (DEC-052): lo documentaré como no conformidad y abriré un issue.
+ 
+### 2.1 Casos válidos (Each Use)
+ 
+| ID | Capa · operación | Entrada / estado | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU03-01` | comun · ValidadorHistorial.validarDni | 12345678Z | CEV-1 | sin error |
+| `CP-CU03-02` | comun · ValidadorHistorial.validarDni | X1234567L | CEV-2 | sin error |
+| `CP-CU03-03` | comun · ValidadorHistorial.validarDni | Y1234567X | CEV-3 | sin error |
+| `CP-CU03-04` | comun · ValidadorHistorial.validarDni | Z1234567R | CEV-4 | sin error |
+| `CP-CU03-05` | comun · ValidadorHistorial.validarDni | " 12345678z " | CEV-5 | sin error (se normaliza) |
+| `CP-CU03-06` | comun · ValidadorHistorial.validarRango | sin fechas / solo desde / solo hasta | CEV-6, CEV-7 | sin error |
+| `CP-CU03-07` | comun · ValidadorHistorial.validarRango | desde = hasta | AVL-V1 | sin error |
+| `CP-CU03-08` | servidor · HistorialService.consultarHistorial | paciente activo con 3 realizadas, sin fechas | CEV-8, CEV-9 | 3 pruebas de la más reciente a la más antigua, con tipo, fecha y hora, médico e informe |
+| `CP-CU03-09` | servidor · HistorialService.consultarHistorial | desde = día de una prueba a las 00:00 | AVL-V2 | incluye esa prueba |
+| `CP-CU03-10` | servidor · HistorialService.consultarHistorial | hasta = día de una prueba a las 23:59:59 | AVL-V3 | incluye esa prueba |
+| `CP-CU03-11` | servidor · HistorialService.consultarHistorial | desde = hasta = un día | AVL-V1 | solo las pruebas de ese día |
+| `CP-CU03-12` | servidor · HistorialService.consultarHistorial | informe FINALIZADO / BORRADOR / sin informe | CEV-10, CEV-11, CEV-12 | Disponible / Pendiente / Pendiente |
+| `CP-CU03-13` | servidor · HistorialService.consultarHistorial | " 12345678z " en minúsculas y con espacios | CEV-5 | el DAO recibe 12345678Z |
+| `CP-CU03-14` | servidor · HistorialService.consultarHistorial | paciente sin pruebas | CEV-13 (FA-01) | lista vacía |
+| `CP-CU03-15` | servidor · HistorialService.consultarHistorial | rango sin pruebas | CEV-14 (FA-01) | lista vacía |
+| `CP-CU03-16` | servidor · HistorialService.consultarPrueba | prueba propia, informe FINALIZADO | CEV-15 | 9 campos: observaciones, hallazgos, conclusión y fecha del informe |
+| `CP-CU03-17` | servidor · HistorialService.consultarPrueba | prueba propia, informe en BORRADOR | CEV-16 (RN-03, FA-06) | datos de la prueba; sin textos del informe; no disponible |
+| `CP-CU03-18` | servidor · HistorialService.consultarPrueba | prueba propia, sin informe y sin observaciones | CEV-17 (FA-06) | datos de la prueba; textos vacíos; no disponible |
+| `CP-CU03-19` | servidor · OperacionesHistorial | CONSULTAR_HISTORIAL;dni;desde;hasta correcto | CEV-18 | OK;n; 5 campos por prueba |
+| `CP-CU03-20` | servidor · OperacionesHistorial | CONSULTAR_HISTORIAL sin fechas (vacías) | CEV-6 | fechas null en el servicio |
+| `CP-CU03-21` | servidor · OperacionesHistorial | OBTENER_PRUEBA_HISTORIAL;dni;" 3 " | CEV-19 | OK con 9 campos (el id se recorta) |
+| `CP-CU03-22` | servidor · integración (sockets + H2) | historial con rango y detalle propio | CEV-8, CEV-15 | OK por socket, mismo resultado que el servicio |
+| `CP-CU03-23` | comun · ProtocoloHistorial | historial de 0 y de 3 pruebas | CEV-20 | ida y vuelta sin pérdida |
+| `CP-CU03-24` | comun · ProtocoloHistorial | tipo y observaciones con ';' y '\' | CEV-21 | ida y vuelta sin pérdida |
+| `CP-CU03-25` | comun · ProtocoloHistorial | detalle con y sin informe | CEV-22 | ida y vuelta; fecha de informe vacía = null |
+| `CP-CU03-26` | comun · ProtocoloHistorial | petición con dni y fechas null | CEV-23 | campos vacíos, sin excepción |
+| `CP-CU03-27` | cliente · FormatosHistorial.fecha | "01/10/2026", " 01/10/2026 " | CEV-24 | fecha 2026-10-01 |
+| `CP-CU03-28` | cliente · FormatosHistorial.fecha | "29/02/2028" | AVL-V4 | fecha válida (bisiesto) |
+| `CP-CU03-29` | cliente · FormatosHistorial.fecha | null, "", "   " | CEV-6 | sin fecha (sin límite) |
+| `CP-CU03-30` | cliente · GestorHistorialCliente.consultar | DNI minúsculas con espacios, sin fechas | CEV-5, CEV-8 | servicio recibe DNI normalizado; mensaje vacío |
+| `CP-CU03-31` | cliente · GestorHistorialCliente.consultar | fechas 01/10/2026 y 31/10/2026 | CEV-24 | servicio recibe las dos LocalDate |
+| `CP-CU03-32` | cliente · GestorHistorialCliente.consultar | servicio devuelve lista vacía, sin y con fechas | CEV-13, CEV-14 (FA-01) | mensajes «No tienes pruebas realizadas.» y «…entre esas fechas.» |
+| `CP-CU03-33` | cliente · GestorHistorialCliente.obtener | detalle con informe disponible | CEV-15 | éxito, sin aviso |
+| `CP-CU03-34` | cliente · GestorHistorialCliente.obtener | detalle sin informe disponible | CEV-16, CEV-17 (FA-06, CA-04) | éxito con el aviso «El informe… todavía no está disponible…» |
+| `CP-CU03-35` | cliente · ServicioHistorialSocket | consultar y obtener contra servidor simulado | CEV-18, CEV-19 | envía la petición exacta y lee lista y detalle |
+| `CP-CU03-36` | cliente · FabricaServicioHistorial | modo socket por defecto / memoria / puerto 1 / puerto 65535 / DNI de paciente | CEV-25, AVL-V5 | tipo de servicio y datos de ejemplo correctos |
+| `CP-CU03-37` | cliente · ServicioHistorialEnMemoria | datos de ejemplo | CEV-8, CEV-15 | mismo orden, filtro y detalle que el servidor |
+| `CP-CU03-38` | cliente · FormatosHistorial / MensajesHistorial | fecha y hora, estado del informe, textos vacíos | CEV-26 | dd/MM/aaaa HH:mm · Disponible/Pendiente · «—» |
+ 
+### 2.2 Casos inválidos y de excepción (aislados)
+ 
+| ID | Capa · operación | Entrada / estado | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU03-39` | comun · validarDni | "" | CEI-1 | CAMPO_OBLIGATORIO en dni |
+| `CP-CU03-40` | comun · validarDni | "   " | CEI-2 | CAMPO_OBLIGATORIO en dni |
+| `CP-CU03-41` | comun · validarDni | null | CEI-3 | CAMPO_OBLIGATORIO en dni |
+| `CP-CU03-42` | comun · validarDni | 12345678A (letra errónea) | CEI-4 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-43` | comun · validarDni | 1234567L (7 dígitos) | AVL-I1 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-44` | comun · validarDni | 123456789Z (9 dígitos) | AVL-I2 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-45` | comun · validarDni | W1234567L (prefijo W) | CEI-5 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-46` | comun · validarDni | X1234567A (NIE con letra errónea) | CEI-6 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-47` | comun · validarDni | 1234-678Z (carácter no permitido) | CEI-7 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-48` | comun · validarDni | 12345678 (sin letra) | CEI-8 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-49` | comun · validarRango | hasta = desde − 1 día | AVL-I3 | CAMPO_NO_VALIDO en hasta |
+| `CP-CU03-50` | comun · ProtocoloHistorial | n no numérico en OK;n;… | CEI-9 | IllegalArgumentException |
+| `CP-CU03-51` | comun · ProtocoloHistorial | n negativo | AVL-I4 | IllegalArgumentException |
+| `CP-CU03-52` | comun · ProtocoloHistorial | n no cuadra con los campos recibidos | CEI-10 | IllegalArgumentException |
+| `CP-CU03-53` | comun · ProtocoloHistorial | informeDisponible distinto de true/false | CEI-11 | IllegalArgumentException |
+| `CP-CU03-54` | comun · ProtocoloHistorial | fecha y hora de la prueba mal escrita | CEI-12 | IllegalArgumentException |
+| `CP-CU03-55` | comun · ProtocoloHistorial | detalle con 8 campos y con 10 campos | AVL-I5, AVL-I6 | IllegalArgumentException |
+| `CP-CU03-56` | servidor · consultarHistorial | DNI vacío | CEI-1 (FA-02) | CAMPO_OBLIGATORIO en dni; no consulta a CU12 ni a la BD |
+| `CP-CU03-57` | servidor · consultarHistorial | DNI con letra errónea | CEI-4 (FA-02) | CAMPO_NO_VALIDO en dni; no consulta a CU12 ni a la BD |
+| `CP-CU03-58` | servidor · consultarHistorial | DNI válido no registrado | CEI-13 (FA-03) | PACIENTE_NO_ENCONTRADO |
+| `CP-CU03-59` | servidor · consultarHistorial | paciente de baja | CEI-14 (FA-03) | PACIENTE_DE_BAJA |
+| `CP-CU03-60` | servidor · consultarHistorial | hasta anterior a desde, paciente activo | AVL-I3 (FA-04) | CAMPO_NO_VALIDO en hasta |
+| `CP-CU03-61` | servidor · consultarHistorial | desde = 2026-11-01 (prueba el 31/10 a las 23:59:59) | AVL-I21 | no incluye esa prueba |
+| `CP-CU03-62` | servidor · consultarHistorial | hasta = 2026-10-31 (prueba el 01/11 a las 00:00) | AVL-I22 | no incluye esa prueba |
+| `CP-CU03-63` | servidor · consultarHistorial | paciente con una prueba CANCELADA | CEI-15 (RN-02) | la cancelada no aparece |
+| `CP-CU03-64` | servidor · consultarHistorial | otro paciente con pruebas | CEI-16 (RN-01) | sus pruebas no aparecen |
+| `CP-CU03-65` | servidor · consultarHistorial | paciente no registrado + hasta anterior a desde | CEI-17 (flujo 6.1, pasos 4-5) ⚠ | CAMPO_NO_VALIDO en hasta: la especificación valida las fechas (paso 4) antes de comprobar al paciente (paso 5) |
+| `CP-CU03-66` | servidor · consultarHistorial | paciente de baja + hasta anterior a desde | CEI-18 (flujo 6.1, pasos 4-5) ⚠ | CAMPO_NO_VALIDO en hasta (mismo criterio) |
+| `CP-CU03-67` | servidor · consultarPrueba | id inexistente (9999) | CEI-19 (FA-05) | PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-68` | servidor · consultarPrueba | id 0 | AVL-I7 | PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-69` | servidor · consultarPrueba | id −1 | AVL-I8 | PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-70` | servidor · consultarPrueba | prueba de otro paciente | CEI-20 (RN-01, RN-04) | PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-71` | servidor · consultarPrueba | prueba CANCELADA propia | CEI-21 (RN-02) | PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-72` | servidor · consultarPrueba | las tres causas anteriores comparadas | RN-04 | mismo código y mismo detalle: no se revela cuál es la causa |
+| `CP-CU03-73` | servidor · consultarPrueba | paciente de baja | CEI-14 | PACIENTE_DE_BAJA |
+| `CP-CU03-74` | servidor · consultarPrueba | paciente no registrado | CEI-13 | PACIENTE_NO_ENCONTRADO |
+| `CP-CU03-75` | servidor · consultarPrueba | DNI vacío | CEI-1 | CAMPO_OBLIGATORIO en dni |
+| `CP-CU03-76` | servidor · consultarPrueba | DNI no válido | CEI-4 | CAMPO_NO_VALIDO en dni |
+| `CP-CU03-77` | servidor · OperacionesHistorial | desde = 01/10/2026 (no ISO) | CEI-22 | ERROR;CAMPO_NO_VALIDO;desde, sin llamar al servicio |
+| `CP-CU03-78` | servidor · OperacionesHistorial | hasta = 2026-02-30 | CEI-23 | ERROR;CAMPO_NO_VALIDO;hasta, sin llamar al servicio |
+| `CP-CU03-79` | servidor · OperacionesHistorial | CONSULTAR_HISTORIAL con 2 argumentos | AVL-I9 | ERROR;PETICION_NO_VALIDA |
+| `CP-CU03-80` | servidor · OperacionesHistorial | CONSULTAR_HISTORIAL con 4 argumentos | AVL-I10 | ERROR;PETICION_NO_VALIDA |
+| `CP-CU03-81` | servidor · OperacionesHistorial | OBTENER_PRUEBA_HISTORIAL con 1 y con 3 argumentos | AVL-I11, AVL-I12 | ERROR;PETICION_NO_VALIDA |
+| `CP-CU03-82` | servidor · OperacionesHistorial | idPrueba vacío | CEI-24 | ERROR;CAMPO_OBLIGATORIO;idPrueba |
+| `CP-CU03-83` | servidor · OperacionesHistorial | idPrueba = abc | CEI-25 | ERROR;CAMPO_NO_VALIDO;idPrueba |
+| `CP-CU03-84` | servidor · OperacionesHistorial | idPrueba de 20 dígitos | AVL-I13 | ERROR;CAMPO_NO_VALIDO;idPrueba |
+| `CP-CU03-85` | servidor · OperacionesHistorial | el servicio lanza error con campo / sin campo | CEI-26 | ERROR;código;campo / ERROR;código |
+| `CP-CU03-86` | servidor · integración (sockets + H2) | detalle de una prueba de otro paciente | CEI-20 (RN-04) | ERROR;PRUEBA_NO_ENCONTRADA |
+| `CP-CU03-87` | servidor · integración (sockets + H2) | paciente de baja | CEI-14 | ERROR;PACIENTE_DE_BAJA |
+| `CP-CU03-88` | cliente · FormatosHistorial.fecha | "2026-10-01" (ISO) | CEI-27 | no es fecha válida |
+| `CP-CU03-89` | cliente · FormatosHistorial.fecha | "1/10/2026" (sin ceros) | CEI-28 | no es fecha válida |
+| `CP-CU03-90` | cliente · FormatosHistorial.fecha | "29/02/2027" (no bisiesto) | AVL-I14 | no es fecha válida |
+| `CP-CU03-91` | cliente · FormatosHistorial.fecha | "31/04/2026" | AVL-I15 | no es fecha válida |
+| `CP-CU03-92` | cliente · FormatosHistorial.fecha | "00/10/2026" | AVL-I16 | no es fecha válida |
+| `CP-CU03-93` | cliente · FormatosHistorial.fecha | "01/13/2026" | AVL-I17 | no es fecha válida |
+| `CP-CU03-94` | cliente · FormatosHistorial.fecha | "abc" | CEI-29 | no es fecha válida |
+| `CP-CU03-95` | cliente · GestorHistorialCliente.consultar | DNI vacío o en blanco | CEI-1, CEI-2 | error en campo dni; el servicio no se llama |
+| `CP-CU03-96` | cliente · GestorHistorialCliente.consultar | DNI con letra errónea | CEI-4 | error en campo dni con el formato esperado; no se llama al servicio |
+| `CP-CU03-97` | cliente · GestorHistorialCliente.consultar | desde = abc | CEI-29 | error en campo desde; no se llama al servicio |
+| `CP-CU03-98` | cliente · GestorHistorialCliente.consultar | hasta = 31/02/2026 | AVL-I18 | error en campo hasta; no se llama al servicio |
+| `CP-CU03-99` | cliente · GestorHistorialCliente.consultar | hasta 30/09/2026 y desde 01/10/2026 | AVL-I3 | error en campo hasta; no se llama al servicio |
+| `CP-CU03-100` | cliente · GestorHistorialCliente.consultar | DNI no válido y fechas no válidas a la vez | CEI-30 | se señala solo el DNI (el primero) |
+| `CP-CU03-101` | cliente · GestorHistorialCliente.consultar | servicio lanza PACIENTE_NO_ENCONTRADO / PACIENTE_DE_BAJA | CEI-13, CEI-14 (FA-03) | mensaje propio de cada caso, sin campo |
+| `CP-CU03-102` | cliente · GestorHistorialCliente.consultar | servicio lanza SIN_CONEXION | CEI-31 (FA-07, CA-08) | resultado sinConexion con mensaje |
+| `CP-CU03-103` | cliente · GestorHistorialCliente.consultar | servicio lanza CAMPO_NO_VALIDO en desde / otro error | CEI-32 | campo señalado / mensaje genérico sin campo |
+| `CP-CU03-104` | cliente · GestorHistorialCliente.obtener | servicio lanza PRUEBA_NO_ENCONTRADA | CEI-19, CEI-20, CEI-21 (RN-04) | «Esa prueba no está en tu historial.» sea cual sea la causa |
+| `CP-CU03-105` | cliente · GestorHistorialCliente.obtener | DNI no válido | CEI-4 | error en campo dni; el servicio no se llama |
+| `CP-CU03-106` | cliente · GestorHistorialCliente.obtener | servicio lanza SIN_CONEXION | CEI-31 (FA-07) | resultado sinConexion |
+| `CP-CU03-107` | cliente · ServicioHistorialSocket | respuesta ERROR;código;detalle | CEI-33 | ExcepcionServicioHistorial con código y detalle |
+| `CP-CU03-108` | cliente · ServicioHistorialSocket | respuesta mal formada y línea sin formato | CEI-34 | RESPUESTA_NO_VALIDA |
+| `CP-CU03-109` | cliente · ServicioHistorialSocket | nadie escucha / el servidor cierra sin responder | CEI-31 | SIN_CONEXION |
+| `CP-CU03-110` | cliente · FabricaServicioHistorial | puerto 0 y puerto 65536 | AVL-I19, AVL-I20 | IllegalArgumentException |
+| `CP-CU03-111` | cliente · FabricaServicioHistorial | puerto no numérico y modo desconocido | CEI-35 | IllegalArgumentException |
+| `CP-CU03-112` | cliente · ServicioHistorialEnMemoria | DNI no válido, no registrado, de baja, rango invertido, prueba ajena | CEI-4, CEI-13, CEI-14, AVL-I3, CEI-20 | mismos códigos que el servidor real |
+ 
+---
+## 3. Escribir el test
+ 
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+ 
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU03-01` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNominal()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-02` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieX()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-03` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieY()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-04` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieZ()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-05` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniConEspaciosYMinusculas()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-06` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoAbierto()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-07` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoDeUnDia()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-08` | `servidor` | `HistorialServicePruebasCU03Test` | `historialCompleto()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-09` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeIncluyeLaPruebaDeLasCeroHoras()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-10` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaIncluyeLaPruebaDeLasVeintitresCincuentaYNueve()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-11` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoDeUnSoloDia()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-12` | `servidor` | `HistorialServicePruebasCU03Test` | `estadoDelInforme()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-13` | `servidor` | `HistorialServicePruebasCU03Test` | `dniNormalizado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-14` | `servidor` | `HistorialServicePruebasCU03Test` | `pacienteSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-15` | `servidor` | `HistorialServicePruebasCU03Test` | `rangoSinPruebas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-16` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeFinalizado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-17` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleConInformeEnBorrador()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-18` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleSinInforme()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-19` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarCorrecta()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-20` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarSinFechas()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-21` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConIdConEspacios()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-22` | `servidor` | `ServidorHistorialPruebasCU03Test` | `historialYDetallePorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-23` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `historialIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-24` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `textosConSeparadores()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-25` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleIdaYVuelta()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-26` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `peticionesConNulos()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-27` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaValida()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-28` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-29` | `cliente` | `FormatosHistorialPruebasCU03Test` | `sinFecha()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-30` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniNormalizado()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-31` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `conFechas()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-32` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `listaVacia()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-33` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleConInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-34` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `detalleSinInforme()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-35` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `consultarYObtener()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-36` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `configuracionValida()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-37` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `datosDeEjemplo()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
+| `CP-CU03-38` | `cliente` | `FormatosHistorialPruebasCU03Test` | `formatosDePantalla()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-38` | `cliente` | `MensajesYFormatosHistorialPruebasCU03Test` | `etiquetasYMensajes()` | [`MensajesYFormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/MensajesYFormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-39` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniVacio()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-40` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniEnBlanco()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-41` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNulo()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-42` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-43` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSieteDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-44` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniNueveDigitos()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-45` | `comun` | `ValidadorHistorialPruebasCU03Test` | `niePrefijoW()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-46` | `comun` | `ValidadorHistorialPruebasCU03Test` | `nieLetraErronea()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-47` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniCaracterNoPermitido()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-48` | `comun` | `ValidadorHistorialPruebasCU03Test` | `dniSinLetra()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-49` | `comun` | `ValidadorHistorialPruebasCU03Test` | `rangoInvertido()` | [`ValidadorHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorHistorialPruebasCU03Test.java) |
+| `CP-CU03-50` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoNumerico()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-51` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNegativo()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-52` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `nNoCuadra()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-53` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `booleanoNoValido()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-54` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `fechaHoraNoValida()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-55` | `comun` | `ProtocoloHistorialPruebasCU03Test` | `detalleConNumeroDeCamposIncorrecto()` | [`ProtocoloHistorialPruebasCU03Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloHistorialPruebasCU03Test.java) |
+| `CP-CU03-56` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniVacio()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-57` | `servidor` | `HistorialServicePruebasCU03Test` | `historialDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-58` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-59` | `servidor` | `HistorialServicePruebasCU03Test` | `historialPacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-60` | `servidor` | `HistorialServicePruebasCU03Test` | `historialRangoInvertido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-61` | `servidor` | `HistorialServicePruebasCU03Test` | `desdeExcluyeLoDelDiaAnterior()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-62` | `servidor` | `HistorialServicePruebasCU03Test` | `hastaExcluyeLoDelDiaSiguiente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-63` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSinCanceladas()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-64` | `servidor` | `HistorialServicePruebasCU03Test` | `historialSoloDelPaciente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-65` | `servidor` | `HistorialServicePruebasCU03Test` | `noRegistradoConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-66` | `servidor` | `HistorialServicePruebasCU03Test` | `deBajaConRangoInvertido()` _(`@Disabled`, NC-CU03-01)_ | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-67` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleInexistente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-68` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdCero()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-69` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleIdNegativo()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-70` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDeOtroPaciente()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-71` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDePruebaCancelada()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-72` | `servidor` | `HistorialServicePruebasCU03Test` | `lasTresCausasSeVenIgual()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-73` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteDeBaja()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-74` | `servidor` | `HistorialServicePruebasCU03Test` | `detallePacienteNoRegistrado()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-75` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniVacio()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-76` | `servidor` | `HistorialServicePruebasCU03Test` | `detalleDniNoValido()` | [`HistorialServicePruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/historial/HistorialServicePruebasCU03Test.java) |
+| `CP-CU03-77` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `desdeNoIso()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-78` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `hastaImposible()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-79` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConDosArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-80` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `consultarConCuatroArgumentos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-81` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `obtenerConArgumentosIncorrectos()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-82` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idVacio()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-83` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idNoNumerico()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-84` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `idDesbordado()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-85` | `servidor` | `OperacionesHistorialPruebasCU03Test` | `errorDelServicio()` | [`OperacionesHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesHistorialPruebasCU03Test.java) |
+| `CP-CU03-86` | `servidor` | `ServidorHistorialPruebasCU03Test` | `detalleAjenoPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-87` | `servidor` | `ServidorHistorialPruebasCU03Test` | `pacienteDeBajaPorSocket()` | [`ServidorHistorialPruebasCU03Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorHistorialPruebasCU03Test.java) |
+| `CP-CU03-88` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaIso()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-89` | `cliente` | `FormatosHistorialPruebasCU03Test` | `fechaSinCeros()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-90` | `cliente` | `FormatosHistorialPruebasCU03Test` | `febreroNoBisiesto()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-91` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia31DeAbril()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-92` | `cliente` | `FormatosHistorialPruebasCU03Test` | `dia0()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-93` | `cliente` | `FormatosHistorialPruebasCU03Test` | `mes13()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-94` | `cliente` | `FormatosHistorialPruebasCU03Test` | `textoLibre()` | [`FormatosHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosHistorialPruebasCU03Test.java) |
+| `CP-CU03-95` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniVacio()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-96` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `dniLetraErronea()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-97` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `desdeNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-98` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `hastaImposible()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-99` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `rangoInvertido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-100` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `variosErrores()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-101` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pacienteNoEncontradoYDeBaja()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-102` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `sinConexionAlConsultar()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-103` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `errorDelServicio()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-104` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `pruebaNoEncontrada()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-105` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerDniNoValido()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-106` | `cliente` | `GestorHistorialClientePruebasCU03Test` | `obtenerSinConexion()` | [`GestorHistorialClientePruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorHistorialClientePruebasCU03Test.java) |
+| `CP-CU03-107` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestaDeError()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-108` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `respuestasMalFormadas()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-109` | `cliente` | `ServicioHistorialSocketPruebasCU03Test` | `sinConexion()` | [`ServicioHistorialSocketPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialSocketPruebasCU03Test.java) |
+| `CP-CU03-110` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertosFueraDeRango()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-111` | `cliente` | `FabricaServicioHistorialPruebasCU03Test` | `puertoYModoNoValidos()` | [`FabricaServicioHistorialPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioHistorialPruebasCU03Test.java) |
+| `CP-CU03-112` | `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | `errores()` | [`ServicioHistorialEnMemoriaPruebasCU03Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioHistorialEnMemoriaPruebasCU03Test.java) |
+ 
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / stubs propios (Java puro, sin Mockito ni dependencias nuevas):** servicio anónimo de `IHistorialService` en `OperacionesHistorialPruebasCU03Test`; `DaoEspia extends HistorialDAO` en `HistorialServicePruebasCU03Test`; servicio anónimo de `ServicioHistorial` en `GestorHistorialClientePruebasCU03Test`; servidor falso con `ServerSocket` en `ServicioHistorialSocketPruebasCU03Test`.
+- **Fixtures y determinismo:** `BaseDatosHistorialPruebasCU03` crea una base H2 en memoria (modo MySQL, DEC-093) con el esquema real y datos propios: paciente `12345678Z` con 4 pruebas (límites 2026-10-01 00:00:00 y 2026-10-31 23:59:59, informe FINALIZADO / BORRADOR / ninguno, una CANCELADA), otro paciente `X1234567L`, uno sin pruebas y otro de baja. Fechas fijas, sin depender del reloj.
+- **Integración:** `ServidorHistorialPruebasCU03Test` arranca el servidor completo en un puerto libre, con la comprobación real de pacientes de CU12.
+- **Un caso con dos métodos:** `CP-CU03-38` tiene dos métodos (formatos y textos de mensajes), por eso hay 113 métodos JUnit para 112 casos.
+- **Exclusiones:** la capa `es.uclm.esi.iso2.cliente.presentacion` queda fuera del cálculo de cobertura (`DEC-060`).
+ 
+---
+ 
+## 4. Informes
+ 
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+```
+Resultado: `BUILD SUCCESS` en los cuatro módulos del reactor.
+ 
+### 4.2 Resultados de ejecución (Maven Surefire)
+ 
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ProtocoloHistorialPruebasCU03Test` | 10 | 10 | 0 | 0 | 0 | — |
+| `comun` | `ValidadorHistorialPruebasCU03Test` | 18 | 18 | 0 | 0 | 0 | — |
+| `servidor` | `HistorialServicePruebasCU03Test` | 32 | 30 | 0 | 0 | 2 | — |
+| `servidor` | `OperacionesHistorialPruebasCU03Test` | 12 | 12 | 0 | 0 | 0 | — |
+| `servidor` | `ServidorHistorialPruebasCU03Test` | 3 | 3 | 0 | 0 | 0 | — |
+| `cliente` | `FabricaServicioHistorialPruebasCU03Test` | 3 | 3 | 0 | 0 | 0 | — |
+| `cliente` | `FormatosHistorialPruebasCU03Test` | 11 | 11 | 0 | 0 | 0 | — |
+| `cliente` | `GestorHistorialClientePruebasCU03Test` | 17 | 17 | 0 | 0 | 0 | — |
+| `cliente` | `MensajesYFormatosHistorialPruebasCU03Test` | 1 | 1 | 0 | 0 | 0 | — |
+| `cliente` | `ServicioHistorialEnMemoriaPruebasCU03Test` | 2 | 2 | 0 | 0 | 0 | — |
+| `cliente` | `ServicioHistorialSocketPruebasCU03Test` | 4 | 4 | 0 | 0 | 0 | — |
+| **Total** | — | **113** | **111** | **0** | **0** | **2** | — |
+ 
+Resumen por módulo (solo tests de CU03): `comun` 28 · `servidor` 47 (2 omitidos) · `cliente` 38. Los 2 omitidos son `CP-CU03-65` y `CP-CU03-66` (ver 4.4).
+ 
+### 4.3 Cobertura de código (JaCoCo)
+ 
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). La cobertura es la de todo el módulo, con todos sus tests.
+ 
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | módulo completo | 605 / 699 | 86.6 % | — | — | ✅ |
+| `servidor` | módulo completo | 848 / 941 | 90.1 % | — | — | ✅ |
+| `cliente` | módulo completo | 1592 / 1945 | 81.9 % | — | — | ✅ |
+ 
+Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor` 848 / 941 (90,1 %) ✅ · `cliente` 1592 / 1945 (81,9 %) ✅. No hizo falta añadir casos de caja blanca.
+ 
+### 4.4 Defectos / No conformidades detectadas
+ 
+**NC-CU03-01 — `HistorialService.consultarHistorial` comprueba el paciente antes de validar el rango de fechas** (issue #<nº del issue de la NC>, a cargo de Álvaro).
+ 
+- **Casos:** `CP-CU03-65` y `CP-CU03-66` (marcados `@Disabled` para no romper el build; no se ha tocado el código de producción, DEC-052).
+- **Esperado** (especificación, flujo 6.1: el paso 4 valida DNI y fechas antes del paso 5, que comprueba el paciente): con `hasta` anterior a `desde`, respuesta `CAMPO_NO_VALIDO` en `hasta`, sea cual sea el estado del paciente.
+- **Obtenido:** con un DNI válido no registrado (`11111111H`) responde `PACIENTE_NO_ENCONTRADO`; con un paciente de baja (`87654321X`), `PACIENTE_DE_BAJA`. Con un paciente activo sí responde `CAMPO_NO_VALIDO` en `hasta`.
+- **Ubicación:** `servidor/src/main/java/es/uclm/esi/iso2/servidor/historial/HistorialService.java`, método `consultarHistorial` (líneas 36-37): `pacienteActivo(dni)` se ejecuta antes que `ValidadorHistorial.validarRango(desde, hasta)`.
+- **Estado:** abierta. Al corregirla hay que quitar el `@Disabled` de los dos casos.
+ 
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `<modulo>/target/site/surefire.html`
+- **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
