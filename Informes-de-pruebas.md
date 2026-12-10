@@ -2344,3 +2344,434 @@ Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor`
 ### 4.5 Rutas a los informes HTML generados
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
+
+# Informe de pruebas — CU15: Administrar listas de espera
+
+- **Caso de uso:** CU15 — Administrar listas de espera (`RF15`, actor: Personal Administrativo)
+- **Responsable de las pruebas:** Carla Dacuña Fernández (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación del CU15: Óscar Carrasco Ramírez.
+- **Módulos probados:** `comun` / `servidor` / `cliente`
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-10
+- **Rama / issues:** `feature/pruebas-CU15` · issue de pruebas #156 · defecto #157 · issue padre #140
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU15/CU15_Administrar_listas_de_espera.pdf` (flujos 6.1 a 6.5, alternativos `FA-01` a `FA-11`, `RN-01` a `RN-10`, `CA-01` a `CA-13`).
+- Decisiones aplicables: `DEC-033`, `DEC-044` (horario provisional 08:00–20:00, lunes a viernes), `DEC-052`, `DEC-059`, `DEC-060`, `DEC-093`, `DEC-096`, y las que cita la ficha del caso de uso (`DEC-117` y `DEC-122` para las agendas cerradas y las franjas de CU14). `DECISIONS.md` no tiene ninguna decisión propia de CU15.
+- Estado del código: PR #148 (documentación), #150 (diagramas), #151 (cliente) y #155 (servidor), ya en `develop`. **CU15 no tenía ningún test propio**: las PR los dejan para el cruce (`DEC-096`). Los tests de otros CU no se cuentan.
+- Clases bajo prueba:
+  - `comun`: `ProtocoloListasEspera`, `EntradaListaEspera`, `EstadoListaEspera`, `AltaListaEsperaRequestDTO`, `FiltroListaEsperaDTO` y el resto de DTO de la lista de espera.
+  - `servidor`: `ListaEsperaService`, `ListaEsperaDAO` (tabla `lista_espera`), `OperacionesListasEspera` y un test de integración por sockets con `Servidor` (conexión con CU06, CU12 y CU13).
+  - `cliente`: `GestorListasEsperaCliente`, `ServicioListasEsperaEnMemoria`, `ServicioListasEsperaSocket`, `FabricaServicioListasEspera`, `FormatosListasEspera`, `MensajesListasEspera`.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+Convenciones: el reloj de los tests de servicio y cliente es fijo (`Clock.fixed`, **miércoles 02/12/2026 10:00**). «Hueco» es un intervalo de la duración del tipo de prueba, que empieza en el inicio de una franja y avanza de `duración` en `duración`. «Ocupado» es el que se solapa con una cita `PROGRAMADA` del mismo recurso o del mismo paciente.
+
+#### Operación: `buscarEntradas(filtro)` · `LISTAR_ESPERA` (flujo 6.1)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idTipoPrueba` | `CEV-1`: un tipo con entradas · `CEV-2`: sin filtro | — | `CEI-1`: texto no numérico (protocolo) | — |
+| `prioridad` | `CEV-3`: `URGENTE`, `PREFERENTE` u `ORDINARIO` · `CEV-4`: sin filtro | — | `CEI-2`: valor desconocido (protocolo) | — |
+| `estado` | `CEV-5`: `EN_ESPERA`, `ASIGNADA` o `RETIRADA` · `CEV-6`: sin filtro | — | `CEI-3`: valor desconocido (protocolo) | — |
+| `dniPaciente` | `CEV-7`: DNI válido · `CEV-8`: en minúsculas y con espacios (se normaliza) · `CEV-9`: vacío o solo espacios | — | `CEI-4`: formato incorrecto (`1234`), `FA-01` | — |
+| Resultado | `CEV-10`: varias entradas, ordenadas por prioridad y luego por fecha de entrada (`RN-04`) | `AVL-V1`: 0 entradas (`FA-04`) · `AVL-V2`: 1 entrada | — | — |
+
+#### Operación: `registrarEntrada(req)` · `REGISTRAR_ESPERA` (flujo 6.2)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idSolicitud` | `CEV-11`: solicitud `PENDIENTE_DE_CITAR` de un paciente activo (`RN-02`) | — | `CEI-5`: vacío o nulo (`FA-01`) · `CEI-6`: no numérico (cliente y protocolo) · `CEI-7`: no existe · `CEI-8`: no está `PENDIENTE_DE_CITAR` · `CEI-9`: paciente de baja · `CEI-10`: paciente inexistente en CU12 (`FA-02`) | `AVL-I1`: 0 · `AVL-I2`: negativo (`-1`, `-3`) |
+| Entrada previa | `CEV-12`: la solicitud no tiene entrada · `CEV-13`: solo tiene una entrada `RETIRADA` | — | `CEI-11`: ya tiene una entrada `EN_ESPERA` (`RN-03`, `FA-03`) | — |
+| `prioridad` | `CEV-14`: `URGENTE` · `CEV-15`: `PREFERENTE` · `CEV-16`: `ORDINARIO` · `CEV-17`: nula (usa la de la solicitud) | — | — | — |
+| `observaciones` | `CEV-18`: vacías o nulas · `CEV-19`: texto normal, con espacios por los lados (se recorta) | `AVL-V3`: 500 caracteres | — | `AVL-I3`: 501 caracteres |
+
+#### Operación: `cambiarPrioridad(req)` · `CAMBIAR_PRIORIDAD_ESPERA` (flujo 6.3)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idEntrada` | `CEV-20`: existe y está `EN_ESPERA` (`RN-09`) | — | `CEI-12`: petición nula o id vacío · `CEI-13`: no existe · `CEI-14`: está `ASIGNADA` o `RETIRADA` · `CEI-15`: deja de estar `EN_ESPERA` justo al guardar (otro usuario) | — |
+| `nuevaPrioridad` | `CEV-21`: distinta de la actual | — | `CEI-16`: igual a la actual (`FA-05`) · `CEI-17`: nula | — |
+| `motivo` | `CEV-22`: texto con espacios por los lados (se recorta) | `AVL-V4`: 1 carácter · `AVL-V5`: 255 caracteres | `CEI-18`: vacío, solo espacios o nulo (`FA-05`) | `AVL-I4`: 256 caracteres |
+
+#### Operación: `consultarHuecos(idEntrada, idRecurso, desde, hasta)` · `CONSULTAR_HUECOS_ESPERA` (flujo 6.4)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idEntrada` | `CEV-20` | — | `CEI-13`, `CEI-14` | — |
+| `idRecurso` | `CEV-23`: recurso existente | — | `CEI-19`: no existe · `CEI-20`: vacío o texto no numérico (protocolo) | — |
+| `desde` / `hasta` | `CEV-24`: `desde` anterior a `hasta` · `CEV-25`: varios días | `AVL-V6`: `desde` = `hasta` | `CEI-21`: nulas o vacías (`FA-01`) · `CEI-22`: mal escritas (cliente `dd/mm/aaaa`, protocolo `aaaa-mm-dd`) · `CEI-23`: `hasta` anterior a `desde` | `AVL-I5`: `hasta` = `desde` − 1 día |
+| Agenda del día (CU14) | `CEV-26`: sin agenda y laborable (08:00–20:00, `DEC-044`) · `CEV-27`: agenda abierta, solo cuentan las franjas `DISPONIBLE` · `CEV-28`: franja que no es múltiplo de la duración · `CEV-29`: hoy (solo horas posteriores a «ahora») | — | `CEI-24`: sábado o domingo sin agenda (`FA-07`) · `CEI-25`: agenda `CERRADA` (0 huecos) | — |
+| Citas existentes (`RN-06`) | `CEV-30`: `PROGRAMADA` del recurso · `CEV-31`: `PROGRAMADA` del paciente en otro recurso · `CEV-32`: `CANCELADA`, o de otro paciente y otro recurso (no ocupan) | — | — | — |
+
+#### Operación: `asignarHueco(req)` · `ASIGNAR_HUECO_ESPERA` (flujo 6.4, `RN-07`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idEntrada` | `CEV-20` | — | `CEI-12`, `CEI-13`, `CEI-14` | — |
+| `idRecurso` | `CEV-23` | — | `CEI-26`: nulo · `CEI-27`: no existe (cliente en memoria) | — |
+| `inicio` | `CEV-33`: hueco libre, futuro y dentro de horario | — | `CEI-28`: nulo · `CEI-29`: ya pasado (`FECHA_PASADA`) · `CEI-30`: fuera de horario (21:00 o fin de semana) · `CEI-31`: fuera de las franjas de la agenda (`FUERA_DE_AGENDA`) · `CEI-32`: solape de recurso · `CEI-33`: solape de paciente (`FA-08`) | — |
+| `duracionMinutos` | `CEV-34`: nula (la del tipo de prueba) · `CEV-35`: positiva | `AVL-V7`: 1 | `CEI-34`: no numérica (cliente) | `AVL-I6`: 0 · `AVL-I7`: negativa |
+| Paciente y solicitud al confirmar | `CEV-36`: siguen activo y pendiente | — | `CEI-35`: el paciente se da de baja antes de confirmar · `CEI-36`: la solicitud deja de estar pendiente (`FA-09`) | — |
+| Atomicidad (`RN-07`) | `CEV-37`: cita + solicitud `CITADA` + entrada `ASIGNADA` | — | `CEI-37`: la entrada deja de estar `EN_ESPERA` al guardar · `CEI-38`: el DAO falla con una excepción · `CEI-39`: falla además la cancelación compensatoria | — |
+
+#### Operación: `retirarEntrada(req)` · `RETIRAR_ESPERA` (flujo 6.5)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idEntrada` | `CEV-20` | — | `CEI-12`, `CEI-13`, `CEI-14` (ya retirada o ya asignada), `CEI-15` | — |
+| `motivo` | `CEV-22` | `AVL-V4`, `AVL-V5` | `CEI-18`: vacío, solo espacios o nulo (`FA-10`) | `AVL-I4` |
+| Resultado | `CEV-38`: baja lógica: la fila se conserva como `RETIRADA`, con motivo y fecha (`RN-08`) | — | — | — |
+
+#### Transversal: protocolo, conexión y configuración
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Mensajes del protocolo | `CEV-39`: peticiones, entradas, huecos y asignaciones bien formados | — | `CEI-40`: nº de argumentos distinto del esperado · `CEI-41`: campos de menos, de más o con valores no numéricos · `CEI-42`: operación desconocida · `CEI-43`: fallo inesperado del servicio | — |
+| Servidor | `CEV-40`: responde | — | `CEI-44`: no responde, cierra la conexión o no hay servidor (`FA-11`) · `CEI-45`: respuesta que no se puede interpretar | — |
+| Configuración del cliente | `CEV-41`: modo `memoria`, `socket` o sin modo | — | `CEI-46`: modo desconocido · `CEI-47`: puerto no numérico o fuera de 1–65535 | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-02:** solo se registra una solicitud `PENDIENTE_DE_CITAR` de un paciente activo. **RN-03:** no se duplica una entrada `EN_ESPERA` por solicitud. **RN-04:** orden por prioridad y luego por fecha de entrada. **RN-05:** el cambio de prioridad exige motivo de 1 a 255 caracteres y una prioridad distinta, y conserva la fecha de entrada.
+- **RN-06:** los huecos salen de las franjas `DISPONIBLE` de las agendas abiertas, o de `DEC-044` si no hay agenda, y descuentan las citas `PROGRAMADA`. **RN-07:** la asignación es atómica (cita + solicitud `CITADA` + entrada `ASIGNADA`). **RN-08:** la retirada es lógica y lleva motivo. **RN-09:** solo se modifica una entrada `EN_ESPERA`.
+- **FA-01:** campo obligatorio o con formato incorrecto. **FA-02:** solicitud inexistente, no pendiente o paciente de baja. **FA-03:** duplicado. **FA-04:** sin resultados. **FA-05:** sin motivo o misma prioridad. **FA-06:** entrada inexistente o ya resuelta. **FA-07:** sin huecos. **FA-08:** hueco ocupado, solape o fuera de agenda al confirmar. **FA-09:** paciente de baja o solicitud ya no pendiente antes de confirmar. **FA-10:** retirada sin motivo. **FA-11:** sin conexión.
+- **RN-10** (una cita cancelada devuelve la solicitud a `PENDIENTE_DE_CITAR`) la implementa CU13 y no se prueba aquí.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros. Los casos `CP-CU15-46` a `49` son transversales y se identifican por el módulo donde se prueban.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU15-01` | `buscarEntradas` | 4 entradas de distinta prioridad y fecha | sin filtro (o `null`) | `CEV-2`, `CEV-4`, `CEV-6`, `CEV-9`, `CEV-10` | Todas, ordenadas por prioridad y luego por fecha (`RN-04`) |
+| `CP-CU15-02` | `buscarEntradas` | entradas de dos tipos | `idTipoPrueba` = 2 | `CEV-1` | Solo las de ese tipo |
+| `CP-CU15-03` | `buscarEntradas` | entradas urgente y ordinaria | `prioridad` = `ORDINARIO` | `CEV-3` | Solo las ordinarias |
+| `CP-CU15-04` | `buscarEntradas` | una entrada en cada estado | `estado` = `EN_ESPERA`, `ASIGNADA`, `RETIRADA` | `CEV-5` | Solo las de ese estado |
+| `CP-CU15-05` | `buscarEntradas` | entradas de dos pacientes | DNI ` 12345678z ` | `CEV-7`, `CEV-8` | Solo las de ese paciente (DNI normalizado) |
+| `CP-CU15-06` | `buscarEntradas` | entradas variadas | tipo, prioridad, estado y DNI a la vez | `CEV-1`, `CEV-3`, `CEV-5`, `CEV-7` | Solo las que cumplen todos los filtros |
+| `CP-CU15-09` | `registrarEntrada` | solicitud 46 pendiente | prioridad `URGENTE` | `CEV-11`, `CEV-12`, `CEV-14` | Entrada `EN_ESPERA`, fecha del reloj, datos de la solicitud |
+| `CP-CU15-10` | `registrarEntrada` | solicitud 45 pendiente (urgente) | prioridad `PREFERENTE` | `CEV-15` | Prioridad indicada, no la de la solicitud |
+| `CP-CU15-11` | `registrarEntrada` | solicitud 45 pendiente | prioridad `ORDINARIO` | `CEV-16` | Prioridad indicada |
+| `CP-CU15-12` | `registrarEntrada` | solicitud 47 pendiente (ordinaria) | prioridad nula, observaciones de 500 caracteres con espacios | `CEV-17`, `CEV-19`, `AVL-V3` | Prioridad de la solicitud y observaciones recortadas |
+| `CP-CU15-20` | `cambiarPrioridad` | entrada `ORDINARIO` en espera | `URGENTE`, motivo de 1 carácter | `CEV-20`, `CEV-21`, `CEV-22`, `AVL-V4` | Prioridad y motivo guardados, fecha de entrada intacta (`RN-05`) |
+| `CP-CU15-21` | `cambiarPrioridad` | entrada en espera | `PREFERENTE`, motivo de 255 caracteres con espacios | `AVL-V5` | Cambio aceptado, motivo recortado |
+| `CP-CU15-28` | `consultarHuecos` | recurso 1, jueves 03/12/2026, citas del recurso y del paciente | tipo de 30 min | `CEV-23`, `CEV-26`..`CEV-32` | Huecos de 08:00 a 20:00 sin los ocupados; con agenda, solo franjas `DISPONIBLE`; hoy, solo futuros |
+| `CP-CU15-29` | `consultarHuecos` | recurso 1, tipo de 45 min | `desde` = `hasta`; y dos días | `CEV-24`, `CEV-25`, `AVL-V6` | Huecos de uno y de dos días laborables |
+| `CP-CU15-34` | `asignarHueco` | entrada en espera de la solicitud 45 | recurso 1, jueves 10:00, 45 min | `CEV-33`, `CEV-35`, `CEV-36`, `CEV-37` | Cita creada, solicitud `CITADA`, entrada `ASIGNADA` (`RN-07`) |
+| `CP-CU15-35` | `asignarHueco` | entrada en espera | duración nula | `CEV-34`, `AVL-V7` | Se usa la duración del tipo de prueba; con 1 minuto también se acepta |
+| `CP-CU15-43` | `retirarEntrada` | entrada en espera | motivo ` No acude `; 255 caracteres | `CEV-22`, `CEV-38`, `AVL-V5` | Entrada `RETIRADA`, motivo recortado, fecha de resolución, fila conservada (`RN-08`) |
+| `CP-CU15-46` | Protocolo y operaciones de red | mensajes bien formados | las seis peticiones y sus respuestas | `CEV-39` | Ida y vuelta sin pérdida de campos; formato de cada petición |
+| `CP-CU15-47` | `Servidor` por sockets con H2 | solicitudes de CU06, pacientes de CU12, citas de CU13 | registrar, listar, cambiar prioridad, consultar huecos, asignar y retirar | `CEV-40` y todas las operaciones | Estados y base de datos coherentes en cada paso |
+| `CP-CU15-48` | `Servidor` tras reiniciar | entradas en espera y retirada | reinicio del servidor sobre la misma base de datos | `CEV-40` | Las entradas y sus estados se conservan |
+| `CP-CU15-49` | Cliente: fábrica y servicio de ejemplo | configuración por propiedades | modo `memoria`, `socket` y sin modo | `CEV-41` | Se crea el servicio correspondiente, con host y puerto |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU15-07` | `buscarEntradas` | ninguna entrada cumple | `idTipoPrueba` = 3 | `AVL-V1`, `FA-04` | Lista vacía, sin error; el cliente muestra «No se han encontrado entradas…» |
+| `CP-CU15-08` | `buscarEntradas` | — | DNI `1234` | `CEI-4`, `FA-01` | `CAMPO_NO_VALIDO` en `dniPaciente`, y el cliente ni llama al servidor |
+| `CP-CU15-13` | `registrarEntrada` | — | `idSolicitud` vacío o nulo | `CEI-5` | `CAMPO_OBLIGATORIO` en `idSolicitud` |
+| `CP-CU15-14` | `registrarEntrada` | — | `idSolicitud` = 0, −1, −3 o `abc` | `AVL-I1`, `AVL-I2`, `CEI-6` | `CAMPO_NO_VALIDO` en `idSolicitud` (servidor, cliente en memoria y gestor) |
+| `CP-CU15-15` | `registrarEntrada` | — | solicitud 999 | `CEI-7`, `FA-02` | `SOLICITUD_NO_ENCONTRADA` |
+| `CP-CU15-16` | `registrarEntrada` | solicitud `CITADA` | solicitud 48 | `CEI-8`, `RN-02` | `SOLICITUD_NO_MODIFICABLE` |
+| `CP-CU15-17` | `registrarEntrada` | paciente de baja o inexistente | solicitud 49 o 60 | `CEI-9`, `CEI-10` | `PACIENTE_DE_BAJA` o `PACIENTE_NO_ENCONTRADO` en `dniPaciente`; no se guarda nada |
+| `CP-CU15-18` | `registrarEntrada` | la solicitud ya está en espera | solicitud 45 otra vez | `CEI-11`, `RN-03`, `FA-03` | `ENTRADA_ESPERA_DUPLICADA` (detalle: id de solicitud); tras una retirada sí se puede volver a registrar (`CEV-13`) |
+| `CP-CU15-19` | `registrarEntrada` | — | observaciones de 501 caracteres | `AVL-I3` | `CAMPO_NO_VALIDO` en `observaciones` |
+| `CP-CU15-22` | `cambiarPrioridad` | entrada en espera | motivo vacío, solo espacios o nulo | `CEI-18`, `FA-05` | `CAMPO_OBLIGATORIO` en `motivo`; prioridad sin cambios |
+| `CP-CU15-23` | `cambiarPrioridad` | entrada en espera | motivo de 256 caracteres | `AVL-I4` | `CAMPO_NO_VALIDO` en `motivo` |
+| `CP-CU15-24` | `cambiarPrioridad` | entrada `PREFERENTE` | `PREFERENTE` | `CEI-16`, `FA-05` | `PRIORIDAD_SIN_CAMBIO` |
+| `CP-CU15-25` | `cambiarPrioridad` | entrada en espera | prioridad nula; petición nula | `CEI-17`, `CEI-12` | `CAMPO_OBLIGATORIO` en `prioridad` / `idEntrada` |
+| `CP-CU15-26` | cambiar, huecos, asignar y retirar | — | entrada 999 | `CEI-13`, `FA-06` | `ENTRADA_ESPERA_NO_ENCONTRADA` |
+| `CP-CU15-27` | cambiar, huecos, asignar y retirar | entrada `ASIGNADA` o `RETIRADA`; o carrera con otro usuario | cualquier cambio | `CEI-14`, `CEI-15`, `RN-09`, `FA-06` | `ENTRADA_ESPERA_NO_MODIFICABLE` |
+| `CP-CU15-30` | `consultarHuecos` | fin de semana sin agenda, o agenda cerrada | sábado y domingo | `CEI-24`, `CEI-25`, `FA-07` | Lista vacía, sin error |
+| `CP-CU15-31` | `consultarHuecos` | — | recurso 77 | `CEI-19` | `CAMPO_NO_VALIDO` en `idRecurso` |
+| `CP-CU15-32` | `consultarHuecos` | — | `desde` o `hasta` nulas o vacías | `CEI-21`, `FA-01` | `CAMPO_OBLIGATORIO` en `desde` / `hasta` |
+| `CP-CU15-33` | `consultarHuecos` | — | `hasta` = `desde` − 1 día; fecha mal escrita; `31/02/2026` | `AVL-I5`, `CEI-22`, `CEI-23` | `CAMPO_NO_VALIDO` en `hasta` / `desde` |
+| `CP-CU15-36` | `asignarHueco` | entrada en espera | duración 0, −1, −5, `abc`, `4.5` | `AVL-I6`, `AVL-I7`, `CEI-34` | `CAMPO_NO_VALIDO` en `duracionMinutos`; entrada sigue en espera |
+| `CP-CU15-37` | `asignarHueco` | entrada en espera | `inicio` una hora antes de «ahora» | `CEI-29` | `FECHA_PASADA` en `inicio` |
+| `CP-CU15-38` | `asignarHueco` | entrada en espera | 21:00; sábado 10:00 | `CEI-30` | `FUERA_DE_HORARIO` en `inicio` |
+| `CP-CU15-39` | `asignarHueco` | cita `PROGRAMADA` en el recurso | `inicio` que se solapa | `CEI-32`, `FA-08` | `SOLAPE_RECURSO`; entrada sigue en espera |
+| `CP-CU15-40` | `asignarHueco` | cita `PROGRAMADA` del paciente en otro recurso | `inicio` que se solapa | `CEI-33`, `FA-08` | `SOLAPE_PACIENTE`; y `FUERA_DE_AGENDA` fuera de las franjas (`CEI-31`) |
+| `CP-CU15-41` | `asignarHueco` | el paciente se da de baja, o la solicitud ya no está pendiente, tras registrar | hueco libre | `CEI-35`, `CEI-36`, `FA-09` | `PACIENTE_DE_BAJA` / `SOLICITUD_NO_MODIFICABLE`; no se crea la cita |
+| `CP-CU15-42` | `asignarHueco` | la entrada deja de estar en espera al guardar; el DAO falla; falla la cancelación | hueco libre | `CEI-37`, `CEI-38`, `CEI-39`, `RN-07` | Se cancela la cita creada («Conflicto concurrente en lista de espera»); error original sin cambios |
+| `CP-CU15-44` | `retirarEntrada` | entrada en espera | motivo vacío, solo espacios, nulo o de 256 caracteres; petición nula | `CEI-18`, `AVL-I4`, `FA-10` | `CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO` en `motivo`; entrada sigue en espera |
+| `CP-CU15-45` | `retirarEntrada` | entrada ya retirada, ya asignada o inexistente | segunda retirada | `CEI-14`, `CEI-13`, `FA-06` | `ENTRADA_ESPERA_NO_MODIFICABLE` / `ENTRADA_ESPERA_NO_ENCONTRADA`; motivo original intacto |
+
+*(Los casos `CP-CU15-46` a `49` incluyen también sus variantes de error: argumentos de más o de menos, operación desconocida, fallo inesperado del servicio, respuesta no interpretable, servidor que cierra o no existe (`SIN_CONEXION`, `FA-11`), modo o puerto no válidos. Aparecen en la trazabilidad con su método.)*
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Cada fila es un método JUnit 6. Los 49 casos de diseño quedan cubiertos; un test puede cubrir varios casos cuando comparten la misma ejecución (`13..19` significa del 13 al 19).
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `desempateYFechaNula()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `normalizacion()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `ordenPrioridadYFifo()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `prioridadYEstado()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarOrdenado()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinFiltrosOrdenado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-01` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarSinFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-01..06` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-02..06` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-02` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-02..06` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarConFiltros()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-02` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorTipo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-03` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-04` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorEstado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-05` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtroPorDniNormalizado()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-06` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `filtrosCombinados()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-07` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarSinResultados()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-07` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarSinResultados()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-08` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `buscarDniNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `listarDniNoValido()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarErrorDelServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-08` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarFiltrosNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-09` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearConTipoInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `crearYLeer()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarUrgente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-09` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-09/12` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-10` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPreferente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-11` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarOrdinario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-12` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinPrioridadYObservacionesLimite()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `observacionesLimiteYVacias()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPrioridadPorDefectoYObservacionesLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-12` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSinPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `etiquetas()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13/14/19` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeCampo()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSinSolicitud()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-13` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSinSolicitud()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-13/14` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarSolicitudNoValida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-13/19` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-13..19 y 31..33` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `erroresPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-14` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarSolicitudNoValida()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-14` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-14` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarSolicitudNoPositiva()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-15..18, 24, 26, 27, 45` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesPropios()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-15..18` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-15` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-15/16/17/18` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `registrarErroresDeNegocio()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-16` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarSolicitudNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteDeBaja()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-17` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarPacienteInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `existeActivaPorSolicitud()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarDuplicada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarTrasRetirada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-18` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `registrarDuplicada()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-19` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `registrarObservacionesDemasiadoLargasYVariosErrores()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-19` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `registrarObservacionesDemasiadoLargas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-20` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `cambiarPrioridadConservaFecha()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-20/21` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridad()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridad()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridad()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-20` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridad()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-20/22/23/24/25` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-21` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoLimite()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-22/23/25` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-22` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-23` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadMotivoDemasiadoLargo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-24/26/27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `cambiarPrioridadErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-24` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-24` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadSinCambio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-25` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadNula()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-25/26` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `cambiarPrioridadCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `buscarPorIdInexistente()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-26` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-26/27` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `entradaNoModificable()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-27` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `puedeGestionar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `actualizarPrioridadNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-27` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `cambiarPrioridadEntradaNoModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `fechasYCodigos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-28/29` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaAbierta()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosDescuentanCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFranjaNoMultiplo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosIgnoranCitasCanceladas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosSoloFuturos()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-28` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-28/29/30` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-28` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `huecosSoloFuturos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-29` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosUnDiaYVariosDias()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30/37..42` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajesDeHuecos()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosConAgendaCerrada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFinDeSemana()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-30` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecosVacio()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-31/32/33` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-31` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRecursoInexistente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-31/32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-31/32/33` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `consultarHuecosCamposNoValidos()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-32` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosFechasNulas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-32` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `consultarHuecosFechaVaciaLaResuelveElServicio()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-33` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `huecosRangoInvertido()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `asignada()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHueco()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarAsignada()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHueco()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCamposObligatoriosYEntrada()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-34` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHueco()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-34` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoCamposObligatorios()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-35/36` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoDuracion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-35` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionPorDefecto()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-35` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `asignarHuecoSinDuracionYCamposNoValidos()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-35/36` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoDuracion()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-36` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoDuracionNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-37..42` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `asignarHuecoErroresDelServidor()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-37/38/39/40` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoErroresDeCitas()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-37/38/39/40` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `asignarHuecoErroresDeCita()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoPacienteDeBajaAntesDeConfirmar()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoSolicitudYaNoPendiente()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-41` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `pacienteDeBajaAntesDeAsignar()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiFallaElDao()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoCompensaLaCitaSiLaEntradaYaNoEsModificable()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-42` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `asignarHuecoFallaLaCompensacion()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `comun` | `EntradaListaEsperaPruebasCU15Test` | `retirada()` | [`EntradaListaEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/EntradaListaEsperaPruebasCU15Test.java) |
+| `CP-CU15-43` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirar()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `marcarRetirada()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirar()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarMotivoLimites()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-43` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirar()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-43/44` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+| `CP-CU15-44` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarMotivoNoValido()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-44` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarSinMotivo()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-44/45` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `retirarErrores()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-45` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `retirarNoModificable()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaDAOPruebasCU15Test` | `retirarNoModificable()` | [`ListaEsperaDAOPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaDAOPruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarCarreraConOtroUsuario()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-45` | `servidor` | `ListaEsperaServicePruebasCU15Test` | `retirarEntradaNoValida()` | [`ListaEsperaServicePruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/listasespera/ListaEsperaServicePruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `falloInesperadoYOperacionDesconocida()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `listarConFiltros()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `servidor` | `OperacionesListasEsperaPruebasCU15Test` | `numeroDeArgumentosIncorrecto()` | [`OperacionesListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `asignacion()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaAsignadaYRetirada()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `entradaIdaYVuelta()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `errores()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `huecos()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `listaDeEntradas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `peticiones()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `comun` | `ProtocoloListasEsperaPruebasCU15Test` | `respuestasMalFormadas()` | [`ProtocoloListasEsperaPruebasCU15Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `asignarHueco()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `buscar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `cambiarPrioridad()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `consultarHuecos()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorDelServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `errorSinDetalle()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `registrar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `respuestaNoValida()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-46` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `retirar()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-47` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `cicloCompletoPorSockets()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | `mensajeGeneral()` | [`FormatosYMensajesListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `sinConexion()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `servidorCierraSinResponder()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-48` | `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | `sinServidor()` | [`ServicioListasEsperaSocketPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaSocketPruebasCU15Test.java) |
+| `CP-CU15-48` | `servidor` | `ServidorListasEsperaPruebasCU15Test` | `reinicioConservaLasEntradas()` | [`ServidorListasEsperaPruebasCU15Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `configuracionNoValida()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | `seleccionaElServicio()` | [`FabricaServicioListasEsperaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioListasEsperaPruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `GestorListasEsperaClientePruebasCU15Test` | `catalogosConError()` | [`GestorListasEsperaClientePruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorListasEsperaClientePruebasCU15Test.java) |
+| `CP-CU15-49` | `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | `datosDeEjemplo()` | [`ServicioListasEsperaEnMemoriaPruebasCU15Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioListasEsperaEnMemoriaPruebasCU15Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** DAO en memoria, pacientes, solicitudes, citas y agendas falsos para `ListaEsperaService`; servicio doble para `OperacionesListasEspera`; servicio doble para `GestorListasEsperaCliente`; servidor falso de un solo uso (`ServerSocket(0)`) para `ServicioListasEsperaSocket`. Todo en Java puro, sin Mockito.
+- **Base de datos:** H2 en memoria con `MODE=MySQL` (`DEC-093`) y los mismos scripts SQL que MySQL para `ListaEsperaDAO` y para el servidor completo.
+- **Fixtures y determinismo:** `Clock.fixed` (miércoles 02/12/2026 10:00) en servicio y cliente en memoria. En el test de servidor completo por sockets (`ServidorListasEsperaPruebasCU15Test`) se usa el reloj del sistema, así que los días se calculan a partir de hoy más 400 días, en día laborable, sin agenda de ejemplo (`DEC-044`).
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` (`PantallaListasEspera`, `FormularioEntradaEspera`, `TareaListasEspera`, JavaFX) excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+Resultado tras corregir el defecto `DEF-CU15-01`. En la primera ejecución falló 1 test (ver 4.4).
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `EntradaListaEsperaPruebasCU15Test` | 6 | 6 | 0 | 0 | 0 | 0.014 |
+| `comun` | `ProtocoloListasEsperaPruebasCU15Test` | 8 | 8 | 0 | 0 | 0 | 0.018 |
+| `servidor` | `ListaEsperaDAOPruebasCU15Test` | 13 | 13 | 0 | 0 | 0 | 0.071 |
+| `servidor` | `ListaEsperaServicePruebasCU15Test` | 57 | 57 | 0 | 0 | 0 | 0.049 |
+| `servidor` | `OperacionesListasEsperaPruebasCU15Test` | 20 | 20 | 0 | 0 | 0 | 0.022 |
+| `servidor` | `ServidorListasEsperaPruebasCU15Test` | 4 | 4 | 0 | 0 | 0 | 0.070 |
+| `cliente` | `FabricaServicioListasEsperaPruebasCU15Test` | 2 | 2 | 0 | 0 | 0 | 0.006 |
+| `cliente` | `FormatosYMensajesListasEsperaPruebasCU15Test` | 7 | 7 | 0 | 0 | 0 | 0.016 |
+| `cliente` | `GestorListasEsperaClientePruebasCU15Test` | 24 | 24 | 0 | 0 | 0 | 0.033 |
+| `cliente` | `ServicioListasEsperaEnMemoriaPruebasCU15Test` | 16 | 16 | 0 | 0 | 0 | 0.017 |
+| `cliente` | `ServicioListasEsperaSocketPruebasCU15Test` | 12 | 12 | 0 | 0 | 0 | 0.041 |
+| **Total** | — | **169** | **169** | **0** | **0** | **0** | **0.357** |
+
+`mvn verify` en local: `BUILD SUCCESS` en los cuatro módulos y `jacoco:check` cumplido.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Se muestran las clases de CU15 (`jacoco.csv` de cada módulo).
+
+| Módulo | Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `AltaListaEsperaRequestDTO` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `EntradaListaEspera` | `13 / 15` | `86.7 %` | `95.5 %` | `98.0 %` | ✅ |
+| `comun` | `EstadoListaEspera` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `FiltroListaEsperaDTO` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `ProtocoloListasEspera` | `38 / 46` | `82.6 %` | `93.1 %` | `94.1 %` | ✅ |
+| `servidor` | `ListaEsperaDAO` | `33 / 38` | `86.8 %` | `86.8 %` | `89.4 %` | ✅ |
+| `servidor` | `ListaEsperaException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `ListaEsperaService` | `101 / 104` | `97.1 %` | `98.2 %` | `97.9 %` | ✅ |
+| `servidor` | `OperacionesListasEspera` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `ExcepcionServicioListasEspera` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `FabricaServicioListasEspera` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `FormatosListasEspera` | `14 / 14` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `GestorListasEsperaCliente` | `79 / 81` | `97.5 %` | `100.0 %` | `99.5 %` | ✅ |
+| `cliente` | `GestorListasEsperaCliente.Errores` | `12 / 12` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `MensajesListasEspera` | `42 / 42` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `ResultadoListaEspera` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `ServicioListasEsperaEnMemoria` | `120 / 128` | `93.8 %` | `98.9 %` | `98.7 %` | ✅ |
+| `cliente` | `ServicioListasEsperaSocket` | `4 / 4` | `100.0 %` | `90.5 %` | `89.5 %` | ✅ |
+| **Resumen clases CU15** | **`comun`** | **`53 / 63`** | **`84.1 %`** | **`93.8 %`** | **`95.2 %`** | ✅ |
+| **Resumen clases CU15** | **`servidor`** | **`144 / 152`** | **`94.7 %`** | **`94.9 %`** | **`95.8 %`** | ✅ |
+| **Resumen clases CU15** | **`cliente`** | **`275 / 285`** | **`96.5 %`** | **`98.7 %`** | **`98.3 %`** | ✅ |
+
+No se han necesitado casos adicionales de caja blanca: las clases de CU15 superan el umbral con los 49 casos aprobados.
+
+### 4.4 Defectos / No conformidades detectadas
+
+| ID | Caso | Esperado | Obtenido | Dónde | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `DEF-CU15-01` (#157) | `CP-CU15-14` (cliente en memoria, `registrarSolicitudNoPositiva`) | `CAMPO_NO_VALIDO` en `idSolicitud` al registrar con id 0 o negativo (`FA-01`, igual que el servidor) | `SOLICITUD_NO_ENCONTRADA` | `ServicioListasEsperaEnMemoria.registrarEntrada` (no comprobaba que el id fuese positivo) | Corregido en el commit `fix(CU15)` de este PR; el test pasa |
+
+Corrección: se añade la comprobación `idSolicitud <= 0` antes de las demás, con el mismo código y detalle que el servidor. Impacto leve: `GestorListasEsperaCliente` ya rechaza esos valores antes de llamar al servicio, así que el usuario no lo veía.
+
+**Observaciones (no son defectos, sin test en rojo):**
+- `consultarHuecos` nunca devuelve el código `SIN_HUECOS_DISPONIBLES`: devuelve una lista vacía y el cliente muestra el mensaje «No hay huecos disponibles…» (`FA-07` se cumple en la pantalla).
+- Los huecos se calculan desde el inicio de cada franja avanzando de `duración` en `duración`, así que no se ofrece tiempo libre que quede entre citas no alineadas.
+- `consultarHuecos` rechaza un recurso inexistente con `CAMPO_NO_VALIDO`, un caso que la ficha no menciona.
+- Por lectura del código, sin test: `FabricaServicioListasEspera.crear((Properties) null)` lanza `NullPointerException`, a diferencia de `FabricaServicioCitasPaciente`, que acepta `null`. No lo exige la ficha.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `<modulo>/target/site/surefire.html`
+- **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
