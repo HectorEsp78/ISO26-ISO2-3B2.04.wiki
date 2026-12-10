@@ -3239,7 +3239,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 | **Resumen módulo** | **`cliente`** | **`1867 / 1947`** | **`95.9 %`** | **`99.3 %`** | **`99.2 %`** | ✅ |
 
 ### 4.4 Defectos / No conformidades detectadas
-- **DEF-CU22-01** (caso manual `PM-CU22-03`, issue #167): en `PantallaOperaciones`, después de guardar, confirmar o descartar se recarga la lista con `actualizar()` y la barra de mensajes se queda en «Conectando con el servidor…», tapando el mensaje de error o de éxito. Esperado: «Falta el dato obligatorio «Teléfono».». Obtenido: el campo se marca en rojo y lo escrito se conserva, pero no se ve ningún mensaje. Archivo: `cliente/src/main/java/es/uclm/esi/iso2/cliente/presentacion/PantallaOperaciones.java` (`guardar`, `confirmar`, `descartar` → `actualizar` → `ocupado`). Estado: abierto, lo corrige Alberto.
+- **DEF-CU22-01** (caso manual `PM-CU22-03`, issue #167): en `PantallaOperaciones`, después de guardar, confirmar o descartar se recarga la lista con `actualizar()` y la barra de mensajes se queda en «Conectando con el servidor…», tapando el mensaje de error o de éxito. Esperado: «Falta el dato obligatorio «Teléfono».». Obtenido: el campo se marca en rojo y lo escrito se conserva, pero no se ve ningún mensaje. Archivo: `cliente/src/main/java/es/uclm/esi/iso2/cliente/presentacion/PantallaOperaciones.java` (`guardar`, `confirmar`, `descartar` → `actualizar` → `ocupado`). Estado: **corregido** por Alberto en la PR #168 (issue #167 cerrada, 10/12/2026); PM-CU22-03 repetido después del arreglo y ya pasa.
 - Los 80 casos automáticos pasan en verde (la capa de presentación no tiene tests automáticos, DEC-060).
 - Observación (no es defecto según la especificación): si la operación real se ejecuta pero el cambio de estado no se puede guardar porque otra petición se adelantó (FA-08, `CP-CU22-147`), el servicio responde `OPERACION_NO_EN_CURSO` aunque CU12/CU13 ya hayan hecho la operación.
 
@@ -3249,7 +3249,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 | :--- | :--- |
 | `PM-CU22-01` | ✅ Se limpia solo el formulario, la lista sigue igual (3 operaciones) y no sale ningún error |
 | `PM-CU22-02` | ✅ Sale «No hay conexión con el servidor. Comprueba que está en marcha e inténtalo de nuevo.» y el DNI y el nombre escritos siguen en el formulario |
-| `PM-CU22-03` | ❌ El campo Teléfono se marca y lo escrito se conserva, pero el mensaje de error no se ve (DEF-CU22-01) |
+| PM-CU22-03 | ✅ (tras el arreglo de la PR #168) Sale «Falta el dato obligatorio «Teléfono».» y lo escrito se conserva. En la primera ejecución falló (DEF-CU22-01, issue #167) |
 
 ### 4.6 Rutas a los informes HTML generados
 - **Surefire:** `comun/target/reports/surefire.html`, `servidor/target/reports/surefire.html`, `cliente/target/reports/surefire.html`
