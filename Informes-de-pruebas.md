@@ -2084,10 +2084,65 @@ Observación de uso, no es un defecto: el campo de hora del diálogo de cambio e
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
-</details>
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>&lt;details&gt;
+&lt;summary&gt;&lt;b&gt;Informe de pruebas — CU03: Consultar historial de pruebas&lt;/b&gt;&lt;/summary&gt;
+<ul>
+<li><strong>Caso de uso:</strong> CU03 — Consultar historial de pruebas (RF03, actor: Paciente). Responsable de CU03: Álvaro Braojos Martín</li>
+<li><strong>Pruebas cruzadas (DEC-052) realizadas por:</strong> Alberto Calvo de Mora Riballo</li>
+<li><strong>Módulos probados:</strong> <code>comun</code>, <code>servidor</code> y <code>cliente</code> (la capa <code>cliente.presentacion</code> queda fuera, DEC-060)</li>
+<li><strong>Criterio de diseño:</strong> Clases de Equivalencia + Valores Límite (AVL) + Combinación <strong>Each Use</strong> (con aislamiento de clases inválidas)</li>
+<li><strong>Herramientas:</strong> JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, <code>DEC-033</code> / <code>DEC-060</code>)</li>
+<li><strong>Fecha:</strong> 2026-12-10</li>
+<li><strong>Issue:</strong> #153</li>
+</ul>
+<hr>
+<h2>1. Valores de prueba</h2>
+<h3>1.1 Alcance y fuentes consultadas</h3>
+<ul>
+<li>Especificación: <code>docs/casos-de-uso/CU03/CU03_Consultar_historial_de_pruebas.pdf</code> (v0.1, 07/12/2026).</li>
+<li>Decisiones aplicables: DEC-039, DEC-057, DEC-059, DEC-060, DEC-064, DEC-099 a DEC-102, DEC-033, DEC-052.</li>
+<li>Clases bajo prueba:
+<ul>
+<li><code>comun</code>: <code>ValidadorHistorial</code>, <code>ProtocoloHistorial</code>, <code>PruebaHistorial</code>, <code>DetallePruebaHistorial</code>.</li>
+<li><code>servidor</code>: <code>HistorialService</code>, <code>HistorialDAO</code> (con H2 en modo MySQL), <code>OperacionesHistorial</code>, integración por sockets.</li>
+<li><code>cliente</code>: <code>GestorHistorialCliente</code>, <code>FormatosHistorial</code>, <code>MensajesHistorial</code>, <code>ServicioHistorialSocket</code>, <code>ServicioHistorialEnMemoria</code>, <code>FabricaServicioHistorial</code>.</li>
+</ul>
+</li>
+<li>Ya existen tests de CU03 (autor del CU). Estas pruebas cruzadas se añaden en clases nuevas <code>*PruebasCU03Test</code>, sin modificar las existentes ni el código de producción.</li>
+</ul>
+<h3>1.2 Variables, precondiciones, clases de equivalencia y valores límite</h3>
+<h4>Operación: <code>consultarHistorial(dni, desde, hasta)</code> — flujo 6.1</h4>
 
-<details>
-<summary><strong> Informe de pruebas — CU03: Consultar historial de pruebas
+Variable / Precondición | Clases válidas (CEV) | Límites válidos (AVL-V) | Clases inválidas (CEI) | Límites inválidos (AVL-I)
+-- | -- | -- | -- | --
+dni | CEV-1 DNI · CEV-2/3/4 NIE X/Y/Z · CEV-5 con espacios y minúsculas | — | CEI-1 vacío · CEI-2 en blanco · CEI-3 null · CEI-4 letra de control errónea · CEI-5 NIE con prefijo W · CEI-6 NIE con letra errónea · CEI-7 carácter no permitido · CEI-8 sin letra | AVL-I1 7 dígitos · AVL-I2 9 dígitos
+Paciente | CEV-8 registrado y activo | — | CEI-13 no registrado · CEI-14 de baja | —
+desde / hasta | CEV-6 sin límite · CEV-7 solo una de las dos | AVL-V1 desde = hasta · AVL-V2 desde = día de una prueba a las 00:00 · AVL-V3 hasta = día de una prueba a las 23:59:59 | CEI-22 (en el protocolo) formato no ISO · CEI-23 fecha imposible | AVL-I3 hasta = desde − 1 día · AVL-I21 desde excluye lo del día anterior (23:59:59) · AVL-I22 hasta excluye lo del día siguiente (00:00)
+Datos del paciente | CEV-9 varias realizadas, de la más reciente a la más antigua · CEV-10 informe FINALIZADO · CEV-11 informe BORRADOR · CEV-12 sin informe · CEV-13 sin pruebas · CEV-14 rango sin pruebas | — | CEI-15 prueba CANCELADA · CEI-16 pruebas de otro paciente | —
+Orden de validación | — | — | CEI-17 no registrado + rango invertido · CEI-18 de baja + rango invertido (flujo 6.1: pasos 4 y 5) | —
+
+
+<p>Cobertura de ramas de cada módulo: <code>comun</code> 605 / 699 (86,6 %) ✅ · <code>servidor</code> 848 / 941 (90,1 %) ✅ · <code>cliente</code> 1592 / 1945 (81,9 %) ✅. No hizo falta añadir casos de caja blanca.</p>
+<h3>4.4 Defectos / No conformidades detectadas</h3>
+<p><strong>NC-CU03-01 — <code>HistorialService.consultarHistorial</code> comprobaba el paciente antes de validar el rango de fechas</strong> (issue #160, a cargo de Álvaro). <strong>Estado: corregida</strong> en la PR #164 (fusionada en <code>develop</code>).</p>
+<ul>
+<li><strong>Casos:</strong> <code>CP-CU03-65</code> y <code>CP-CU03-66</code>. Se entregaron con <code>@Disabled</code> para no romper el build y se han reactivado con la corrección (no se tocó el código de producción en las pruebas, DEC-052).</li>
+<li><strong>Esperado</strong> (especificación, flujo 6.1: el paso 4 valida DNI y fechas antes del paso 5, que comprueba el paciente): con <code>hasta</code> anterior a <code>desde</code>, respuesta <code>CAMPO_NO_VALIDO</code> en <code>hasta</code>, sea cual sea el estado del paciente.</li>
+<li><strong>Obtenido (antes de la corrección):</strong> con un DNI válido no registrado (<code>11111111H</code>) respondía <code>PACIENTE_NO_ENCONTRADO</code>; con un paciente de baja (<code>87654321X</code>), <code>PACIENTE_DE_BAJA</code>. Con un paciente activo sí respondía <code>CAMPO_NO_VALIDO</code> en <code>hasta</code>.</li>
+<li><strong>Ubicación:</strong> <code>servidor/src/main/java/es/uclm/esi/iso2/servidor/historial/HistorialService.java</code>, método <code>consultarHistorial</code>: <code>pacienteActivo(dni)</code> se ejecutaba antes que <code>ValidadorHistorial.validarRango(desde, hasta)</code>.</li>
+<li><strong>Resolución:</strong> ahora se validan el DNI/NIE y el rango antes de comprobar al paciente.</li>
+</ul>
+<h3>4.5 Rutas a los informes HTML generados</h3>
+<ul>
+<li><strong>Surefire:</strong> <code>&lt;modulo&gt;/target/site/surefire.html</code></li>
+<li><strong>JaCoCo:</strong> <code>&lt;modulo&gt;/target/site/jacoco/index.html</code></li>
+</ul>
+&lt;/details&gt;</body></html><!--EndFragment-->
+</body>
+</html><details>
+<summary><b>Informe de pruebas — CU03: Consultar historial de pruebas</b></summary>
 
 - **Caso de uso:** CU03 — Consultar historial de pruebas (RF03, actor: Paciente). Responsable de CU03: Álvaro Braojos Martín
 - **Pruebas cruzadas (DEC-052) realizadas por:** Alberto Calvo de Mora Riballo
@@ -2471,6 +2526,7 @@ Cobertura de ramas de cada módulo: `comun` 605 / 699 (86,6 %) ✅ · `servidor`
 - **Surefire:** `<modulo>/target/site/surefire.html`
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
+</details>
 </details>
 
 <details>
