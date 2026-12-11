@@ -3734,3 +3734,375 @@ Las 8 ramas de `AgendaService` que no cubre nadie son:
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
 
 </details>
+
+<details>
+<summary><strong>Informe de pruebas — CU08: Gestionar solicitudes de pruebas</strong></summary>
+
+- **Caso de uso:** CU08 — Gestionar solicitudes de pruebas (RF08).
+- **Responsable de las pruebas:** Pablo Pardo Sánchez (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Héctor Espinosa Navarro.
+- **Módulos probados:** `comun`, `servidor` y `cliente`.
+- **Criterio de diseño:** Clases de Equivalencia (CE) + Análisis de Valores Límite (AVL) + combinación **Each Use**, con aislamiento individual de las clases inválidas.
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`) · sockets locales mediante `ServerSocket(0)`.
+- **Fecha:** 2026-12-11.
+- **Rama / issue / PR:** `feature/pruebas-CU08` · issue #114 · PR pendiente.
+
+---
+
+## 1. Valores de prueba
+
+### 1.1. Alcance y fuentes consultadas
+
+- **Especificación:** `docs/casos-de-uso/CU08/CU08_Gestionar_solicitudes_de_pruebas.docx` (v0.1, 07/12/2026): flujos 6.1–6.3, FA-01 a FA-08, apartado 8 (datos y filtros), RN-01 a RN-07 y CA-01 a CA-10.
+- **Decisiones aplicables:** `DEC-013`, `DEC-014`, `DEC-033`, `DEC-039`, `DEC-046`, `DEC-047`, `DEC-052`, `DEC-057`, `DEC-059`, `DEC-060`, `DEC-072`, `DEC-081`, `DEC-083`, `DEC-084`, `DEC-087`, `DEC-089`, `DEC-093`, `DEC-095`, `DEC-096`, `DEC-098`, `DEC-108`, `DEC-109` y `DEC-124`.
+  - **Nota:** `DEC-124` continúa marcada como pendiente de aprobación, aunque el código y los tests ya la aplican. Debe resolverse su estado antes de publicar el informe como definitivo.
+- **Clases bajo prueba:**
+  - `comun`: `ProtocoloGestionSolicitudes` y `DetalleSolicitud`.
+  - `servidor`: `GestionSolicitudesService` y `OperacionesGestionSolicitudes`.
+  - `cliente`: `GestorGestionSolicitudesCliente`, `MensajesGestionSolicitudes`, `FabricaServicioGestionSolicitudes`, `ServicioGestionSolicitudesSocket` y `ServicioGestionSolicitudesEnMemoria`.
+- **Clases reutilizadas de CU06 y CU13:** `SolicitudService`, `CitaService`, `CatalogoPruebas`, `ProtocoloSolicitudes`, `ProtocoloCitas`, `ValidadorSolicitud` y `ValidadorPaciente`. No se modifican.
+- **Pruebas existentes:** no se modifican las pruebas ya existentes (`GestionSolicitudesServiceTest`, `OperacionesGestionSolicitudesTest`, `ProtocoloGestionSolicitudesTest`, `GestorGestionSolicitudesClienteTest`, `ServicioGestionSolicitudesEnMemoriaTest`, si existe, ni las pruebas de CU06/CU13). Las pruebas cruzadas se implementan en clases nuevas `*PruebasCU08Test`.
+- La búsqueda por protocolo `BUSCAR_SOLICITUDES` y el catálogo `LISTAR_TIPOS_PRUEBA_ACTIVOS` son operaciones de CU06. No se duplican sus pruebas de protocolo; de CU08 se prueba el gestor cliente y el servicio reutilizado.
+- **Fecha fija en los tests:** 2026-12-11, con `Clock.fixed(...)` y zona `Europe/Madrid` en el servicio en memoria.
+- **Base de datos:** H2 nueva en memoria por test (`jdbc:h2:mem:<UUID>;MODE=MySQL;DB_CLOSE_DELAY=-1`), creada con `/sql/01_esquema.sql` y `/sql/02_datos.sql`.
+
+**Fixtures principales:**
+
+| Fixture | Estado y características |
+| :--- | :--- |
+| `S1` | Solicitud de `medico1`, `PENDIENTE_DE_CITAR`, sin cita, DNI `12345678Z`, tipo 1, prioridad `URGENTE`, fecha `2026-12-11T09:00`. |
+| `S2` | Solicitud de `medico1`, `CITADA`, cita `C1` (`PROGRAMADA`, `2026-12-15T10:00`, recurso 2), DNI `X1234567L`, tipo 2. |
+| `S3` | Solicitud de `medico1`, `REALIZADA`, cita `C2` (`REALIZADA`), DNI `12345678Z`, tipo 4. |
+| `S4` | Solicitud de `medico2`, `PENDIENTE_DE_CITAR`, DNI `12345678Z`, tipo 3. |
+| `S6` | Solicitud de `medico1`, `CANCELADA`, sin cita, DNI `12345678Z`, tipo 5. |
+| `C1` | Cita de `S2`, `PROGRAMADA`, recurso 2, fecha `2026-12-15T10:00`. |
+| `C2` | Cita de `S3`, `REALIZADA`, recurso 4. |
+
+Se utiliza el helper `s1Con(campo, valor)` para aislar cada valor inválido.
+
+**Dobles de prueba iniciales:**
+
+- **Servidor:** `ICitaService` falso para lanzar `CitaException` al cancelar y comprobar que la solicitud no cambia.
+- **Cliente:** `ServicioFalso`, que implementa `ServicioGestionSolicitudes`, registra las llamadas y lanza la `ExcepcionServicioSolicitudes` solicitada por cada caso. No se utilizan Mockito ni dependencias nuevas.
+
+**Exclusiones:**
+
+- La capa JavaFX (`es.uclm.esi.iso2.cliente.presentacion`) queda fuera de las pruebas JUnit (`DEC-060`).
+- `FA-05` (no confirmar la cancelación) pertenece a la capa JavaFX y se verifica manualmente.
+- La consulta de agendas de CU14 queda fuera de CU08 (`DEC-108`).
+
+### 1.2. Variables, clases de equivalencia y valores límite
+
+Leyenda: **CEV / CEI** = clase de equivalencia válida / inválida · **AVL-V / AVL-I** = valor límite válido / inválido · **CG** = conjetura de errores. Cada etiqueta está cubierta por exactamente un caso (Each Use).
+
+| Clase bajo prueba | Clases válidas | Clases inválidas |
+| :--- | :--- | :--- |
+| `ProtocoloGestionSolicitudes` (`comun`) | `CEV-1`: detalle sin cita (12 campos).<br>`CEV-2`: detalle con cita (22 campos).<br>`CEV-3`: petición de detalle.<br>`CEV-4` (CG): petición de cancelar con `;` en el médico.<br>`CEV-5` (CG): textos nulos. | `AVL-I1`: detalle con 11 campos.<br>`CEI-1`: `n = 0` con campos de cita de más.<br>`CEI-2`: `n = 1` sin campos de cita.<br>`CEI-3`: indicador distinto de 0 y 1.<br>`CEI-4`: id de solicitud no numérico.<br>`CEI-5`: id de cita no numérico.<br>`CEI-6` (CG): solicitud nula. |
+| `GestionSolicitudesService` (`servidor`) | `CEV-6`: detalle pendiente.<br>`CEV-7`: detalle citado.<br>`CEV-8` (CG): recurso fuera de catálogo.<br>`CEV-9`: cancelar pendiente.<br>`CEV-10`: cancelar citada.<br>`CEV-11` (CG): citada sin `idCita`. | `CEI-7`: solicitud inexistente.<br>`CEI-8`: solicitud de otro médico.<br>`CEI-9` / `AVL-I2`: médico vacío.<br>`CEI-10` / `AVL-I3`: médico de 21 caracteres.<br>`CEI-11`: tipo de prueba inexistente.<br>`CEI-12`: cita inexistente.<br>`CEI-13`: error de cita (conserva código).<br>`CEI-14`: solicitud `REALIZADA`.<br>`CEI-15`: solicitud `CANCELADA`.<br>`CEI-16`: cita no cancelable.<br>`CEI-17`: `CITADA` con cita inexistente.<br>`CEI-18`: error al marcar cancelada. |
+| `OperacionesGestionSolicitudes` (`servidor`) | `CEV-12`: detalle.<br>`CEV-13`: cancelar.<br>`CEV-14`: id con espacios. | `CEI-19`: error del servicio → `ERROR;código;detalle`.<br>`CEI-20`: id vacío.<br>`CEI-21`: id no numérico.<br>`CEI-22` / `AVL-I4`: un argumento de menos.<br>`CEI-23` / `AVL-I5`: un argumento de más.<br>`CEI-24`: operación desconocida.<br>`CEI-25` (CG): escape incompleto. |
+| `GestorGestionSolicitudesCliente` (`cliente`) | `CEV-15`: cargar tipos.<br>`CEV-16`: buscar sin filtros.<br>`CEV-17`: buscar con filtros válidos.<br>`CEV-18`: detalle.<br>`CEV-19`: cancelar.<br>`CEV-20`: `esCancelable`.<br>`CEV-21`: confirmación sin cita.<br>`CEV-22`: confirmación con cita.<br>`CEV-23`: texto de cita vacía.<br>`CEV-24`: texto de cita con recurso.<br>`CEV-25` (CG): recurso sin nombre.<br>`CEV-26`: identificador del médico. | `CEI-26`: DNI no válido.<br>`CEI-27`: «Desde» no válida.<br>`CEI-28`: «Hasta» no válida.<br>`CEI-29`: «Hasta» < «Desde».<br>`CEI-30`: error de campo del servidor.<br>`CEI-31`: error de negocio.<br>`CEI-32`: sin conexión.<br>`CEI-33`: error de catálogo.<br>`CEI-34`: campo obligatorio sin detalle. |
+| `MensajesGestionSolicitudes` (`cliente`) | `CEV-27`: `SOLICITUD_NO_ENCONTRADA`.<br>`CEV-28`: `SOLICITUD_NO_MODIFICABLE`.<br>`CEV-29`: `CITA_NO_MODIFICABLE`.<br>`CEV-30`: códigos delegados en CU06. | — |
+| `FabricaServicioGestionSolicitudes` (`cliente`) | `CEV-31`: modo memoria.<br>`CEV-32`: valores por defecto.<br>`CEV-33` / `AVL-V1`: puertos 1 y 65535.<br>`CEV-34`: médico por defecto. | `CEI-35`: modo desconocido.<br>`CEI-36` / `AVL-I6`: puerto no numérico, 0 o 65536. |
+| `ServicioGestionSolicitudesSocket` (`cliente`) | `CEV-35`: detalle sin cita.<br>`CEV-36`: detalle con cita.<br>`CEV-37`: solicitud cancelada.<br>`CEV-38`: listar tipos (CU06).<br>`CEV-39`: buscar (CU06).<br>`CEV-40`: host y puerto. | `CEI-37`: respuesta `ERROR`.<br>`CEI-38`: respuesta fuera de protocolo.<br>`CEI-39`: el servidor cierra sin responder.<br>`CEI-40`: detalle con campo de menos.<br>`CEI-41`: cita con datos no válidos.<br>`CEI-42`: sin servidor. |
+| `ServicioGestionSolicitudesEnMemoria` (`cliente`) | `CEV-41`: catálogo.<br>`CEV-42`: datos de ejemplo.<br>`CEV-43`: detalle pendiente.<br>`CEV-44`: detalle citado.<br>`CEV-45` (CG): tipo desconocido.<br>`CEV-46` (CG): cita no cargada.<br>`CEV-47`: cancelar pendiente.<br>`CEV-48`: cancelar citada.<br>`CEV-49` (CG): `CITADA` sin `idCita`.<br>`CEV-50`: acceso a citas (existente / ausente). | `CEI-43`: solicitud de otro médico.<br>`CEI-44`: solicitud inexistente.<br>`CEI-45` / `AVL-I7`: sin médico.<br>`CEI-46` / `AVL-I8`: médico de 21 caracteres.<br>`CEI-47`: solicitud `REALIZADA`.<br>`CEI-48`: cita `CANCELADA`.<br>`CEI-49`: cita `REALIZADA`.<br>`CEI-50`: cita ya iniciada.<br>`CEI-51`: `CITADA` sin cita en memoria.<br>`CEI-52`: cita de otro médico.<br>`CEI-53`: cancelar solicitud inexistente. |
+
+### 1.3. Reglas de negocio y flujos alternativos / excepción cubiertos
+
+- **RN-01:** un médico solo consulta y cancela sus solicitudes; las ajenas se tratan como inexistentes (CP-20, CP-90, CP-102).
+- **RN-03:** solo se cancelan `PENDIENTE_DE_CITAR` y `CITADA` (CP-26, CP-27, CP-46, CP-97).
+- **RN-04 / DEC-109:** al cancelar una solicitud `CITADA` se cancela su cita con el motivo «Solicitud cancelada por el médico» (CP-17, CP-48, CP-95).
+- **RN-07 / DEC-108:** las agendas quedan fuera de CU08.
+- **FA-04:** solicitud inexistente o ajena (CP-19, CP-20, CP-62, CP-91).
+- **FA-05:** no confirmar la cancelación pertenece a la capa JavaFX; se verifica manualmente.
+- **FA-06:** solicitud `REALIZADA` o `CANCELADA` no cancelable (CP-26, CP-27, CP-58, CP-63).
+- **FA-07:** si la cita no se puede cancelar, la solicitud no cambia (CP-25, CP-28, CP-64, CP-100).
+- **FA-08:** sin conexión el cliente devuelve `sinConexion` (CP-59, CP-77, CP-82).
+- Los filtros de búsqueda (FA-01 a FA-03) se validan en el gestor cliente (CP-42, CP-43, CP-53 a CP-56); la búsqueda en servidor es de CU06 y no se prueba aquí.
+
+---
+
+## 2. Combinarlos
+
+Se aplica **Each Use** sobre las clases y límites válidos. Cada clase o límite inválido se ejecuta en un caso aislado, con el resto de parámetros válidos. Cada etiqueta de 1.2 aparece en un único caso: **50 casos válidos y 54 inválidos, 104 en total**. El resultado esperado figura en la descripción de cada caso.
+
+### 2.1. Casos de prueba válidos (Each Use)
+
+| ID | Clase / método | Caso y resultado esperado | Cubre |
+| :--- | :--- | :--- | :--- |
+| `CP-CU08-01` | `ProtocoloGestionSolicitudes` | El detalle sin cita ocupa 12 campos y se lee igual que se envió | `CEV-1` |
+| `CP-CU08-02` | `ProtocoloGestionSolicitudes` | El detalle con cita ocupa 22 campos e incluye cita y recurso | `CEV-2` |
+| `CP-CU08-03` | `ProtocoloGestionSolicitudes` | La petición de detalle lleva operación, médico y solicitud | `CEV-3` |
+| `CP-CU08-04` | `ProtocoloGestionSolicitudes` | La petición de cancelar escapa el punto y coma del médico | `CEV-4` (CG) |
+| `CP-CU08-05` | `ProtocoloGestionSolicitudes` | Los textos nulos del detalle se guardan como cadena vacía | `CEV-5` (CG) |
+| `CP-CU08-13` | `GestionSolicitudesService.obtenerDetalle` | Solicitud pendiente: trae el tipo y no tiene cita | `CEV-6` |
+| `CP-CU08-14` | `GestionSolicitudesService.obtenerDetalle` | Solicitud citada: trae la cita y el recurso | `CEV-7` |
+| `CP-CU08-15` | `GestionSolicitudesService.obtenerDetalle` | Recurso fuera del catálogo: el nombre queda vacío | `CEV-8` (CG) |
+| `CP-CU08-16` | `GestionSolicitudesService.cancelarSolicitud` | Solicitud pendiente: queda cancelada sin tocar citas | `CEV-9` |
+| `CP-CU08-17` | `GestionSolicitudesService.cancelarSolicitud` | Solicitud citada: cancela la cita con el motivo de RN-04 | `CEV-10` |
+| `CP-CU08-18` | `GestionSolicitudesService.cancelarSolicitud` | `CITADA` sin `idCita`: se cancela sin llamar a CU13 | `CEV-11` (CG) |
+| `CP-CU08-31` | `OperacionesGestionSolicitudes` | `OBTENER_DETALLE_SOLICITUD` devuelve el detalle del servicio | `CEV-12` |
+| `CP-CU08-32` | `OperacionesGestionSolicitudes` | `CANCELAR_SOLICITUD` devuelve la solicitud cancelada | `CEV-13` |
+| `CP-CU08-35` | `OperacionesGestionSolicitudes` | Un identificador con espacios se recorta antes de usarlo | `CEV-14` |
+| `CP-CU08-41` | `GestorGestionSolicitudesCliente` | Cargar los tipos devuelve el catálogo sin mensaje | `CEV-15` |
+| `CP-CU08-42` | `GestorGestionSolicitudesCliente.buscar` | Sin filtros usa el médico y un filtro vacío | `CEV-16` |
+| `CP-CU08-43` | `GestorGestionSolicitudesCliente.buscar` | Con filtros válidos normaliza DNI y fechas | `CEV-17` |
+| `CP-CU08-44` | `GestorGestionSolicitudesCliente.obtenerDetalle` | Devuelve la solicitud y su cita | `CEV-18` |
+| `CP-CU08-45` | `GestorGestionSolicitudesCliente.cancelar` | Devuelve el mensaje de confirmación | `CEV-19` |
+| `CP-CU08-46` | `GestorGestionSolicitudesCliente.esCancelable` | Solo son cancelables las pendientes o citadas | `CEV-20` |
+| `CP-CU08-47` | `GestorGestionSolicitudesCliente.confirmacionCancelar` | Sin cita solo pregunta por la solicitud | `CEV-21` |
+| `CP-CU08-48` | `GestorGestionSolicitudesCliente.confirmacionCancelar` | Con cita añade fecha y motivo | `CEV-22` |
+| `CP-CU08-49` | `GestorGestionSolicitudesCliente.textoCita` | Sin cita el texto es un guion | `CEV-23` |
+| `CP-CU08-50` | `GestorGestionSolicitudesCliente.textoCita` | Incluye fecha, hora y recurso | `CEV-24` |
+| `CP-CU08-51` | `GestorGestionSolicitudesCliente.textoCita` | Sin nombre de recurso muestra su identificador | `CEV-25` (CG) |
+| `CP-CU08-52` | `GestorGestionSolicitudesCliente` | El gestor conserva el identificador del médico | `CEV-26` |
+| `CP-CU08-62` | `MensajesGestionSolicitudes` | `SOLICITUD_NO_ENCONTRADA` usa el mensaje de FA-04 | `CEV-27` |
+| `CP-CU08-63` | `MensajesGestionSolicitudes` | `SOLICITUD_NO_MODIFICABLE` usa el mensaje de FA-06 | `CEV-28` |
+| `CP-CU08-64` | `MensajesGestionSolicitudes` | `CITA_NO_MODIFICABLE` usa el mensaje de FA-07 | `CEV-29` |
+| `CP-CU08-65` | `MensajesGestionSolicitudes` | Los demás códigos se delegan en CU06 | `CEV-30` |
+| `CP-CU08-66` | `FabricaServicioGestionSolicitudes` | El modo memoria crea el servicio con los datos del médico | `CEV-31` |
+| `CP-CU08-67` | `FabricaServicioGestionSolicitudes` | Por defecto crea un servicio socket en `localhost:5050` | `CEV-32` |
+| `CP-CU08-68` | `FabricaServicioGestionSolicitudes` | Los puertos 1 y 65535 son válidos y el host se recorta | `CEV-33`, `AVL-V1` |
+| `CP-CU08-69` | `FabricaServicioGestionSolicitudes` | El médico por defecto es `medico1` y se puede cambiar | `CEV-34` |
+| `CP-CU08-72` | `ServicioGestionSolicitudesSocket` | Por socket llega el detalle sin cita | `CEV-35` |
+| `CP-CU08-73` | `ServicioGestionSolicitudesSocket` | Por socket llega el detalle con cita y recurso | `CEV-36` |
+| `CP-CU08-74` | `ServicioGestionSolicitudesSocket` | Por socket llega la solicitud cancelada | `CEV-37` |
+| `CP-CU08-80` | `ServicioGestionSolicitudesSocket` | Listar tipos de prueba delega en CU06 | `CEV-38` |
+| `CP-CU08-81` | `ServicioGestionSolicitudesSocket` | Buscar solicitudes delega en CU06 | `CEV-39` |
+| `CP-CU08-83` | `ServicioGestionSolicitudesSocket` | El servicio conserva host y puerto | `CEV-40` |
+| `CP-CU08-84` | `ServicioGestionSolicitudesEnMemoria` | El catálogo en memoria tiene los cinco tipos activos | `CEV-41` |
+| `CP-CU08-85` | `ServicioGestionSolicitudesEnMemoria` | Los datos de ejemplo dejan tres solicitudes al médico y una fuera | `CEV-42` |
+| `CP-CU08-86` | `ServicioGestionSolicitudesEnMemoria.obtenerDetalle` | Detalle pendiente: nombre del tipo y sin cita | `CEV-43` |
+| `CP-CU08-87` | `ServicioGestionSolicitudesEnMemoria.obtenerDetalle` | Detalle citado: cita y nombre del recurso | `CEV-44` |
+| `CP-CU08-88` | `ServicioGestionSolicitudesEnMemoria.obtenerDetalle` | Tipo desconocido: nombre del tipo vacío | `CEV-45` (CG) |
+| `CP-CU08-89` | `ServicioGestionSolicitudesEnMemoria.obtenerDetalle` | Cita no cargada en memoria: detalle sin cita | `CEV-46` (CG) |
+| `CP-CU08-94` | `ServicioGestionSolicitudesEnMemoria.cancelar` | Solicitud pendiente: queda cancelada | `CEV-47` |
+| `CP-CU08-95` | `ServicioGestionSolicitudesEnMemoria.cancelar` | Solicitud citada: cancela la cita con el motivo (RN-04) | `CEV-48` |
+| `CP-CU08-96` | `ServicioGestionSolicitudesEnMemoria.cancelar` | `CITADA` sin `idCita`: se cancela sin tocar citas | `CEV-49` (CG) |
+| `CP-CU08-104` | `ServicioGestionSolicitudesEnMemoria.cita` | El acceso a citas distingue entre existente y ausente | `CEV-50` |
+
+### 2.2. Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Clase / método | Caso y resultado esperado | Cubre |
+| :--- | :--- | :--- | :--- |
+| `CP-CU08-06` | `ProtocoloGestionSolicitudes` | Un detalle con 11 campos no se puede leer | `AVL-I1` |
+| `CP-CU08-07` | `ProtocoloGestionSolicitudes` | `n = 0` con campos de cita de más no se puede leer | `CEI-1` |
+| `CP-CU08-08` | `ProtocoloGestionSolicitudes` | `n = 1` sin los campos de la cita no se puede leer | `CEI-2` |
+| `CP-CU08-09` | `ProtocoloGestionSolicitudes` | Un indicador de cita distinto de 0 y 1 no se puede leer | `CEI-3` |
+| `CP-CU08-10` | `ProtocoloGestionSolicitudes` | Un identificador de solicitud no numérico no se puede leer | `CEI-4` |
+| `CP-CU08-11` | `ProtocoloGestionSolicitudes` | Una cita con identificador no numérico no se puede leer | `CEI-5` |
+| `CP-CU08-12` | `ProtocoloGestionSolicitudes` | Una solicitud nula no puede formar un detalle | `CEI-6` (CG) |
+| `CP-CU08-19` | `GestionSolicitudesService` | Solicitud inexistente: `SOLICITUD_NO_ENCONTRADA` | `CEI-7`, FA-04 |
+| `CP-CU08-20` | `GestionSolicitudesService` | Solicitud de otro médico: se trata como inexistente | `CEI-8`, RN-01 |
+| `CP-CU08-21` | `GestionSolicitudesService` | Sin identificador de médico no se consulta nada | `CEI-9`, `AVL-I2` |
+| `CP-CU08-22` | `GestionSolicitudesService` | Identificador de médico de 21 caracteres no válido | `CEI-10`, `AVL-I3` |
+| `CP-CU08-23` | `GestionSolicitudesService` | Tipo de prueba inexistente: `TIPO_PRUEBA_NO_ENCONTRADO` | `CEI-11` |
+| `CP-CU08-24` | `GestionSolicitudesService` | Cita inexistente: `CITA_NO_ENCONTRADA` | `CEI-12` |
+| `CP-CU08-25` | `GestionSolicitudesService` | Un error de la cita conserva su código y detalle | `CEI-13`, FA-07 |
+| `CP-CU08-26` | `GestionSolicitudesService` | Solicitud `REALIZADA` no se puede cancelar | `CEI-14`, RN-03 |
+| `CP-CU08-27` | `GestionSolicitudesService` | Solicitud `CANCELADA` no se puede volver a cancelar | `CEI-15`, RN-03 |
+| `CP-CU08-28` | `GestionSolicitudesService` | Si la cita no se puede cancelar, la solicitud no cambia | `CEI-16`, FA-07 |
+| `CP-CU08-29` | `GestionSolicitudesService` | Si la cita de una `CITADA` no existe, no se cancela la solicitud | `CEI-17` |
+| `CP-CU08-30` | `GestionSolicitudesService` | Un error al marcar cancelada se propaga sin cambiar la solicitud | `CEI-18` |
+| `CP-CU08-33` | `OperacionesGestionSolicitudes` | Un error del servicio se convierte en `ERROR;código;detalle` | `CEI-19` |
+| `CP-CU08-34` | `OperacionesGestionSolicitudes` | Identificador vacío: falta y no llega al servicio | `CEI-20` |
+| `CP-CU08-36` | `OperacionesGestionSolicitudes` | Identificador no numérico no válido | `CEI-21` |
+| `CP-CU08-37` | `OperacionesGestionSolicitudes` | Petición con un argumento de menos no válida | `CEI-22`, `AVL-I4` |
+| `CP-CU08-38` | `OperacionesGestionSolicitudes` | Petición con un argumento de más no válida | `CEI-23`, `AVL-I5` |
+| `CP-CU08-39` | `OperacionesGestionSolicitudes` | Operación desconocida no válida | `CEI-24` |
+| `CP-CU08-40` | `OperacionesGestionSolicitudes` | Escape incompleto: no es una petición válida | `CEI-25` (CG) |
+| `CP-CU08-53` | `GestorGestionSolicitudesCliente` | DNI no válido: se marca sin llamar al servicio | `CEI-26` |
+| `CP-CU08-54` | `GestorGestionSolicitudesCliente` | «Desde» no válida: se marca sin llamar al servicio | `CEI-27` |
+| `CP-CU08-55` | `GestorGestionSolicitudesCliente` | «Hasta» no válida: se marca sin llamar al servicio | `CEI-28` |
+| `CP-CU08-56` | `GestorGestionSolicitudesCliente` | «Hasta» anterior a «Desde»: se marca sin llamar al servicio | `CEI-29`, FA-03 |
+| `CP-CU08-57` | `GestorGestionSolicitudesCliente` | Un error de campo del servidor marca el campo indicado | `CEI-30` |
+| `CP-CU08-58` | `GestorGestionSolicitudesCliente` | Un error de negocio usa el mensaje de CU08 | `CEI-31`, FA-06 |
+| `CP-CU08-59` | `GestorGestionSolicitudesCliente` | Sin conexión devuelve `sinConexion` | `CEI-32`, FA-08 |
+| `CP-CU08-60` | `GestorGestionSolicitudesCliente` | Un error de catálogo se traduce a su mensaje | `CEI-33` |
+| `CP-CU08-61` | `GestorGestionSolicitudesCliente` | Campo obligatorio sin detalle usa el mensaje general | `CEI-34` |
+| `CP-CU08-70` | `FabricaServicioGestionSolicitudes` | Un modo desconocido no es válido | `CEI-35` |
+| `CP-CU08-71` | `FabricaServicioGestionSolicitudes` | Puerto no numérico, 0 o 65536 no válido | `CEI-36`, `AVL-I6` |
+| `CP-CU08-75` | `ServicioGestionSolicitudesSocket` | Una respuesta de error conserva código y detalle | `CEI-37` |
+| `CP-CU08-76` | `ServicioGestionSolicitudesSocket` | Respuesta fuera de protocolo: `RESPUESTA_NO_VALIDA` | `CEI-38` |
+| `CP-CU08-77` | `ServicioGestionSolicitudesSocket` | Si el servidor cierra sin responder: `SIN_CONEXION` | `CEI-39`, FA-08 |
+| `CP-CU08-78` | `ServicioGestionSolicitudesSocket` | Detalle con un campo de menos: `RESPUESTA_NO_VALIDA` | `CEI-40` |
+| `CP-CU08-79` | `ServicioGestionSolicitudesSocket` | Cita con datos no válidos: `RESPUESTA_NO_VALIDA` | `CEI-41` |
+| `CP-CU08-82` | `ServicioGestionSolicitudesSocket` | Sin servidor: `SIN_CONEXION` | `CEI-42`, FA-08 |
+| `CP-CU08-90` | `ServicioGestionSolicitudesEnMemoria` | La solicitud de otro médico no existe para este médico | `CEI-43`, RN-01 |
+| `CP-CU08-91` | `ServicioGestionSolicitudesEnMemoria` | Una solicitud inexistente no se encuentra | `CEI-44`, FA-04 |
+| `CP-CU08-92` | `ServicioGestionSolicitudesEnMemoria` | Sin identificador de médico no se consulta nada | `CEI-45`, `AVL-I7` |
+| `CP-CU08-93` | `ServicioGestionSolicitudesEnMemoria` | Un médico de 21 caracteres no es válido | `CEI-46`, `AVL-I8` |
+| `CP-CU08-97` | `ServicioGestionSolicitudesEnMemoria` | Una solicitud `REALIZADA` no se puede cancelar | `CEI-47`, RN-03 |
+| `CP-CU08-98` | `ServicioGestionSolicitudesEnMemoria` | Una cita `CANCELADA` no se puede cancelar otra vez | `CEI-48` |
+| `CP-CU08-99` | `ServicioGestionSolicitudesEnMemoria` | Una cita `REALIZADA` no se puede cancelar | `CEI-49` |
+| `CP-CU08-100` | `ServicioGestionSolicitudesEnMemoria` | Una cita que ya empezó no se puede cancelar | `CEI-50`, FA-07 |
+| `CP-CU08-101` | `ServicioGestionSolicitudesEnMemoria` | Si falta la cita de una `CITADA`, no se cancela la solicitud | `CEI-51` |
+| `CP-CU08-102` | `ServicioGestionSolicitudesEnMemoria` | La cita de otro médico se trata como inexistente | `CEI-52`, RN-01 |
+| `CP-CU08-103` | `ServicioGestionSolicitudesEnMemoria` | Cancelar una solicitud inexistente no la encuentra | `CEI-53` |
+
+### 2.3. Casos adicionales de caja blanca
+
+El diseño inicial aprobado contenía 97 casos. Durante la implementación se añadieron 7 (`CP-CU08-98` a `CP-CU08-104`) para ejercitar ramas de `ServicioGestionSolicitudesEnMemoria` no cubiertas por los casos de caja negra. El total final es de **104 casos**.
+
+---
+
+## 3. Escribir el test
+
+### 3.1. Trazabilidad entre casos de prueba y tests JUnit 6
+
+La auditoría final comprobó la existencia, unicidad y trazabilidad de los 104 identificadores de caso de prueba. Cada método incluye un `@DisplayName("CP-CU08-nn: ...")` para identificar el caso asociado.
+
+**Archivos de referencia:**
+
+| Referencia | Archivo | Ruta en el repositorio |
+| :--- | :--- | :--- |
+| F1 | `ProtocoloGestionSolicitudesPruebasCU08Test.java` | `comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloGestionSolicitudesPruebasCU08Test.java` |
+| F2 | `GestionSolicitudesServicePruebasCU08Test.java` | `servidor/src/test/java/es/uclm/esi/iso2/servidor/gestionsolicitudes/GestionSolicitudesServicePruebasCU08Test.java` |
+| F3 | `OperacionesGestionSolicitudesPruebasCU08Test.java` | `servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesGestionSolicitudesPruebasCU08Test.java` |
+| F4 | `GestorGestionSolicitudesClientePruebasCU08Test.java` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorGestionSolicitudesClientePruebasCU08Test.java` |
+| F5 | `MensajesGestionSolicitudesPruebasCU08Test.java` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/MensajesGestionSolicitudesPruebasCU08Test.java` |
+| F6 | `FabricaServicioGestionSolicitudesPruebasCU08Test.java` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioGestionSolicitudesPruebasCU08Test.java` |
+| F7 | `ServicioGestionSolicitudesSocketPruebasCU08Test.java` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioGestionSolicitudesSocketPruebasCU08Test.java` |
+| F8 | `ServicioGestionSolicitudesEnMemoriaPruebasCU08Test.java` | `cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioGestionSolicitudesEnMemoriaPruebasCU08Test.java` |
+
+**Trazabilidad auditada:**
+
+| ID de caso | Módulo | Clase de test |
+| :--- | :--- | :--- |
+| `CP-CU08-01` a `CP-CU08-12` | `comun` | `ProtocoloGestionSolicitudesPruebasCU08Test` |
+| `CP-CU08-13` a `CP-CU08-30` | `servidor` | `GestionSolicitudesServicePruebasCU08Test` |
+| `CP-CU08-31` a `CP-CU08-40` | `servidor` | `OperacionesGestionSolicitudesPruebasCU08Test` |
+| `CP-CU08-41` a `CP-CU08-61` | `cliente` | `GestorGestionSolicitudesClientePruebasCU08Test` |
+| `CP-CU08-62` a `CP-CU08-65` | `cliente` | `MensajesGestionSolicitudesPruebasCU08Test` |
+| `CP-CU08-66` a `CP-CU08-71` | `cliente` | `FabricaServicioGestionSolicitudesPruebasCU08Test` |
+| `CP-CU08-72` a `CP-CU08-83` | `cliente` | `ServicioGestionSolicitudesSocketPruebasCU08Test` |
+| `CP-CU08-84` a `CP-CU08-104` | `cliente` | `ServicioGestionSolicitudesEnMemoriaPruebasCU08Test` |
+
+**Nota:** la última fila refleja la trazabilidad de la auditoría. Debe conciliarse con las descripciones del diseño inicial de los casos `CP-CU08-84` a `CP-CU08-97`, indicadas en el apartado 2.2, antes de publicar el informe.
+
+### 3.2. Dobles de prueba, fixtures y notas de implementación
+
+- **Dobles y stubs propios:**
+  - `SolicitudesFalsas`, `CitasFalsas` y `CatalogoFalso` en el test de `GestionSolicitudesService`, implementando `ISolicitudService`, `ICitaService` e `ICatalogoPruebas`.
+  - `ServicioFalso` en los tests de `OperacionesGestionSolicitudes` y `GestorGestionSolicitudesCliente`, implementando `ServicioGestionSolicitudes`.
+  - `ServidorDePrueba` con `ServerSocket(0)` y respuestas guionizadas en el test del servicio por sockets.
+  - No se utilizan Mockito ni dependencias nuevas.
+- **Fixtures y determinismo:**
+  - Fechas fijas: 2026-12-11 a las 09:00 en servidor y 2026-12-11 a las 10:00 en el servicio en memoria.
+  - `Clock.fixed(...)` con zona `Europe/Madrid` en el servicio en memoria.
+  - Solicitudes y citas nominales reutilizables, sin dependencia de red externa ni del orden de ejecución.
+  - Los datos nominales son equivalentes a los incluidos en `02_datos.sql`.
+  - Los tests nuevos de servicio y cliente no levantan H2 para no duplicar la integración ya existente.
+- **Exclusiones:** `es.uclm.esi.iso2.cliente.presentacion` queda excluido del cálculo de cobertura por `DEC-060`.
+- **Casos adicionales:** el test del servicio en memoria incluye los siete casos añadidos, `CP-CU08-98` a `CP-CU08-104`.
+
+---
+
+## 4. Informes
+
+### 4.1. Comandos ejecutados
+
+```bash
+mvn -B clean verify
+mvn -B surefire-report:report-only
+```
+
+La ejecución auditada de `mvn -B clean verify` se realizó el **11/12/2026 a las 20:06:49**, con una duración de **26,111 segundos**, y terminó con `BUILD SUCCESS`.
+
+### 4.2. Resultados de ejecución (Maven Surefire)
+
+**Clases de test de CU08:**
+
+| Módulo | Clase de test |
+| :--- | :--- |
+| `comun` | `ProtocoloGestionSolicitudesPruebasCU08Test` |
+| `servidor` | `GestionSolicitudesServicePruebasCU08Test` |
+| `servidor` | `OperacionesGestionSolicitudesPruebasCU08Test` |
+| `cliente` | `GestorGestionSolicitudesClientePruebasCU08Test` |
+| `cliente` | `MensajesGestionSolicitudesPruebasCU08Test` |
+| `cliente` | `FabricaServicioGestionSolicitudesPruebasCU08Test` |
+| `cliente` | `ServicioGestionSolicitudesSocketPruebasCU08Test` |
+| `cliente` | `ServicioGestionSolicitudesEnMemoriaPruebasCU08Test` |
+
+La auditoría confirma que los **104 casos de CU08 pasan**. Los totales de ejecución de la compilación completa, para todos los tests del proyecto, son:
+
+| Módulo | Tests ejecutados |
+| :--- | ---: |
+| `comun` | 358 |
+| `servidor` | 1051 |
+| `cliente` | 820 |
+| **Total del proyecto** | **2229** |
+
+El informe Surefire auditado no proporciona un desglose numérico separado de ejecutados, pasados, fallidos, errores y omitidos para las ocho clases de CU08; por ello no se atribuyen cifras individuales que no aparecen en los resultados disponibles.
+
+**Incidencia de recuento en servidor:** el XML de `CitaServiceTest` declara `tests="35"`, pero contiene 36 nodos `<testcase>` (8 + 3 + 3 + 5 + 17). Maven cuenta los 36 casos ejecutados, por lo que el total correcto del módulo servidor es **1051**, no 1050.
+
+### 4.3. Cobertura de código (JaCoCo)
+
+El umbral mínimo exigido es **≥ 75 % de cobertura de ramas (`BRANCH`) por módulo**, de acuerdo con `DEC-033` y `DEC-060`.
+
+Los porcentajes siguientes corresponden a **la cobertura global de cada módulo**, calculada con todos los tests del proyecto, y no exclusivamente a CU08.
+
+| Módulo | Ramas cubiertas | Cobertura de ramas | Umbral mínimo | Estado |
+| :--- | ---: | ---: | ---: | :---: |
+| `comun` | 682 / 721 | **94,59 %** | 75 % | ✅ |
+| `servidor` | 1012 / 1113 | **90,93 %** | 75 % | ✅ |
+| `cliente` | 1968 / 2065 | **95,30 %** | 75 % | ✅ |
+
+Los porcentajes anteriores corresponden al resumen global de cada módulo. Las clases que participan en CU08 son:
+
+| Módulo | Paquete / clase bajo prueba |
+| :--- | :--- |
+| `comun` | `comun.protocolo.ProtocoloGestionSolicitudes` |
+| `comun` | `comun.dominio.DetalleSolicitud` |
+| `servidor` | `servidor.gestionsolicitudes.GestionSolicitudesService` |
+| `servidor` | `servidor.red.OperacionesGestionSolicitudes` |
+| `cliente` | `cliente.logica.GestorGestionSolicitudesCliente` |
+| `cliente` | `cliente.logica.MensajesGestionSolicitudes` |
+| `cliente` | `cliente.servicio.FabricaServicioGestionSolicitudes` |
+| `cliente` | `cliente.servicio.ServicioGestionSolicitudesSocket` |
+| `cliente` | `cliente.servicio.ServicioGestionSolicitudesEnMemoria` |
+
+La clase con menor cobertura de ramas es `ServicioGestionSolicitudesEnMemoria`, con **40 de 52 ramas cubiertas (76,92 %)**. Aunque es la clase más ajustada, supera el 75 %. El `BUNDLE` del módulo `cliente` alcanza el 95,30 %.
+
+La capa `es.uclm.esi.iso2.cliente.presentacion` está excluida del cálculo por `DEC-060`.
+
+### 4.4. Defectos / No conformidades detectadas
+
+**Defectos funcionales bloqueantes:** ninguno. Los 104 casos de CU08 pasan y la ejecución completa termina con `BUILD SUCCESS`.
+
+**Hallazgo H-CU08-01 — divergencia entre el servicio en memoria y el servidor con datos inconsistentes.**
+
+| Situación | Comportamiento del servidor |
+| :--- | :--- |
+| Tipo de prueba inexistente en el detalle | `TIPO_PRUEBA_NO_ENCONTRADO`. |
+| Cita inexistente en el detalle | `CITA_NO_ENCONTRADA`. |
+| Cita inexistente al cancelar una solicitud `CITADA` | `CITA_NO_ENCONTRADA`. |
+
+Con datos válidos, ambas implementaciones cumplen `CA-04`, `RN-01`, `RN-03` y `FA-07`. La divergencia afecta a estados inconsistentes: tipo inexistente o cita inexistente.
+
+`solicitud.id_cita` no tiene clave ajena (`01_esquema.sql:86-87,98`), por lo que una cita ausente es posible si los datos se corrompen, aunque el flujo normal mantiene la coherencia.
+
+El servicio en memoria documenta que aplica «las mismas reglas y devuelve los mismos errores que el servidor», pero en estos tres casos no lo hace.
+
+**Calificación:** hallazgo menor de paridad y defensa, no bloqueante. No se ha demostrado un incumplimiento directo de CA/RN con datos válidos. Si se exige paridad estricta, se debe alinear una de las dos implementaciones o documentar explícitamente el comportamiento ante datos inconsistentes. No se ha corregido durante esta auditoría porque se estableció la restricción de no modificar código ni tests.
+
+**Observaciones de proceso, no defectos funcionales de CU08:**
+
+- `DEC-124` sigue marcada como «Pendiente de aprobación» en `DECISIONS.md`, aunque el código y los tests ya la aplican. Debe aprobarse antes de publicar el informe.
+- El posible duplicado editorial `CG-1` no se puede verificar en el repositorio porque el informe de las secciones 1–2 solo existe en el documento de trabajo. Si sigue apareciendo, debe revisarse su numeración.
+- Debe conciliarse la descripción de los casos `CP-CU08-84` a `CP-CU08-97` con la trazabilidad final de sus métodos JUnit, tal como se indica en los apartados 2.2 y 3.1.
+
+### 4.5. Rutas a los informes HTML generados
+
+**Maven Surefire:**
+
+- `comun/target/reports/surefire.html`
+- `servidor/target/reports/surefire.html`
+- `cliente/target/reports/surefire.html`
+
+**JaCoCo:**
+
+- `comun/target/site/jacoco/index.html`
+- `servidor/target/site/jacoco/index.html`
+- `cliente/target/site/jacoco/index.html`
+
+</details>
