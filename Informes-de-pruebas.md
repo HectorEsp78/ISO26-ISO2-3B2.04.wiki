@@ -3257,4 +3257,480 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 
 </details>
 
+<details>
+<summary><strong>Informe de pruebas — CU14: Administrar agendas</strong></summary>
 
+- **Caso de uso:** CU14 — Administrar agendas (RF14)
+- **Responsable de las pruebas:** Héctor Espinosa Navarro (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Pablo Pardo Sánchez.
+- **Módulos probados:** `servidor` (con `comun`) y `cliente` *(excluyendo `es.uclm.esi.iso2.cliente.presentacion` según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`)
+- **Fecha:** 2026-12-11
+- **Rama / PR:** `feature/pruebas-CU14` · PR #170 · issue #169
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU14/CU14_Administrar_agendas.pdf`: flujos 6.1–6.5, FA-01 a FA-08, RN-01 a RN-09, CA-01 a CA-13.
+- Decisiones aplicables: `DEC-033`, `DEC-039`, `DEC-044`, `DEC-052`, `DEC-060`, `DEC-093`, `DEC-096`, `DEC-108`, `DEC-117` a `DEC-123`.
+- Clases bajo prueba: `AgendaService` (servidor, que usa `AgendaDAO` contra H2), la integración de la agenda en `CitaService` (`DEC-122`) y `GestorAgendasCliente` (cliente, que usa `MensajesAgendas` y `FormatosAgendas`).
+- Pruebas ya existentes del autor (`AgendaServiceTest`, `AgendaDAOTest`, `CitaServiceAgendaTest`, `GestorAgendasClienteTest`…): no se modifican. Estas pruebas cruzadas van en clases nuevas para que el diseño sea independiente del del autor.
+- Fuera de alcance: RN-01 (solo el personal administrativo administra agendas) depende de la autenticación de CU23, que el servicio todavía no comprueba.
+- Momento actual fijo en los tests: **miércoles 2026-12-02 a las 10:00** (`Clock.fixed`).
+- Agenda de ejemplo (`02_datos.sql`, `DEC-121`): agenda nº 1 del recurso 1 para el miércoles 09/12/2026, de 08:00 a 20:00, con cinco franjas: F1 08–10 `DISPONIBLE`, F2 10–11 `BLOQUEADA` («Mantenimiento»), F3 11–14 `DISPONIBLE`, F4 14–15 `BLOQUEADA` («Comida») y F5 15–20 `DISPONIBLE`.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `crearAgenda(datos)` (flujo 6.2) y `GestorAgendasCliente.crear(entrada)`
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `idRecurso` | `CEV-1`: recurso existente del catálogo de CU13 | — | `CEI-1`: nulo · `CEI-2`: inexistente (99) | — |
+| `fecha` | `CEV-2`: futura | `AVL-V1`: hoy (02/12/2026) | `CEI-3`: nula o vacía · `CEI-4`: formato no válido (`31/02/2026`) | `AVL-I1`: ayer (01/12/2026) |
+| `apertura` / `cierre` | `CEV-3`: apertura < cierre | `AVL-V2`: cierre = apertura + 1 min | `CEI-5`: apertura nula o en blanco · `CEI-6`: cierre nulo · `CEI-7`: apertura > cierre · `CEI-8`: formato no válido (`24:00`) | `AVL-I2`: apertura = cierre |
+| `observaciones` | `CEV-4`: nulas · `CEV-5`: texto | `AVL-V3`: 500 caracteres | — | `AVL-I3`: 501 caracteres |
+| Unicidad (RN-03) | `CEV-6`: sin agenda previa · `CEV-7`: mismo recurso con otra fecha, u otro recurso con la misma fecha | — | `CEI-9`: ya hay agenda de ese recurso y fecha | — |
+| `datos` | — | — | `CEI-10`: `null` | — |
+
+#### Operación: franjas (`anadirFranja`, `modificarFranja`, `bloquearFranja`, `desbloquearFranja`) (flujo 6.3)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `inicio` / `fin` | `CEV-8`: dentro de la jornada, inicio < fin | `AVL-V4`: franja igual a la jornada · `AVL-V5`: adyacente a otra (fin = inicio de la otra) · `AVL-V6`: duración de 1 min | `CEI-11`: inicio nulo · `CEI-12`: fin nulo · `CEI-13`: inicio > fin · `CEI-14`: solape parcial · `CEI-15`: franja contenida en otra | `AVL-I4`: inicio = fin · `AVL-I5`: apertura − 1 min · `AVL-I6`: cierre + 1 min · `AVL-I7`: solape de 1 min |
+| `estado` | `CEV-9`: nulo (pasa a `DISPONIBLE`) · `CEV-10`: `DISPONIBLE` · `CEV-11`: `BLOQUEADA` | — | — | — |
+| `motivo` | `CEV-12`: texto (se quitan los espacios) · `CEV-13`: en `DISPONIBLE` se descarta | `AVL-V7`: 1 carácter · `AVL-V8`: 255 caracteres | `CEI-16`: nulo · `CEI-17`: en blanco | `AVL-I8`: 256 caracteres |
+| Agenda | `CEV-14`: existe y está `ABIERTA` | — | `CEI-18`: `CERRADA` · `CEI-19`: inexistente | — |
+| Franja | `CEV-15`: existe en la agenda | — | `CEI-20`: inexistente · `CEI-21`: pertenece a otra agenda | — |
+| Campos nulos al modificar | `CEV-16`: se conserva el valor actual | — | — | — |
+
+#### Operación: consultas (`buscarAgenda`, `buscarAgendas`, `consultarDisponibilidad`) y `comprobar` (flujos 6.1, 6.5 y RN-09)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Rango de fechas | `CEV-17`: filtros nulos · `CEV-18`: rango con agendas | `AVL-V9`: desde = hasta | `CEI-22`: hasta < desde | — |
+| Resultado | `CEV-19`: agendas con franjas `DISPONIBLE` · `CEV-20`: sin agendas · `CEV-21`: agenda con todas sus franjas bloqueadas | — | — | — |
+| Cita en `comprobar` | `CEV-22`: cabe en una franja `DISPONIBLE` · `CEV-23`: sin agenda (`SIN_AGENDA`) | `AVL-V10`: coincide exactamente con la franja | `CEI-23`: cae en una franja `BLOQUEADA` · `CEI-24`: cruza dos franjas `DISPONIBLE` · `CEI-25`: agenda `CERRADA` · `CEI-26`: termina otro día | `AVL-I9`: fin de la franja + 1 min · `AVL-I10`: inicio de la jornada − 1 min |
+
+#### Cliente: `GestorAgendasCliente` (con un servicio falso)
+
+Además de las clases anteriores, en el cliente se prueban: la traducción de cada error del servidor a un mensaje y a los campos que hay que marcar, la conexión perdida (`SIN_CONEXION`, FA-08), que en los rechazos locales **no se llama al servidor**, los mensajes de recuento (0, 1 y varias agendas o franjas), la carga del catálogo de recursos y `puedeAdministrar` (agenda abierta, cerrada o nula).
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **FA-01** falta un dato obligatorio · **FA-02** recurso inexistente · **FA-03** fecha pasada al crear · **FA-04 / RN-03** agenda duplicada · **FA-05 / RN-04** franjas solapadas · **FA-06** no hay agenda · **FA-07** no hay disponibilidad · **FA-08** sin conexión.
+- **RN-02**: la agenda es diaria y de un único recurso.
+- **RN-05 / CA-07**: una franja bloqueada no está disponible.
+- **CA-08**: desbloquear una franja la vuelve a dejar disponible.
+- **RN-06 / CA-04**: no se crea una agenda en fecha pasada.
+- **RN-07 / CA-09 / CA-10**: la disponibilidad solo incluye franjas `DISPONIBLE` de agendas abiertas.
+- **RN-09 / CA-13**: integración blanda con CU13 (`DEC-117`, `DEC-122`): si hay agenda, la cita debe caber en una única franja `DISPONIBLE`; si no la hay, se aplica `DEC-044`.
+- **CA-11**: los datos se conservan al «reiniciar» (servicio nuevo sobre la misma base de datos).
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros.
+
+**Agenda nominal**, usada en los casos de creación: recurso `2` (Ecógrafo 1), miércoles `09/12/2026`, de 08:00 a 20:00, sin observaciones.
+
+**Agenda A2**, usada en los casos de franjas: recurso `2`, jueves `10/12/2026`, de 08:00 a 14:00, sin franjas. En los casos de modificación tiene F1 08–10 `DISPONIBLE` y F2 10–11 `BLOQUEADA` («Reunión»).
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU14-01` | `AgendaService.crearAgenda` | BD inicial | Agenda nominal (recurso 2, mismo día que la de ejemplo) | `CEV-1`, `CEV-2`, `CEV-3`, `CEV-4`, `CEV-6`, `CEV-7` | Agenda `ABIERTA`, observaciones vacías y sin franjas (CA-01) |
+| `CP-CU14-02` | `AgendaService.crearAgenda` | — | Recurso 2, `02/12/2026`, 09:00–09:01, «Jornada reducida» | `AVL-V1`, `AVL-V2`, `CEV-5` | Agenda `ABIERTA` |
+| `CP-CU14-03` | `AgendaService.crearAgenda` | Ya hay agenda del recurso 1 el 09/12 | Recurso 1, `10/12/2026`, observaciones de 500 caracteres | `AVL-V3`, `CEV-7` | Agenda `ABIERTA`; el recurso 1 tiene 2 agendas |
+| `CP-CU14-04` | `AgendaService.crearAgenda` + servicio nuevo | — | Agenda nominal; se busca con otro `AgendaService` sobre la misma BD | CA-11 | Se encuentra con los mismos datos |
+| `CP-CU14-16` | `AgendaService.buscarAgenda` | — | Recurso 1, `09/12/2026` | 6.1, RN-05 | Agenda nº 1 con 5 franjas ordenadas; F2 y F4 `BLOQUEADA` |
+| `CP-CU14-20` | `AgendaService.buscarAgendas` | — | Recurso 1, desde = hasta = `09/12/2026` | `AVL-V9` | 1 agenda |
+| `CP-CU14-21` | `AgendaService.buscarAgendas` | Además, A2 | Sin filtros | `CEV-17` | 2 agendas ordenadas por fecha |
+| `CP-CU14-23` | `AgendaService.cerrarAgenda` | Agenda nº 1 abierta | `1` | 6.4 | `CERRADA`; conserva sus 5 franjas |
+| `CP-CU14-26` | `AgendaService.eliminarAgenda` | Agenda nº 1 | `1` | 6.4, `DEC-121` | Ya no existe, sus franjas se borran en cascada y se puede volver a crear |
+| `CP-CU14-28` | `AgendaService.anadirFranja` | A2 vacía | 08:00–14:00, estado `null` | `AVL-V4`, `CEV-9` | 1 franja `DISPONIBLE` sin motivo |
+| `CP-CU14-29` | `AgendaService.anadirFranja` | A2 con 08–10 | 10:00–11:00 `BLOQUEADA` «R» | `AVL-V5`, `AVL-V7`, `CEV-11` | 2 franjas, sin solape |
+| `CP-CU14-30` | `AgendaService.anadirFranja` | A2 con 08–10 | 11:00–11:01 `BLOQUEADA`, motivo de 255 | `AVL-V6`, `AVL-V8` | Se añade |
+| `CP-CU14-31` | `AgendaService.anadirFranja` | A2 vacía | 12:00–13:00 `DISPONIBLE` «ignorado» | `CEV-10`, `CEV-13` | Motivo vacío |
+| `CP-CU14-47` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 a 08:00–09:30, estado `null` | `CEV-8`, `CEV-16` | F1 08:00–09:30 y sigue `DISPONIBLE` |
+| `CP-CU14-48` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 con su mismo rango (08:00–10:00) | `CEV-15` | Correcto: no se solapa consigo misma |
+| `CP-CU14-49` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F2 con todos los campos `null` | `CEV-16` | F2 sin cambios (10–11 `BLOQUEADA` «Reunión») |
+| `CP-CU14-50` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F2 a `DISPONIBLE` | `CEV-10` | `DISPONIBLE` y motivo vacío |
+| `CP-CU14-51` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 a `BLOQUEADA` «Avería» | `CEV-11`, `CEV-12` | `BLOQUEADA` «Avería» |
+| `CP-CU14-60` | `AgendaService.bloquearFranja` | Agenda nº 1 | F1, «Avería» | CA-07 | F1 `BLOQUEADA`; la disponibilidad solo devuelve F3 y F5 |
+| `CP-CU14-61` | `AgendaService.bloquearFranja` | Agenda nº 1 | F1, motivo de 255 | `AVL-V8` | `BLOQUEADA` |
+| `CP-CU14-68` | `AgendaService.desbloquearFranja` | Agenda nº 1 | F2 | CA-08 | F2 `DISPONIBLE` sin motivo; la disponibilidad devuelve F1, F2, F3 y F5 |
+| `CP-CU14-69` | `AgendaService.desbloquearFranja` | Agenda nº 1 | F1 (ya disponible) | `CEV-15` | Sigue `DISPONIBLE` |
+| `CP-CU14-72` | `AgendaService.consultarDisponibilidad` | Además, agenda del recurso 2 el 09/12 | Recurso 1, `09/12`–`09/12` | CA-09, `CEV-19` | Solo la agenda nº 1, con F1, F3 y F5 |
+| `CP-CU14-73` | `AgendaService.consultarDisponibilidad` | Además, A2 y una agenda `CERRADA` del recurso 3 | Sin recurso, `01/12`–`31/12` | `CEV-17`, `DEC-119` | 2 agendas (recursos 1 y 2); la cerrada no sale |
+| `CP-CU14-74` | `AgendaService.consultarDisponibilidad` | — | Recurso 2, `01/12`–`31/12` | FA-07, `CEV-20` | Lista vacía |
+| `CP-CU14-75` | `AgendaService.consultarDisponibilidad` | A2 con una sola franja `BLOQUEADA` | Recurso 2, sin fechas | `CEV-21` | La agenda, sin franjas |
+| `CP-CU14-77` | `AgendaService.comprobar` | Agenda nº 1 | Recurso 1, 09/12 08:00–10:00 | `AVL-V10` | `DISPONIBLE` |
+| `CP-CU14-78` | `AgendaService.comprobar` | Agenda nº 1 | Recurso 1, 09/12 11:30–12:00 | `CEV-22` | `DISPONIBLE` |
+| `CP-CU14-79` | `AgendaService.comprobar` | — | Recurso 2, 09/12 10:00–10:30 | `CEV-23` | `SIN_AGENDA` |
+| `CP-CU14-80` | `AgendaService.comprobar` | — | Inicio `null` | `CEV-23` | `SIN_AGENDA` |
+| `CP-CU14-87` | `CitaService.asignarCita` | Agenda nº 1 | Recurso 1, 09/12 09:00 (tipo 1, 15 min) | RN-09, `CEV-22` | Cita `PROGRAMADA` |
+| `CP-CU14-89` | `CitaService.asignarCita` | Recurso 2 sin agenda | Miércoles 09/12 10:00 | `DEC-044` | Cita `PROGRAMADA` |
+| `CP-CU14-91` | `CitaService.asignarCita` | Agenda del recurso 2 el sábado 12/12, franja 09–12 | Sábado 12/12 10:00 | `DEC-117` | Cita `PROGRAMADA`: la agenda tiene prioridad sobre `DEC-044` |
+| `CP-CU14-93` | `CitaService.asignarCita` | Agenda nº 1 eliminada | Recurso 1, 09/12 10:15 | `DEC-122` | Cita `PROGRAMADA`: vuelve a `DEC-044` |
+| `CP-CU14-96` | `GestorAgendasCliente.crear` | Recursos cargados | Ecógrafo 1, `09/12/2026`, `08:00`, `20:00` | `CEV-1` a `CEV-4` | «Agenda nº 7 del 09/12/2026 para Ecógrafo 1 creada.»; se envían los datos convertidos |
+| `CP-CU14-97` | `GestorAgendasCliente.crear` | Recursos sin cargar | `02/12/2026`, « 09:00 », `09:01`, 500 caracteres | `AVL-V1`, `AVL-V2`, `AVL-V3` | Correcto, con «Recurso nº 2» |
+| `CP-CU14-110` | `GestorAgendasCliente.buscar` | Recursos cargados | Sala de rayos X 1, `09/12/2026` | 6.1 | «Agenda del 09/12/2026 para Sala de rayos X 1 (Abierta).» |
+| `CP-CU14-113` | `GestorAgendasCliente.buscarRango` | El servidor devuelve 0 | Fechas vacías | `CEV-17` | Se envían fechas `null`; «No hay ninguna agenda con esos filtros.» |
+| `CP-CU14-114` | `GestorAgendasCliente.buscarRango` | El servidor devuelve 1 | desde = hasta | `AVL-V9` | «Se ha encontrado 1 agenda.» |
+| `CP-CU14-115` | `GestorAgendasCliente.buscarRango` | El servidor devuelve 3 | `01/12/2026`–`31/12/2026` | `CEV-18` | «Se han encontrado 3 agendas.» |
+| `CP-CU14-117` | `GestorAgendasCliente.cerrar` | — | `7` | 6.4 | «Agenda nº 7 cerrada: ya no admite citas ni cambios.» |
+| `CP-CU14-119` | `GestorAgendasCliente.eliminar` | — | `7` | 6.4 | «Agenda nº 7 eliminada.» |
+| `CP-CU14-121` | `GestorAgendasCliente.anadirFranja` | — | `08:00`–`10:00`, estado `null` | `CEV-9` | Se envía `DISPONIBLE` sin motivo; «Franja añadida a la agenda del 09/12/2026.» |
+| `CP-CU14-122` | `GestorAgendasCliente.anadirFranja` | — | `BLOQUEADA`, «  Reunión  » | `CEV-12` | Se envía «Reunión» |
+| `CP-CU14-123` | `GestorAgendasCliente.anadirFranja` | — | `BLOQUEADA`, motivo de 255 | `AVL-V8` | Correcto |
+| `CP-CU14-124` | `GestorAgendasCliente.anadirFranja` | — | `DISPONIBLE`, «x» | `CEV-13` | Se envía el motivo vacío |
+| `CP-CU14-132` | `GestorAgendasCliente.modificarFranja` | — | Agenda 7, franja 3, `11:00`–`12:00` | `CEV-8` | Se envían los dos ids y los datos; «Franja modificada en la agenda del 09/12/2026.» |
+| `CP-CU14-135` | `GestorAgendasCliente.bloquearFranja` | — | «  Avería » | `CEV-12`, CA-07 | Se envía «Avería»; «Franja bloqueada.» |
+| `CP-CU14-136` | `GestorAgendasCliente.bloquearFranja` | — | Motivo de 255 | `AVL-V8` | Correcto |
+| `CP-CU14-140` | `GestorAgendasCliente.desbloquearFranja` | — | Agenda 7, franja 3 | CA-08 | «Franja desbloqueada.» |
+| `CP-CU14-142` | `GestorAgendasCliente.consultarDisponibilidad` | 1 agenda sin franjas | Sala de rayos X 1, `09/12/2026` | FA-07 | «No hay ninguna franja disponible para citar en ese rango.» |
+| `CP-CU14-143` | `GestorAgendasCliente.consultarDisponibilidad` | 1 franja | — | `CEV-19` | «Hay 1 franja disponible para citar.» |
+| `CP-CU14-144` | `GestorAgendasCliente.consultarDisponibilidad` | 2 agendas con 2 y 3 franjas | `01/12/2026`–`31/12/2026` | CA-09, CA-10 | «Hay 5 franjas disponibles para citar.» |
+| `CP-CU14-149` | `GestorAgendasCliente.cargarRecursos` | El servidor devuelve 2 | — | — | «Recursos cargados.»; quedan guardados |
+| `CP-CU14-150` | `GestorAgendasCliente.cargarRecursos` | El servidor devuelve 0 | — | — | «No hay recursos disponibles.» |
+| `CP-CU14-151` | `GestorAgendasCliente.puedeAdministrar` | — | Agenda `ABIERTA` | `CEV-14` | `true` |
+| `CP-CU14-154` | `GestorAgendasCliente.nombreRecurso` | Catálogo sin cargar | `9` | — | «Recurso nº 9» |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU14-05` | `AgendaService.crearAgenda` | — | `datos = null` | `CEI-10` | `CAMPO_OBLIGATORIO` (`idRecurso`) y no se crea nada |
+| `CP-CU14-06` | `AgendaService.crearAgenda` | — | Nominal con recurso `null` | `CEI-1`, FA-01 | `CAMPO_OBLIGATORIO` (`idRecurso`) |
+| `CP-CU14-07` | `AgendaService.crearAgenda` | — | Nominal con fecha `null` | `CEI-3`, FA-01 | `CAMPO_OBLIGATORIO` (`fecha`) |
+| `CP-CU14-08` | `AgendaService.crearAgenda` | — | Nominal con apertura `null` | `CEI-5`, FA-01 | `CAMPO_OBLIGATORIO` (`apertura`) |
+| `CP-CU14-09` | `AgendaService.crearAgenda` | — | Nominal con cierre `null` | `CEI-6`, FA-01 | `CAMPO_OBLIGATORIO` (`cierre`) |
+| `CP-CU14-10` | `AgendaService.crearAgenda` | — | Recurso 99 | `CEI-2`, FA-02, CA-03 | `CAMPO_NO_VALIDO` (`idRecurso`) |
+| `CP-CU14-11` | `AgendaService.crearAgenda` | — | `01/12/2026` | `AVL-I1`, FA-03, RN-06, CA-04 | `FECHA_PASADA` (`fecha`) |
+| `CP-CU14-12` | `AgendaService.crearAgenda` | — | 09:00–09:00 | `AVL-I2` | `CAMPO_NO_VALIDO` (`apertura`) |
+| `CP-CU14-13` | `AgendaService.crearAgenda` | — | 20:00–08:00 | `CEI-7` | `CAMPO_NO_VALIDO` (`apertura`) |
+| `CP-CU14-14` | `AgendaService.crearAgenda` | — | Observaciones de 501 | `AVL-I3` | `CAMPO_NO_VALIDO` (`observaciones`) |
+| `CP-CU14-15` | `AgendaService.crearAgenda` | Ya hay agenda del recurso 1 el 09/12 | Recurso 1, `09/12/2026` | `CEI-9`, FA-04, RN-03, CA-05 | `AGENDA_YA_EXISTE`; sigue habiendo una sola |
+| `CP-CU14-17` | `AgendaService.buscarAgenda` | — | Recurso 1, `10/12/2026` | FA-06 | `AGENDA_NO_ENCONTRADA` |
+| `CP-CU14-18` | `AgendaService.buscarAgenda` | — | Recurso `null` | `CEI-1` | `CAMPO_OBLIGATORIO` (`idRecurso`) |
+| `CP-CU14-19` | `AgendaService.buscarAgenda` | — | Fecha `null` | `CEI-3` | `CAMPO_OBLIGATORIO` (`fecha`) |
+| `CP-CU14-22` | `AgendaService.buscarAgendas` | — | `10/12`–`09/12` | `CEI-22` | `CAMPO_NO_VALIDO` (`hasta`) |
+| `CP-CU14-24` | `AgendaService.cerrarAgenda` | Agenda nº 1 ya cerrada | `1` | `CEI-18` | `AGENDA_CERRADA` |
+| `CP-CU14-25` | `AgendaService.cerrarAgenda` | — | `999` | `CEI-19` | `AGENDA_NO_ENCONTRADA` |
+| `CP-CU14-27` | `AgendaService.eliminarAgenda` | — | `999` | `CEI-19` | `AGENDA_NO_ENCONTRADA` |
+| `CP-CU14-32` | `AgendaService.anadirFranja` | A2 | `datos = null` | — | `CAMPO_OBLIGATORIO` (`inicio`) |
+| `CP-CU14-33` | `AgendaService.anadirFranja` | A2 | Inicio `null` | `CEI-11` | `CAMPO_OBLIGATORIO` (`inicio`) |
+| `CP-CU14-34` | `AgendaService.anadirFranja` | A2 | Fin `null` | `CEI-12` | `CAMPO_OBLIGATORIO` (`fin`) |
+| `CP-CU14-35` | `AgendaService.anadirFranja` | A2 | 09:00–09:00 | `AVL-I4` | `CAMPO_NO_VALIDO` (`inicio`) |
+| `CP-CU14-36` | `AgendaService.anadirFranja` | A2 | 10:00–09:00 | `CEI-13` | `CAMPO_NO_VALIDO` (`inicio`) |
+| `CP-CU14-37` | `AgendaService.anadirFranja` | A2 | 07:59–09:00 | `AVL-I5` | `CAMPO_NO_VALIDO` (`inicio`) |
+| `CP-CU14-38` | `AgendaService.anadirFranja` | A2 | 13:00–14:01 | `AVL-I6` | `CAMPO_NO_VALIDO` (`inicio`: el servidor usa ese campo para los dos extremos) |
+| `CP-CU14-39` | `AgendaService.anadirFranja` | A2 con 08–10 | 09:30–10:30 | `CEI-14`, FA-05, RN-04, CA-06 | `FRANJA_SOLAPADA`; no se guarda |
+| `CP-CU14-40` | `AgendaService.anadirFranja` | A2 con 08–10 | 09:59–11:00 | `AVL-I7` | `FRANJA_SOLAPADA` |
+| `CP-CU14-41` | `AgendaService.anadirFranja` | A2 con 08–10 | 08:30–09:00 | `CEI-15` | `FRANJA_SOLAPADA` |
+| `CP-CU14-42` | `AgendaService.anadirFranja` | A2 | `BLOQUEADA`, motivo `null` | `CEI-16` | `CAMPO_OBLIGATORIO` (`motivo`) |
+| `CP-CU14-43` | `AgendaService.anadirFranja` | A2 | `BLOQUEADA`, motivo «   » | `CEI-17` | `CAMPO_OBLIGATORIO` (`motivo`) |
+| `CP-CU14-44` | `AgendaService.anadirFranja` | A2 | `BLOQUEADA`, motivo de 256 | `AVL-I8` | `CAMPO_NO_VALIDO` (`motivo`) |
+| `CP-CU14-45` | `AgendaService.anadirFranja` | A2 `CERRADA` | 09:00–10:00 | `CEI-18` | `AGENDA_CERRADA` |
+| `CP-CU14-46` | `AgendaService.anadirFranja` | — | Agenda 999 | `CEI-19` | `AGENDA_NO_ENCONTRADA` |
+| `CP-CU14-52` | `AgendaService.modificarFranja` | A2 con F1 y F2 | `datos = null` | — | `CAMPO_OBLIGATORIO` (`inicio`) |
+| `CP-CU14-53` | `AgendaService.modificarFranja` | A2 con F1 y F2 | Franja 999 | `CEI-20` | `FRANJA_NO_ENCONTRADA` |
+| `CP-CU14-54` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 a 08:00–10:30 | `CEI-14`, FA-05 | `FRANJA_SOLAPADA`; F1 no cambia |
+| `CP-CU14-55` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 a `BLOQUEADA` sin motivo | `CEI-16` | `CAMPO_OBLIGATORIO` (`motivo`) |
+| `CP-CU14-56` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F2 con fin 14:01 | `AVL-I6` | `CAMPO_NO_VALIDO` (`inicio`) |
+| `CP-CU14-57` | `AgendaService.modificarFranja` | A2 con F1 y F2 | F1 con inicio 10:30 y fin `null` (conserva 10:00) | `CEI-13`, `CEV-16` | `CAMPO_NO_VALIDO` (`inicio`) |
+| `CP-CU14-58` | `AgendaService.modificarFranja` | A2 `CERRADA` | F1 | `CEI-18` | `AGENDA_CERRADA` |
+| `CP-CU14-59` | `AgendaService.modificarFranja` | A2 | Franja 1, que es de la agenda nº 1 | `CEI-21` | `FRANJA_NO_ENCONTRADA` |
+| `CP-CU14-62` | `AgendaService.bloquearFranja` | Agenda nº 1 | F1, motivo `null` | `CEI-16` | `CAMPO_OBLIGATORIO` (`motivo`); F1 sigue disponible |
+| `CP-CU14-63` | `AgendaService.bloquearFranja` | Agenda nº 1 | F1, motivo «   » | `CEI-17` | `CAMPO_OBLIGATORIO` (`motivo`) |
+| `CP-CU14-64` | `AgendaService.bloquearFranja` | Agenda nº 1 | F1, motivo de 256 | `AVL-I8` | `CAMPO_NO_VALIDO` (`motivo`) |
+| `CP-CU14-65` | `AgendaService.bloquearFranja` | Agenda nº 1 | Franja 99 | `CEI-20` | `FRANJA_NO_ENCONTRADA` |
+| `CP-CU14-66` | `AgendaService.bloquearFranja` | Agenda nº 1 `CERRADA` | F1 | `CEI-18` | `AGENDA_CERRADA` |
+| `CP-CU14-67` | `AgendaService.bloquearFranja` | — | Agenda 999 | `CEI-19` | `AGENDA_NO_ENCONTRADA` |
+| `CP-CU14-70` | `AgendaService.desbloquearFranja` | Agenda nº 1 | Franja 99 | `CEI-20` | `FRANJA_NO_ENCONTRADA` |
+| `CP-CU14-71` | `AgendaService.desbloquearFranja` | Agenda nº 1 `CERRADA` | F2 | `CEI-18` | `AGENDA_CERRADA` |
+| `CP-CU14-76` | `AgendaService.consultarDisponibilidad` | — | `10/12`–`09/12` | `CEI-22` | `CAMPO_NO_VALIDO` (`hasta`) |
+| `CP-CU14-81` | `AgendaService.comprobar` | Agenda nº 1 | 10:00–10:30 (F2) | `CEI-23`, RN-05 | `NO_DISPONIBLE` |
+| `CP-CU14-82` | `AgendaService.comprobar` | Agenda nº 1 | 08:00–10:01 | `AVL-I9` | `NO_DISPONIBLE` |
+| `CP-CU14-83` | `AgendaService.comprobar` | Agenda nº 1 | 07:59–08:30 | `AVL-I10` | `NO_DISPONIBLE` |
+| `CP-CU14-84` | `AgendaService.comprobar` | A2 con 08–09 y 09–10 `DISPONIBLE` | 08:30–09:30 | `CEI-24`, `DEC-122` | `NO_DISPONIBLE` |
+| `CP-CU14-85` | `AgendaService.comprobar` | Agenda nº 1 `CERRADA` | 08:00–09:00 | `CEI-25` | `NO_DISPONIBLE` |
+| `CP-CU14-86` | `AgendaService.comprobar` | Agenda nº 1 | 09/12 19:00 – 10/12 08:00 | `CEI-26` | `NO_DISPONIBLE` |
+| `CP-CU14-88` | `CitaService.asignarCita` | Agenda nº 1 | Recurso 1, 09/12 10:15 (F2) | `CEI-23`, RN-09 | `FUERA_DE_AGENDA` (`inicio`) |
+| `CP-CU14-90` | `CitaService.asignarCita` | Recurso 2 sin agenda | Sábado 12/12 10:00 | `DEC-044`, CA-13 | `FUERA_DE_HORARIO` (`inicio`) |
+| `CP-CU14-92` | `CitaService.asignarCita` | Agenda nº 1 `CERRADA` | Recurso 1, 09/12 09:00 | `CEI-25`, `DEC-122` | `FUERA_DE_AGENDA` (`inicio`) |
+| `CP-CU14-94` | `CitaService.asignarCita` | F1 bloqueada con `bloquearFranja` | Recurso 1, 09/12 09:00 | CA-07 | `FUERA_DE_AGENDA` (`inicio`) |
+| `CP-CU14-95` | `CitaService.reprogramarCita` | Cita `PROGRAMADA` el 09/12 a las 09:00 | Nuevo inicio 14:15 (F4) | RN-09 | `FUERA_DE_AGENDA`; la cita no cambia |
+| `CP-CU14-98` | `GestorAgendasCliente.crear` | — | Recurso `null` | `CEI-1`, FA-01, CA-02 | «Falta el campo obligatorio «Recurso».»; marca `idRecurso`; no llama al servidor |
+| `CP-CU14-99` | `GestorAgendasCliente.crear` | — | Fecha vacía | `CEI-3` | Falta «Fecha» |
+| `CP-CU14-100` | `GestorAgendasCliente.crear` | — | `31/02/2026` | `CEI-4` | «El campo «Fecha» no es válido: …» |
+| `CP-CU14-101` | `GestorAgendasCliente.crear` | — | Apertura «   » | `CEI-5` | Falta «Apertura» |
+| `CP-CU14-102` | `GestorAgendasCliente.crear` | — | Cierre `null` | `CEI-6` | Falta «Cierre» |
+| `CP-CU14-103` | `GestorAgendasCliente.crear` | — | Apertura `24:00` | `CEI-8` | «Apertura» no válida |
+| `CP-CU14-104` | `GestorAgendasCliente.crear` | — | `09:00`–`09:00` | `AVL-I2` | «Apertura» no válida |
+| `CP-CU14-105` | `GestorAgendasCliente.crear` | — | Observaciones de 501 | `AVL-I3` | «Observaciones» no válidas |
+| `CP-CU14-106` | `GestorAgendasCliente.crear` | — | Recurso `null` y apertura `25:00` | Varios errores | Mensaje del primero que falta + «Revisa también los demás campos marcados.»; marca los dos |
+| `CP-CU14-107` | `GestorAgendasCliente.crear` | El servidor responde `AGENDA_YA_EXISTE` | Nominal | FA-04 | «Ya existe una agenda para ese recurso y ese día.»; marca recurso y fecha |
+| `CP-CU14-108` | `GestorAgendasCliente.crear` | El servidor responde `CAMPO_NO_VALIDO` (`idRecurso`) | Nominal | FA-02 | «El campo «Recurso» no es válido: debe ser uno de los de la lista.» |
+| `CP-CU14-109` | `GestorAgendasCliente.crear` | El servidor responde `SIN_CONEXION` | Nominal | FA-08 | «No hay conexión con el servidor. Comprueba que está en marcha e inténtalo de nuevo.» |
+| `CP-CU14-111` | `GestorAgendasCliente.buscar` | El servidor responde `AGENDA_NO_ENCONTRADA` | `10/12/2026` | FA-06 | «No existe ninguna agenda para ese recurso y ese día.» |
+| `CP-CU14-112` | `GestorAgendasCliente.buscar` | — | Recurso `null`, fecha vacía | `CEI-1`, `CEI-3` | Marca los dos campos |
+| `CP-CU14-116` | `GestorAgendasCliente.buscarRango` | — | `10/12/2026`–`09/12/2026` | `CEI-22` | «Hasta» no válido |
+| `CP-CU14-118` | `GestorAgendasCliente.cerrar` | El servidor responde `AGENDA_CERRADA` | `7` | `CEI-18` | «La agenda está cerrada: no admite cambios ni citas.» |
+| `CP-CU14-120` | `GestorAgendasCliente.eliminar` | El servidor responde `AGENDA_NO_ENCONTRADA` | `99` | `CEI-19` | Mensaje de agenda no encontrada |
+| `CP-CU14-125` | `GestorAgendasCliente.anadirFranja` | — | Inicio vacío | `CEI-11` | Falta «Inicio» |
+| `CP-CU14-126` | `GestorAgendasCliente.anadirFranja` | — | Fin `10.00` | Formato | «Fin» no válido |
+| `CP-CU14-127` | `GestorAgendasCliente.anadirFranja` | — | `09:00`–`09:00` | `AVL-I4` | «Inicio» no válido |
+| `CP-CU14-128` | `GestorAgendasCliente.anadirFranja` | — | `BLOQUEADA`, motivo `null` | `CEI-16` | Falta «Motivo de bloqueo» |
+| `CP-CU14-129` | `GestorAgendasCliente.anadirFranja` | — | `BLOQUEADA`, motivo de 256 | `AVL-I8` | «Motivo de bloqueo» no válido |
+| `CP-CU14-130` | `GestorAgendasCliente.anadirFranja` | El servidor responde `FRANJA_SOLAPADA` | `09:30`–`10:30` | FA-05 | «La franja se solapa con otra de la misma agenda.»; marca inicio y fin |
+| `CP-CU14-131` | `GestorAgendasCliente.anadirFranja` | El servidor responde `AGENDA_CERRADA` | `08:00`–`10:00` | `CEI-18` | Mensaje de agenda cerrada |
+| `CP-CU14-133` | `GestorAgendasCliente.modificarFranja` | — | `11:00`–`10:00` | `CEI-13` | «Inicio» no válido |
+| `CP-CU14-134` | `GestorAgendasCliente.modificarFranja` | El servidor responde `FRANJA_NO_ENCONTRADA` | Franja 99 | `CEI-20` | «No existe esa franja en la agenda.» |
+| `CP-CU14-137` | `GestorAgendasCliente.bloquearFranja` | — | Motivo «   » | `CEI-17` | Falta «Motivo de bloqueo» |
+| `CP-CU14-138` | `GestorAgendasCliente.bloquearFranja` | — | Motivo `null` | `CEI-16` | Falta «Motivo de bloqueo» |
+| `CP-CU14-139` | `GestorAgendasCliente.bloquearFranja` | — | Motivo de 256 | `AVL-I8` | «Motivo de bloqueo» no válido |
+| `CP-CU14-141` | `GestorAgendasCliente.desbloquearFranja` | El servidor responde `FRANJA_NO_ENCONTRADA` | Franja 99 | `CEI-20` | Mensaje de franja no encontrada |
+| `CP-CU14-145` | `GestorAgendasCliente.consultarDisponibilidad` | — | Recurso `null` | `CEI-1` | Falta «Recurso» |
+| `CP-CU14-146` | `GestorAgendasCliente.consultarDisponibilidad` | — | Desde `32/12/2026` | Formato | «Desde» no válido |
+| `CP-CU14-147` | `GestorAgendasCliente.consultarDisponibilidad` | — | `10/12/2026`–`09/12/2026` | `CEI-22` | «Hasta» no válido |
+| `CP-CU14-148` | `GestorAgendasCliente.consultarDisponibilidad` | El servidor responde `SIN_CONEXION` | — | FA-08 | Mensaje de sin conexión |
+| `CP-CU14-152` | `GestorAgendasCliente.puedeAdministrar` | — | Agenda `CERRADA` | `CEI-18` | `false` |
+| `CP-CU14-153` | `GestorAgendasCliente.puedeAdministrar` | — | `null` | `CEI-19` | `false` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Cada test lleva su ID en el `@DisplayName`, así que el ID sale también en el informe de Surefire.
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU14-01` | `servidor` | `AgendaServicePruebasCU14Test` | `cp01CrearNominal()` | [`AgendaServicePruebasCU14Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/agendas/AgendaServicePruebasCU14Test.java) |
+| `CP-CU14-02` | `servidor` | `AgendaServicePruebasCU14Test` | `cp02CrearHoyJornadaMinima()` | ídem |
+| `CP-CU14-03` | `servidor` | `AgendaServicePruebasCU14Test` | `cp03CrearMismoRecursoOtroDia500()` | ídem |
+| `CP-CU14-04` | `servidor` | `AgendaServicePruebasCU14Test` | `cp04Persistencia()` | ídem |
+| `CP-CU14-05` | `servidor` | `AgendaServicePruebasCU14Test` | `cp05CrearDatosNulos()` | ídem |
+| `CP-CU14-06` | `servidor` | `AgendaServicePruebasCU14Test` | `cp06CrearSinRecurso()` | ídem |
+| `CP-CU14-07` | `servidor` | `AgendaServicePruebasCU14Test` | `cp07CrearSinFecha()` | ídem |
+| `CP-CU14-08` | `servidor` | `AgendaServicePruebasCU14Test` | `cp08CrearSinApertura()` | ídem |
+| `CP-CU14-09` | `servidor` | `AgendaServicePruebasCU14Test` | `cp09CrearSinCierre()` | ídem |
+| `CP-CU14-10` | `servidor` | `AgendaServicePruebasCU14Test` | `cp10CrearRecursoInexistente()` | ídem |
+| `CP-CU14-11` | `servidor` | `AgendaServicePruebasCU14Test` | `cp11CrearFechaAyer()` | ídem |
+| `CP-CU14-12` | `servidor` | `AgendaServicePruebasCU14Test` | `cp12CrearAperturaIgualCierre()` | ídem |
+| `CP-CU14-13` | `servidor` | `AgendaServicePruebasCU14Test` | `cp13CrearAperturaPosterior()` | ídem |
+| `CP-CU14-14` | `servidor` | `AgendaServicePruebasCU14Test` | `cp14CrearObservaciones501()` | ídem |
+| `CP-CU14-15` | `servidor` | `AgendaServicePruebasCU14Test` | `cp15CrearDuplicada()` | ídem |
+| `CP-CU14-16` | `servidor` | `AgendaServicePruebasCU14Test` | `cp16BuscarAgenda()` | ídem |
+| `CP-CU14-17` | `servidor` | `AgendaServicePruebasCU14Test` | `cp17BuscarSinAgenda()` | ídem |
+| `CP-CU14-18` | `servidor` | `AgendaServicePruebasCU14Test` | `cp18BuscarSinRecurso()` | ídem |
+| `CP-CU14-19` | `servidor` | `AgendaServicePruebasCU14Test` | `cp19BuscarSinFecha()` | ídem |
+| `CP-CU14-20` | `servidor` | `AgendaServicePruebasCU14Test` | `cp20BuscarRangoUnDia()` | ídem |
+| `CP-CU14-21` | `servidor` | `AgendaServicePruebasCU14Test` | `cp21BuscarSinFiltros()` | ídem |
+| `CP-CU14-22` | `servidor` | `AgendaServicePruebasCU14Test` | `cp22BuscarRangoInvertido()` | ídem |
+| `CP-CU14-23` | `servidor` | `AgendaServicePruebasCU14Test` | `cp23Cerrar()` | ídem |
+| `CP-CU14-24` | `servidor` | `AgendaServicePruebasCU14Test` | `cp24CerrarYaCerrada()` | ídem |
+| `CP-CU14-25` | `servidor` | `AgendaServicePruebasCU14Test` | `cp25CerrarInexistente()` | ídem |
+| `CP-CU14-26` | `servidor` | `AgendaServicePruebasCU14Test` | `cp26Eliminar()` | ídem |
+| `CP-CU14-27` | `servidor` | `AgendaServicePruebasCU14Test` | `cp27EliminarInexistente()` | ídem |
+| `CP-CU14-28` | `servidor` | `AgendaServicePruebasCU14Test` | `cp28AnadirFranjaJornadaCompleta()` | ídem |
+| `CP-CU14-29` | `servidor` | `AgendaServicePruebasCU14Test` | `cp29AnadirFranjaAdyacente()` | ídem |
+| `CP-CU14-30` | `servidor` | `AgendaServicePruebasCU14Test` | `cp30AnadirFranjaMinimaMotivo255()` | ídem |
+| `CP-CU14-31` | `servidor` | `AgendaServicePruebasCU14Test` | `cp31AnadirDisponibleConMotivo()` | ídem |
+| `CP-CU14-32` | `servidor` | `AgendaServicePruebasCU14Test` | `cp32AnadirDatosNulos()` | ídem |
+| `CP-CU14-33` | `servidor` | `AgendaServicePruebasCU14Test` | `cp33AnadirSinInicio()` | ídem |
+| `CP-CU14-34` | `servidor` | `AgendaServicePruebasCU14Test` | `cp34AnadirSinFin()` | ídem |
+| `CP-CU14-35` | `servidor` | `AgendaServicePruebasCU14Test` | `cp35AnadirInicioIgualFin()` | ídem |
+| `CP-CU14-36` | `servidor` | `AgendaServicePruebasCU14Test` | `cp36AnadirInicioPosterior()` | ídem |
+| `CP-CU14-37` | `servidor` | `AgendaServicePruebasCU14Test` | `cp37AnadirAntesApertura()` | ídem |
+| `CP-CU14-38` | `servidor` | `AgendaServicePruebasCU14Test` | `cp38AnadirDespuesCierre()` | ídem |
+| `CP-CU14-39` | `servidor` | `AgendaServicePruebasCU14Test` | `cp39AnadirSolapeParcial()` | ídem |
+| `CP-CU14-40` | `servidor` | `AgendaServicePruebasCU14Test` | `cp40AnadirSolapeUnMinuto()` | ídem |
+| `CP-CU14-41` | `servidor` | `AgendaServicePruebasCU14Test` | `cp41AnadirFranjaContenida()` | ídem |
+| `CP-CU14-42` | `servidor` | `AgendaServicePruebasCU14Test` | `cp42AnadirBloqueadaSinMotivo()` | ídem |
+| `CP-CU14-43` | `servidor` | `AgendaServicePruebasCU14Test` | `cp43AnadirBloqueadaMotivoBlanco()` | ídem |
+| `CP-CU14-44` | `servidor` | `AgendaServicePruebasCU14Test` | `cp44AnadirBloqueadaMotivo256()` | ídem |
+| `CP-CU14-45` | `servidor` | `AgendaServicePruebasCU14Test` | `cp45AnadirAgendaCerrada()` | ídem |
+| `CP-CU14-46` | `servidor` | `AgendaServicePruebasCU14Test` | `cp46AnadirAgendaInexistente()` | ídem |
+| `CP-CU14-47` | `servidor` | `AgendaServicePruebasCU14Test` | `cp47ModificarHoras()` | ídem |
+| `CP-CU14-48` | `servidor` | `AgendaServicePruebasCU14Test` | `cp48ModificarMismoRango()` | ídem |
+| `CP-CU14-49` | `servidor` | `AgendaServicePruebasCU14Test` | `cp49ModificarTodoNulo()` | ídem |
+| `CP-CU14-50` | `servidor` | `AgendaServicePruebasCU14Test` | `cp50ModificarADisponible()` | ídem |
+| `CP-CU14-51` | `servidor` | `AgendaServicePruebasCU14Test` | `cp51ModificarABloqueada()` | ídem |
+| `CP-CU14-52` | `servidor` | `AgendaServicePruebasCU14Test` | `cp52ModificarDatosNulos()` | ídem |
+| `CP-CU14-53` | `servidor` | `AgendaServicePruebasCU14Test` | `cp53ModificarFranjaInexistente()` | ídem |
+| `CP-CU14-54` | `servidor` | `AgendaServicePruebasCU14Test` | `cp54ModificarSolape()` | ídem |
+| `CP-CU14-55` | `servidor` | `AgendaServicePruebasCU14Test` | `cp55ModificarBloqueadaSinMotivo()` | ídem |
+| `CP-CU14-56` | `servidor` | `AgendaServicePruebasCU14Test` | `cp56ModificarFueraJornada()` | ídem |
+| `CP-CU14-57` | `servidor` | `AgendaServicePruebasCU14Test` | `cp57ModificarInicioPosteriorAlFinConservado()` | ídem |
+| `CP-CU14-58` | `servidor` | `AgendaServicePruebasCU14Test` | `cp58ModificarAgendaCerrada()` | ídem |
+| `CP-CU14-59` | `servidor` | `AgendaServicePruebasCU14Test` | `cp59ModificarFranjaDeOtraAgenda()` | ídem |
+| `CP-CU14-60` | `servidor` | `AgendaServicePruebasCU14Test` | `cp60Bloquear()` | ídem |
+| `CP-CU14-61` | `servidor` | `AgendaServicePruebasCU14Test` | `cp61BloquearMotivo255()` | ídem |
+| `CP-CU14-62` | `servidor` | `AgendaServicePruebasCU14Test` | `cp62BloquearSinMotivo()` | ídem |
+| `CP-CU14-63` | `servidor` | `AgendaServicePruebasCU14Test` | `cp63BloquearMotivoBlanco()` | ídem |
+| `CP-CU14-64` | `servidor` | `AgendaServicePruebasCU14Test` | `cp64BloquearMotivo256()` | ídem |
+| `CP-CU14-65` | `servidor` | `AgendaServicePruebasCU14Test` | `cp65BloquearFranjaInexistente()` | ídem |
+| `CP-CU14-66` | `servidor` | `AgendaServicePruebasCU14Test` | `cp66BloquearAgendaCerrada()` | ídem |
+| `CP-CU14-67` | `servidor` | `AgendaServicePruebasCU14Test` | `cp67BloquearAgendaInexistente()` | ídem |
+| `CP-CU14-68` | `servidor` | `AgendaServicePruebasCU14Test` | `cp68Desbloquear()` | ídem |
+| `CP-CU14-69` | `servidor` | `AgendaServicePruebasCU14Test` | `cp69DesbloquearYaDisponible()` | ídem |
+| `CP-CU14-70` | `servidor` | `AgendaServicePruebasCU14Test` | `cp70DesbloquearFranjaInexistente()` | ídem |
+| `CP-CU14-71` | `servidor` | `AgendaServicePruebasCU14Test` | `cp71DesbloquearAgendaCerrada()` | ídem |
+| `CP-CU14-72` | `servidor` | `AgendaServicePruebasCU14Test` | `cp72DisponibilidadRecursoYDia()` | ídem |
+| `CP-CU14-73` | `servidor` | `AgendaServicePruebasCU14Test` | `cp73DisponibilidadSinCerradas()` | ídem |
+| `CP-CU14-74` | `servidor` | `AgendaServicePruebasCU14Test` | `cp74DisponibilidadVacia()` | ídem |
+| `CP-CU14-75` | `servidor` | `AgendaServicePruebasCU14Test` | `cp75DisponibilidadTodoBloqueado()` | ídem |
+| `CP-CU14-76` | `servidor` | `AgendaServicePruebasCU14Test` | `cp76DisponibilidadRangoInvertido()` | ídem |
+| `CP-CU14-77` | `servidor` | `AgendaServicePruebasCU14Test` | `cp77ComprobarLimitesFranja()` | ídem |
+| `CP-CU14-78` | `servidor` | `AgendaServicePruebasCU14Test` | `cp78ComprobarInterior()` | ídem |
+| `CP-CU14-79` | `servidor` | `AgendaServicePruebasCU14Test` | `cp79ComprobarSinAgenda()` | ídem |
+| `CP-CU14-80` | `servidor` | `AgendaServicePruebasCU14Test` | `cp80ComprobarSinInicio()` | ídem |
+| `CP-CU14-81` | `servidor` | `AgendaServicePruebasCU14Test` | `cp81ComprobarFranjaBloqueada()` | ídem |
+| `CP-CU14-82` | `servidor` | `AgendaServicePruebasCU14Test` | `cp82ComprobarFinMasUno()` | ídem |
+| `CP-CU14-83` | `servidor` | `AgendaServicePruebasCU14Test` | `cp83ComprobarInicioMenosUno()` | ídem |
+| `CP-CU14-84` | `servidor` | `AgendaServicePruebasCU14Test` | `cp84ComprobarCruzaDosFranjas()` | ídem |
+| `CP-CU14-85` | `servidor` | `AgendaServicePruebasCU14Test` | `cp85ComprobarAgendaCerrada()` | ídem |
+| `CP-CU14-86` | `servidor` | `AgendaServicePruebasCU14Test` | `cp86ComprobarOtroDia()` | ídem |
+| `CP-CU14-87` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp87CitaEnFranjaDisponible()` | [`CitaServiceAgendaPruebasCU14Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/citas/CitaServiceAgendaPruebasCU14Test.java) |
+| `CP-CU14-88` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp88CitaEnFranjaBloqueada()` | ídem |
+| `CP-CU14-89` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp89SinAgendaLaborable()` | ídem |
+| `CP-CU14-90` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp90SinAgendaSabado()` | ídem |
+| `CP-CU14-91` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp91AgendaEnSabado()` | ídem |
+| `CP-CU14-92` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp92AgendaCerrada()` | ídem |
+| `CP-CU14-93` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp93TrasEliminarAgenda()` | ídem |
+| `CP-CU14-94` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp94TrasBloquearFranja()` | ídem |
+| `CP-CU14-95` | `servidor` | `CitaServiceAgendaPruebasCU14Test` | `cp95ReprogramarAFranjaBloqueada()` | ídem |
+| `CP-CU14-96` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp96CrearNominal()` | [`GestorAgendasClientePruebasCU14Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorAgendasClientePruebasCU14Test.java) |
+| `CP-CU14-97` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp97CrearLimitesValidos()` | ídem |
+| `CP-CU14-98` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp98CrearSinRecurso()` | ídem |
+| `CP-CU14-99` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp99CrearSinFecha()` | ídem |
+| `CP-CU14-100` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp100CrearFechaInexistente()` | ídem |
+| `CP-CU14-101` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp101CrearAperturaBlanco()` | ídem |
+| `CP-CU14-102` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp102CrearSinCierre()` | ídem |
+| `CP-CU14-103` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp103CrearAperturaFormato()` | ídem |
+| `CP-CU14-104` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp104CrearAperturaIgualCierre()` | ídem |
+| `CP-CU14-105` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp105CrearObservaciones501()` | ídem |
+| `CP-CU14-106` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp106CrearVariosErrores()` | ídem |
+| `CP-CU14-107` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp107CrearYaExiste()` | ídem |
+| `CP-CU14-108` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp108CrearRecursoInexistente()` | ídem |
+| `CP-CU14-109` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp109CrearSinConexion()` | ídem |
+| `CP-CU14-110` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp110Buscar()` | ídem |
+| `CP-CU14-111` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp111BuscarSinAgenda()` | ídem |
+| `CP-CU14-112` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp112BuscarSinDatos()` | ídem |
+| `CP-CU14-113` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp113BuscarRangoSinFechas()` | ídem |
+| `CP-CU14-114` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp114BuscarRangoUnDia()` | ídem |
+| `CP-CU14-115` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp115BuscarRangoVarias()` | ídem |
+| `CP-CU14-116` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp116BuscarRangoInvertido()` | ídem |
+| `CP-CU14-117` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp117Cerrar()` | ídem |
+| `CP-CU14-118` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp118CerrarYaCerrada()` | ídem |
+| `CP-CU14-119` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp119Eliminar()` | ídem |
+| `CP-CU14-120` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp120EliminarInexistente()` | ídem |
+| `CP-CU14-121` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp121AnadirFranja()` | ídem |
+| `CP-CU14-122` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp122AnadirBloqueada()` | ídem |
+| `CP-CU14-123` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp123AnadirMotivo255()` | ídem |
+| `CP-CU14-124` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp124AnadirDisponibleConMotivo()` | ídem |
+| `CP-CU14-125` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp125AnadirSinInicio()` | ídem |
+| `CP-CU14-126` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp126AnadirFinFormato()` | ídem |
+| `CP-CU14-127` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp127AnadirInicioIgualFin()` | ídem |
+| `CP-CU14-128` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp128AnadirBloqueadaSinMotivo()` | ídem |
+| `CP-CU14-129` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp129AnadirMotivo256()` | ídem |
+| `CP-CU14-130` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp130AnadirSolapada()` | ídem |
+| `CP-CU14-131` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp131AnadirAgendaCerrada()` | ídem |
+| `CP-CU14-132` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp132Modificar()` | ídem |
+| `CP-CU14-133` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp133ModificarInicioPosterior()` | ídem |
+| `CP-CU14-134` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp134ModificarFranjaInexistente()` | ídem |
+| `CP-CU14-135` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp135Bloquear()` | ídem |
+| `CP-CU14-136` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp136BloquearMotivo255()` | ídem |
+| `CP-CU14-137` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp137BloquearMotivoBlanco()` | ídem |
+| `CP-CU14-138` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp138BloquearSinMotivo()` | ídem |
+| `CP-CU14-139` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp139BloquearMotivo256()` | ídem |
+| `CP-CU14-140` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp140Desbloquear()` | ídem |
+| `CP-CU14-141` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp141DesbloquearFranjaInexistente()` | ídem |
+| `CP-CU14-142` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp142DisponibilidadSinFranjas()` | ídem |
+| `CP-CU14-143` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp143DisponibilidadUnaFranja()` | ídem |
+| `CP-CU14-144` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp144DisponibilidadVariasAgendas()` | ídem |
+| `CP-CU14-145` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp145DisponibilidadSinRecurso()` | ídem |
+| `CP-CU14-146` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp146DisponibilidadDesdeFormato()` | ídem |
+| `CP-CU14-147` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp147DisponibilidadRangoInvertido()` | ídem |
+| `CP-CU14-148` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp148DisponibilidadSinConexion()` | ídem |
+| `CP-CU14-149` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp149CargarRecursos()` | ídem |
+| `CP-CU14-150` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp150CargarRecursosVacio()` | ídem |
+| `CP-CU14-151` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp151PuedeAdministrarAbierta()` | ídem |
+| `CP-CU14-152` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp152PuedeAdministrarCerrada()` | ídem |
+| `CP-CU14-153` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp153PuedeAdministrarNula()` | ídem |
+| `CP-CU14-154` | `cliente` | `GestorAgendasClientePruebasCU14Test` | `cp154NombreRecursoDesconocido()` | ídem |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** en el cliente, `ServicioFalso` (clase interna) implementa `ServicioAgendas`, cuenta las llamadas, guarda lo que recibe en cada operación y lanza la `ExcepcionServicioAgendas` que pida el caso (`fallarCon(código, detalle)`). En el servidor no hace falta ningún doble: se usan `AgendaService`, `AgendaDAO` y `CitaService` reales. Sin Mockito ni dependencias nuevas.
+- **Fixtures y determinismo:** BD H2 nueva en memoria por test (`BaseDatosAgendas.nueva()` y `BaseDatosCitas.nueva()`, modo MySQL) creada con `/sql/01_esquema.sql` y `/sql/02_datos.sql`, así que la agenda de ejemplo es la misma que en MySQL; `Clock.fixed` al miércoles 2026-12-02 a las 10:00 para los límites de «hoy»; helpers `crearA2()`, `crearA2ConDosFranjas()`, `datosAgenda(...)`, `franja(...)` y `assertCreacionRechazada(...)` para aislar cada clase inválida. CA-11 se comprueba creando un segundo `AgendaService` sobre la misma base de datos.
+- **Integración con CU13:** `CitaServiceAgendaPruebasCU14Test` usa el constructor completo de `CitaService` con un `AgendaService` real sobre la misma base de datos (`DEC-122`) y los `PacientesSimulados` del autor de CU13.
+- **Independencia:** no se modifica ningún test del autor ni código de producción; las clases de test son nuevas. Solo se reutilizan, sin cambiarlas, las clases de apoyo `BaseDatosAgendas`, `BaseDatosCitas` y `PacientesSimulados`.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`). RN-01 (roles) queda fuera porque depende de CU23.
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+mvn clean test jacoco:report -Dtest='*PruebasCU14Test' -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `servidor` | `AgendaServicePruebasCU14Test` | 86 | 86 | 0 | 0 | 0 | 3.504 |
+| `servidor` | `CitaServiceAgendaPruebasCU14Test` | 9 | 9 | 0 | 0 | 0 | 0.350 |
+| `cliente` | `GestorAgendasClientePruebasCU14Test` | 59 | 59 | 0 | 0 | 0 | 0.255 |
+| **Total pruebas cruzadas CU14** | — | **154** | **154** | **0** | **0** | **0** | **4.109** |
+
+Build completo (`mvn verify`, todos los tests del proyecto): 2279 tests (`comun` 346, `servidor` 1118, `cliente` 815), 0 fallos y 0 errores.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+Resultado de `mvn verify` (todos los tests del módulo):
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.Agenda` | `10 / 10` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.FranjaAgenda` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`678 / 721`** | **`94.0 %`** | **`98.1 %`** | **`97.8 %`** | ✅ |
+| `servidor` | `agendas.AgendaService` | `82 / 90` | `91.1 %` | `94.7 %` | `95.4 %` | ✅ |
+| `servidor` | `agendas.AgendaDAO` | `44 / 60` | `73.3 %` | `89.9 %` | `89.9 %` | ⚠️ |
+| `servidor` | `agendas.AgendaException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `citas.CitaService` | `74 / 78` | `94.9 %` | `95.4 %` | `95.6 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1011 / 1113`** | **`90.8 %`** | **`94.8 %`** | **`95.7 %`** | ✅ |
+| `cliente` | `logica.GestorAgendasCliente` | `88 / 91` | `96.7 %` | `100.0 %` | `99.7 %` | ✅ |
+| `cliente` | `logica.MensajesAgendas` | `35 / 35` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.FormatosAgendas` | `7 / 8` | `87.5 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.EntradaAgenda` / `EntradaFranja` / `ResultadoAgendas` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente` *(sin `presentacion`)*** | **`1927 / 2065`** | **`93.3 %`** | **`97.5 %`** | **`97.1 %`** | ✅ |
+
+`AgendaDAO` queda en un 73,3 % como clase, pero el umbral se exige por módulo y el `servidor` está en un 90,8 %. Sus ramas sin cubrir son de manejo de errores de SQL y de las transacciones (`SQLException`, rollback), que no se pueden provocar con H2 sin un doble de la conexión.
+
+Ejecutando **solo** las pruebas cruzadas (`-Dtest='*PruebasCU14Test'`), las clases del CU14 quedan así: `AgendaService` 82/90 ramas (91,1 %), `GestorAgendasCliente` 86/91 (94,5 %) y `AgendaDAO` 34/60 (56,7 %), porque las consultas con filtros parciales y los errores de SQL los cubren las pruebas del autor (`AgendaDAOTest`). `CitaService` (35,9 %) solo se prueba aquí en su parte de agendas: el resto es de CU13. No se añadieron casos de caja blanca porque los tres módulos superan el 75 %.
+
+Las 8 ramas de `AgendaService` que no cubre nadie son:
+- buscar agendas o disponibilidad con «desde» pero sin «hasta» (`AgendaService.java:83` y `177`);
+- `comprobar` con inicio pero sin fin (`AgendaService.java:190`);
+- que el DAO no modifique ninguna fila justo después de haber encontrado la agenda o la franja (`AgendaService.java:95`, `104`, `146`, `158` y `169`). Solo pasaría si otro puesto la borra a la vez (concurrencia).
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno: los 154 casos aprobados pasan en verde, sin tocar código de producción.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `servidor/target/reports/surefire.html` y `cliente/target/reports/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
+
+</details>
