@@ -3742,7 +3742,7 @@ Las 8 ramas de `AgendaService` que no cubre nadie son:
 - **Responsable de las pruebas:** Pablo Pardo Sánchez (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Héctor Espinosa Navarro.
 - **Módulos probados:** `comun`, `servidor` y `cliente`.
 - **Criterio de diseño:** Clases de Equivalencia (CE) + Análisis de Valores Límite (AVL) + combinación **Each Use**, con aislamiento individual de las clases inválidas.
-- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`) · sockets locales mediante `ServerSocket(0)`.
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · sockets locales mediante `ServerSocket(0)`.
 - **Fecha:** 2026-12-11.
 - **Rama / issue / PR:** `feature/pruebas-CU08` · issue #114 · PR pendiente.
 
@@ -3754,7 +3754,6 @@ Las 8 ramas de `AgendaService` que no cubre nadie son:
 
 - **Especificación:** `docs/casos-de-uso/CU08/CU08_Gestionar_solicitudes_de_pruebas.docx` (v0.1, 07/12/2026): flujos 6.1–6.3, FA-01 a FA-08, apartado 8 (datos y filtros), RN-01 a RN-07 y CA-01 a CA-10.
 - **Decisiones aplicables:** `DEC-013`, `DEC-014`, `DEC-033`, `DEC-039`, `DEC-046`, `DEC-047`, `DEC-052`, `DEC-057`, `DEC-059`, `DEC-060`, `DEC-072`, `DEC-081`, `DEC-083`, `DEC-084`, `DEC-087`, `DEC-089`, `DEC-093`, `DEC-095`, `DEC-096`, `DEC-098`, `DEC-108`, `DEC-109` y `DEC-124`.
-  - **Nota:** `DEC-124` continúa marcada como pendiente de aprobación, aunque el código y los tests ya la aplican. Debe resolverse su estado antes de publicar el informe como definitivo.
 - **Clases bajo prueba:**
   - `comun`: `ProtocoloGestionSolicitudes` y `DetalleSolicitud`.
   - `servidor`: `GestionSolicitudesService` y `OperacionesGestionSolicitudes`.
@@ -3763,7 +3762,6 @@ Las 8 ramas de `AgendaService` que no cubre nadie son:
 - **Pruebas existentes:** no se modifican las pruebas ya existentes (`GestionSolicitudesServiceTest`, `OperacionesGestionSolicitudesTest`, `ProtocoloGestionSolicitudesTest`, `GestorGestionSolicitudesClienteTest`, `ServicioGestionSolicitudesEnMemoriaTest`, si existe, ni las pruebas de CU06/CU13). Las pruebas cruzadas se implementan en clases nuevas `*PruebasCU08Test`.
 - La búsqueda por protocolo `BUSCAR_SOLICITUDES` y el catálogo `LISTAR_TIPOS_PRUEBA_ACTIVOS` son operaciones de CU06. No se duplican sus pruebas de protocolo; de CU08 se prueba el gestor cliente y el servicio reutilizado.
 - **Fecha fija en los tests:** 2026-12-11, con `Clock.fixed(...)` y zona `Europe/Madrid` en el servicio en memoria.
-- **Base de datos:** H2 nueva en memoria por test (`jdbc:h2:mem:<UUID>;MODE=MySQL;DB_CLOSE_DELAY=-1`), creada con `/sql/01_esquema.sql` y `/sql/02_datos.sql`.
 
 **Fixtures principales:**
 
@@ -3976,7 +3974,6 @@ La auditoría final comprobó la existencia, unicidad y trazabilidad de los 104 
 | `CP-CU08-72` a `CP-CU08-83` | `cliente` | `ServicioGestionSolicitudesSocketPruebasCU08Test` |
 | `CP-CU08-84` a `CP-CU08-104` | `cliente` | `ServicioGestionSolicitudesEnMemoriaPruebasCU08Test` |
 
-**Nota:** la última fila refleja la trazabilidad de la auditoría. Debe conciliarse con las descripciones del diseño inicial de los casos `CP-CU08-84` a `CP-CU08-97`, indicadas en el apartado 2.2, antes de publicar el informe.
 
 ### 3.2. Dobles de prueba, fixtures y notas de implementación
 
@@ -4084,12 +4081,6 @@ Con datos válidos, ambas implementaciones cumplen `CA-04`, `RN-01`, `RN-03` y `
 El servicio en memoria documenta que aplica «las mismas reglas y devuelve los mismos errores que el servidor», pero en estos tres casos no lo hace.
 
 **Calificación:** hallazgo menor de paridad y defensa, no bloqueante. No se ha demostrado un incumplimiento directo de CA/RN con datos válidos. Si se exige paridad estricta, se debe alinear una de las dos implementaciones o documentar explícitamente el comportamiento ante datos inconsistentes. No se ha corregido durante esta auditoría porque se estableció la restricción de no modificar código ni tests.
-
-**Observaciones de proceso, no defectos funcionales de CU08:**
-
-- `DEC-124` sigue marcada como «Pendiente de aprobación» en `DECISIONS.md`, aunque el código y los tests ya la aplican. Debe aprobarse antes de publicar el informe.
-- El posible duplicado editorial `CG-1` no se puede verificar en el repositorio porque el informe de las secciones 1–2 solo existe en el documento de trabajo. Si sigue apareciendo, debe revisarse su numeración.
-- Debe conciliarse la descripción de los casos `CP-CU08-84` a `CP-CU08-97` con la trazabilidad final de sus métodos JUnit, tal como se indica en los apartados 2.2 y 3.1.
 
 ### 4.5. Rutas a los informes HTML generados
 
