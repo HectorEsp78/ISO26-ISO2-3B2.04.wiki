@@ -302,3 +302,32 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 ![[Mockup CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.png?raw=true)
 
 [[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Mockup.puml)
+
+
+---
+
+## CU15 · Administrar listas de espera
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 11 · **Issue:** #140
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU15](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_clases_CU15.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_clases_CU15.puml)
+
+### Diagrama de secuencia de diseño
+
+**Consulta, alta, cambio de prioridad, asignación de hueco y retirada de listas de espera**
+
+![Secuencia de diseño CU15](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_secuencia_CU15.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_secuencia_CU15.puml)
+
+### Mockup de pantalla
+
+![Mockup CU15](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_mockup_CU15.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_mockup_CU15.puml)
+
+---
