@@ -356,3 +356,31 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_mockup_CU07.puml)
 
 ---
+
+## CU11 · Consultar estadísticas
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 16 · **Issue:** #190 · **PR de los diagramas:** #194
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU11](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Estadísticas de solicitudes, esperas y uso de recursos del médico**
+
+![Secuencia de diseño CU11](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU11](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU11/CU11_Diseno.md)
+
+---
