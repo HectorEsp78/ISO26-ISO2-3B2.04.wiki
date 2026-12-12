@@ -245,3 +245,23 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/analisis_secuencia_CU15.puml)
 
 ---
+
+## CU07 · Prescribir prueba de seguimiento
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 15 · **Issue:** #182
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU07](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/analisis_clases_CU07.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/analisis_clases_CU07.puml)
+
+### Diagrama de secuencia de análisis
+
+**Prescripción, consulta y filtrado, generación automática de necesidades de cita y finalización anticipada de seguimientos**
+
+![Secuencia de análisis CU07](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/analisis_secuencia_CU07.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/analisis_secuencia_CU07.puml)
+
+---
