@@ -331,3 +331,28 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/diseno_mockup_CU15.puml)
 
 ---
+## CU07 · Prescribir prueba de seguimiento
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 15 · **Issue:** #182
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU07](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_clases_CU07.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_clases_CU07.puml)
+
+### Diagrama de secuencia de diseño
+
+**Prescripción, consulta y filtrado, generación automática de necesidades de cita y finalización anticipada de seguimientos**
+
+![Secuencia de diseño CU07](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_secuencia_CU07.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_secuencia_CU07.puml)
+
+### Mockup de pantalla
+
+![Mockup CU07](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_mockup_CU07.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/diseno_mockup_CU07.puml)
+
+---
