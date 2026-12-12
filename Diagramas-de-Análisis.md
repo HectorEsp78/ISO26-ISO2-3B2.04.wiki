@@ -265,3 +265,23 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU07/analisis_secuencia_CU07.puml)
 
 ---
+
+## CU11 · Consultar estadísticas
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 16 · **Issue:** #190 · **PR de los diagramas:** #194
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU11](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Estadísticas de solicitudes, esperas y uso de recursos del médico**
+
+![Secuencia de análisis CU11](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Analisis_Secuencia.puml)
+
+---
