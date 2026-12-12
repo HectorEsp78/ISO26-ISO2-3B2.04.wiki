@@ -222,3 +222,26 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 ![[Secuencia de análisis CU22](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.png?raw=true)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.png?raw=true)
 
 [[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.puml)](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU22/CU22_Analisis_Secuencia.puml)
+
+
+---
+
+## CU15 · Administrar listas de espera
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 11 · **Issue:** #140
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU15](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/analisis_clases_CU15.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/analisis_clases_CU15.puml)
+
+### Diagrama de secuencia de análisis
+
+**Consulta, alta, cambio de prioridad, asignación de hueco y retirada de listas de espera**
+
+![Secuencia de análisis CU15](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/analisis_secuencia_CU15.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU15/analisis_secuencia_CU15.puml)
+
+---
