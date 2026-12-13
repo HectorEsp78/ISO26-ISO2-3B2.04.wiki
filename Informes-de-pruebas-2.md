@@ -677,3 +677,259 @@ Variables: DNI/NIE, médico (1-20), tipo de prueba, indicación y justificación
 **4.5 Informes HTML:** `<modulo>/target/site/surefire-report.html` y `<modulo>/target/site/jacoco/index.html`.
 
 </details>
+
+<details><summary><strong>Informe de pruebas — CU16: Generar informes operativos</strong></summary>
+
+# Informe de pruebas — CU16: Generar informes operativos
+ 
+- **Caso de uso:** CU16 — Generar informes operativos
+- **Módulos probados:** `comun`, `servidor` y `cliente`
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación Each Use (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+- **Fecha:** 2026-12-13
+ 
+## 1. Valores de prueba
+ 
+### 1.1 Alcance y fuentes consultadas
+ 
+- **Especificación:** `docs/casos-de-uso/CU16/CU16_Generar_informes_operativos.docx`
+- **Diseño:** `docs/diseno/CU16/CU16_Diseno.md`
+- **Mockup:** `docs/diagramas/CU16/CU16_Mockup.puml`
+- **Decisiones:** DEC-043, DEC-046, DEC-052, DEC-057, DEC-059, DEC-060, DEC-118, DEC-125, DEC-126, DEC-127, DEC-128
+- **Clases bajo prueba:** `ValidadorInformeOperativo`, `ProtocoloInformesOperativos`, `LineaOcupacion`, `DatosEspera`, `LineaCancelaciones`, `CalculadoraInformes`, `InformeOperativoService`, `InformeOperativoDAO`, `OperacionesInformesOperativos`, `ServicioInformesOperativos*`, `FabricaServicioInformesOperativos`, `GestorInformesOperativosCliente`, `MensajesInformesOperativos`, `FormatosInformesOperativos`
+ 
+### 1.2 Variables, clases de equivalencia y valores límite
+ 
+| Variable / Precondición | Clases válidas (CEV) | Valores límite válidos (AVL-V) | Clases inválidas (CEI) |
+|---|---|---|---|
+| `desde`, `hasta` | Ambas fechas y `hasta >= desde` | `hasta == desde`; 29/02 bisiesto; `hasta` futura | `desde` null; `hasta` null; `hasta < desde` |
+| Protocolo: líneas y números | n = 0; n >= 1; números >= 0; texto escapado | n = 0; número 0; texto vacío | n negativo/no numérico; campos descuadrados; número no numérico/negativo; enum inválido |
+| `LineaOcupacion`, `DatosEspera`, `LineaCancelaciones` | Disponibles > 0; entradas > 0; total > 0 | Ocupados 0; canceladas 0 | Disponibles 0; entradas 0; total 0 |
+| `CalculadoraInformes.ocupacion` | Cita dentro de franja; recurso sin agenda; agenda sin franjas | Cita en los bordes; 0 disponibles | Cita en franja bloqueada; cita que abarca dos franjas; cita fuera |
+| `CalculadoraInformes.esperas` | Asignadas; en espera; sin entradas | Mismo día → 0 días; 1 día | Resolución futura; resolución anterior a entrada |
+| `CalculadoraInformes.cancelaciones` / `grupo` | Cada grupo de motivo; canceladas > 0 | Canceladas = total; canceladas = 0 | Motivo null/vacío/desconocido; tipo sin citas |
+| `InformeOperativoService` | Filtro null/existente; periodo válido | `desde == hasta`; filtro existente sin datos | Fechas null; rango invertido; filtro inexistente; DAO con error |
+| `InformeOperativoDAO` | Filas en periodo; límites; estados incluidos | 00:00 de `desde`; 23:59 de `hasta`; 00:00 siguiente | Fuera de periodo; cancelada; retirada; `EN_ESPERA` no pendiente; `ASIGNADA` sin resolución; BD caída |
+| `OperacionesInformesOperativos` | 3 argumentos; fechas válidas; filtro vacío/numérico | Fecha límite; filtro 0 | 2/4 argumentos; fecha vacía; fecha mal formada; filtro no numérico; error del servicio |
+| Cliente (Socket, EnMemoria, Fabrica, Gestor, Formatos, Mensajes) | OK; datos en memoria; fecha y filtro válidos | Listas vacías; valores 0 | Sin conexión; respuesta truncada; ERROR; fecha inválida; filtro inexistente |
+ 
+### 1.3 Reglas de negocio y flujos cubiertos
+ 
+- **RN-02:** solo consultas `SELECT`, sin modificar datos.
+- **RN-03 a RN-05:** franjas disponibles, cita que cabe entera y citas fuera de agenda.
+- **RN-06 a RN-08:** entradas de lista de espera, estados válidos y días naturales de espera.
+- **RN-09 y RN-10:** citas del periodo y agrupación de motivos (`PACIENTE`, `MEDICO`, `BAJA_PACIENTE`, `OTROS`).
+- **RN-11:** sin datos personales en las respuestas.
+- **FA-01 / FA-02:** periodo obligatorio y rango invertido.
+- **FA-03 / FA-04:** recurso o tipo de prueba inexistente.
+- **FA-05:** sin agenda o sin franjas disponibles.
+- **FA-06:** sin datos en el periodo.
+- **FA-07:** errores de conexión y del protocolo.
+ 
+## 2. Combinación de valores
+ 
+Se aplica Each Use mínimo sobre clases válidas y aislamiento individual de cada clase inválida, límite o regla de negocio. Las filas inválidas se ejecutan por separado con `@ParameterizedTest` o métodos independientes.
+ 
+### 2.1 `comun`
+ 
+| ID | Clase / operación | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos |
+|---|---|---|---|---|
+| CP-CU16-89 | `ValidadorInformeOperativo.validarPeriodo` | — | 29/02/2024 a 29/02/2024 | CEV, AVL-V bisiesto |
+| CP-CU16-90 | `ValidadorInformeOperativo.validarPeriodo` | — | 29/02/2024 a 28/02/2024 | CEI invertido, AVL-I |
+| CP-CU16-91 | `ValidadorInformeOperativo.validarPeriodo` | — | 13/12/2026 a 13/12/2027 | CEV `hasta` futura |
+| CP-CU16-92 | `ProtocoloInformesOperativos` ida/vuelta | 1 línea | nombre con `\`, `;`, `\n`, `\r` | CEV escape |
+| CP-CU16-93 | `*DesdeCampos` | OK con datos | n=-1; n=x; n=1 con 5 campos; n=0 con 1 extra | CEI n, AVL-I descuadre |
+| CP-CU16-94 | `*DesdeCampos` | 1 línea | id x; minutos -1; total x | CEI número inválido/negativo |
+| CP-CU16-95 | `esperasDesdeCampos` / `cancelacionesDesdeCampos` | OK | prioridad `NO_EXISTE`; línea truncada | CEI enum, AVL-I |
+| CP-CU16-96 | `respuestaCancelaciones` + lectura | mapa con solo `PACIENTE=2` | grupos ausentes | CEV grupos ausentes = 0 |
+| CP-CU16-97 | `LineaOcupacion.porcentaje` | — | (disponibles=0, ocupados=0)<br>(disponibles=120, ocupados=0) | AVL-V 0 disponibles |
+| CP-CU16-98 | `DatosEspera.media` | — | (0,7,7); (2,0,0) | CEI 0 entradas; AVL-V total 0 |
+| CP-CU16-99 | `LineaCancelaciones.porcentaje` | — | total 0 sin motivos; total 10 sin motivos | AVL-I 0; AVL-V 0 canceladas |
+ 
+### 2.2 `servidor`
+ 
+| ID | Clase / operación | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos |
+|---|---|---|---|---|
+| CP-CU16-100 | `CalculadoraInformes.ocupacion` | Franja 08:00–10:00 | cita 07:30–08:00; cita 07:59–08:30 | CEI inicio antes; AVL-V borde |
+| CP-CU16-101 | `CalculadoraInformes.ocupacion` | Franja 08:00–10:00 | citas 08:00–09:00 y 09:00–10:00 | CEV consecutivas |
+| CP-CU16-102 | `CalculadoraInformes.ocupacion` | Franjas 08–09 y 09–10 | cita 08:30–09:30 | CEI abarca dos franjas |
+| CP-CU16-103 | `CalculadoraInformes.ocupacion` | `DISPONIBLE` 08–09, `BLOQUEADA` 09–10 | cita 09:15–09:45 | CEI franja bloqueada |
+| CP-CU16-104 | `CalculadoraInformes.ocupacion` | Agenda 08–10 sin citas | — | CEV sin citas |
+| CP-CU16-105 | `CalculadoraInformes.esperas` | Un tipo | grupos `URGENTE`, `PREFERENTE`, `ORDINARIO` | CEV orden |
+| CP-CU16-106 | `CalculadoraInformes.esperas` | Hoy 13/12/2026 | `ASIGNADA` 10/12 → 20/12; `EN_ESPERA` 13/12 → null | CEV, AVL-V mismo día |
+| CP-CU16-107 | `CalculadoraInformes.cancelaciones` | Tipo 1 con 3 citas y 0 canceladas; tipo 2 sin citas | Motivos varios | AVL-V 0 canceladas; CEI sin citas |
+| CP-CU16-108 | `CalculadoraInformes.grupo` | — | texto fijo exacto; variante con espacios/minúsculas | CEV exacto; CEI variante |
+| CP-CU16-109 | `InformeOperativoService` | Servicio real | `desde=null`; `hasta=null`; ambas null | CEI obligatorio; CJ |
+| CP-CU16-110 | `InformeOperativoService` | Catálogo con id 1 | filtro 0/-1 en los 3 informes | CEI, AVL-I |
+| CP-CU16-111 | `InformeOperativoService` | DAO lanza `ErrorPersistencia` | Los 3 informes | CEI BD |
+| CP-CU16-112 | `InformeOperativoService` | Recurso/tipo 1 sin datos | Filtro existente | AVL-V sin datos |
+| CP-CU16-113 | `InformeOperativoService` | Catálogo vacío | filtro null | CEI catálogo vacío |
+| CP-CU16-114 | `InformeOperativoDAO` | Citas 13/12 y 14/12 | `desde = hasta` = 13/12 | AVL-V un día |
+| CP-CU16-115 | `InformeOperativoDAO` | Datos de varios recursos/tipos | filtro 0 en las 4 consultas | CEI inexistente |
+| CP-CU16-116 | `InformeOperativoDAO` | `EN_ESPERA` con solicitud `CANCELADA` y `REALIZADA` | Una fila de cada | CEI estado no pendiente |
+| CP-CU16-117 | `InformeOperativoDAO` | `ASIGNADA` entrada 10/12, resolución 09/12 | Resolución anterior | AVL-I |
+| CP-CU16-118 | `InformeOperativoDAO` | Citas `PROGRAMADA` con motivo null y `""` | Dos filas | CEI motivo ausente |
+| CP-CU16-119 | `InformeOperativoDAO` | Agenda con franja 08–09 disponible y 09–10 bloqueada | Misma agenda | CEV varias franjas |
+| CP-CU16-120 | `InformeOperativoDAO` | Periodo sin filas | — | CEV vacío |
+| CP-CU16-121 | `InformeOperativoDAO` | Conexión caída | Las 4 consultas | CEI BD caída |
+| CP-CU16-122 | `OperacionesInformesOperativos` | Manejador real | 2026-02-31 | CEI fecha imposible |
+| CP-CU16-123 | `OperacionesInformesOperativos` | Manejador real | filtro `" "` | CEV filtro vacío |
+| CP-CU16-124 | `OperacionesInformesOperativos` | Servicio que rechaza | filtro 0 | CEI id 0 |
+| CP-CU16-125 | `OperacionesInformesOperativos` | Servicio lanza `ErrorPersistencia` | Cualquier petición | CEI no controlado |
+| CP-CU16-126 | `OperacionesInformesOperativos` | Manejador real | 2 argumentos; 4 argumentos | CEI nº args; AVL-I |
+ 
+### 2.3 `cliente`
+ 
+| ID | Clase / operación | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+|---|---|---|---|---|---|
+| CP-CU16-127 | `ServicioInformesOperativosSocket` | Servidor simulado | OK sin datos; respuesta truncada | CEI incompleta; AVL-I campos−1 | `RESPUESTA_NO_VALIDA` (CP-32) |
+| CP-CU16-128 | `ServicioInformesOperativosSocket` | Servidor simulado | `ERROR;CAMPO_NO_VALIDO;desde` | CEI error de servidor | Excepción con código y detalle (DEC-127) |
+| CP-CU16-129 | `ServicioInformesOperativosSocket` | Servidor simulado | `LISTAR_RECURSOS` → `OK;0` | AVL-V lista vacía | Lista vacía (DEC-127) |
+| CP-CU16-130 | `ServicioInformesOperativosEnMemoria` | Datos de ejemplo | periodo 2027 sin muestras; filtro 999 | CEV vacío; CEI inexistente | Ocupación con líneas a cero, esperas/cancelaciones vacías; `CAMPO_NO_VALIDO` (DEC-127, DEC-128) |
+| CP-CU16-131 | `FabricaServicioInformesOperativos.crear` | Propiedades | modo `MEMORIA` | CEI modo mal escrito | `IllegalArgumentException` (DEC-059) |
+| CP-CU16-132 | `GestorInformesOperativosCliente` | Servicio espía | `desde=""` + `hasta` válida; `hasta` 31/02/2026 | CEI obligatorio/formato | Error en campo; 0 llamadas (FA-01, FA-02) |
+| CP-CU16-133 | `GestorInformesOperativosCliente` | Memoria | cancelaciones con datos; esperas 2027 | CEV línea Total; CEV sin datos | Última línea Total; mensaje «No hay datos en el periodo» (CP-34, CP-48) |
+| CP-CU16-134 | `FormatosInformesOperativos` | — | agendas 0; agendas > 0 y disponibles 0; 90/120; espera máxima 1; 0 entradas | CEV, AVL-V | Sin agenda; Sin franjas disponibles; 75,0 %; 1 día; — (mockup) |
+| CP-CU16-135 | `MensajesInformesOperativos` | — | campo desconocido; código genérico | CEI campo raro | Etiqueta `""`; mensaje no vacío (supuesto: solo comportamiento) |
+ 
+## 3. Tests
+ 
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+ 
+Rutas base:
+ 
+- `comun`: `comun/src/test/java/es/uclm/esi/iso2/comun/`
+- `servidor`: `servidor/src/test/java/es/uclm/esi/iso2/servidor/`
+- `cliente`: `cliente/src/test/java/es/uclm/esi/iso2/cliente/`
+ 
+| ID de caso | Módulo | Archivo (desde la ruta base) |
+|---|---|---|
+| CP-CU16-89 a 91 | comun | `dominio/ValidadorInformeOperativoPruebasCU16Test.java` |
+| CP-CU16-92 a 96 | comun | `protocolo/ProtocoloInformesOperativosPruebasCU16Test.java` |
+| CP-CU16-97 a 99 | comun | `dominio/DatosInformesOperativosPruebasCU16Test.java` |
+| CP-CU16-100 a 108 | servidor | `informesoperativos/CalculadoraInformesPruebasCU16Test.java` |
+| CP-CU16-109 a 113 | servidor | `informesoperativos/InformeOperativoServicePruebasCU16Test.java` |
+| CP-CU16-114 a 121 | servidor | `informesoperativos/InformeOperativoDAOPruebasCU16Test.java` |
+| CP-CU16-122 a 126 | servidor | `red/OperacionesInformesOperativosPruebasCU16Test.java` |
+| CP-CU16-127 a 129 | cliente | `servicio/ServicioInformesOperativosSocketPruebasCU16Test.java` |
+| CP-CU16-130 | cliente | `servicio/ServicioInformesOperativosEnMemoriaPruebasCU16Test.java` |
+| CP-CU16-131 | cliente | `servicio/FabricaServicioInformesOperativosPruebasCU16Test.java` |
+| CP-CU16-132 a 133 | cliente | `logica/GestorInformesOperativosClientePruebasCU16Test.java` |
+| CP-CU16-134 a 135 | cliente | `logica/FormatosYMensajesInformesOperativosPruebasCU16Test.java` |
+ 
+### 3.2 Dobles de prueba, fixtures y notas
+ 
+- **Dobles propios:** `DaoFalso`, `ServicioFalso`, `Espia` y un `Proxy` de `ICitaService` para el catálogo vacío. Sin Mockito.
+- **Fixtures:** `BaseDatosInformesOperativos` (H2 `MODE=MySQL`) y `ServidorSimuladoInformes` (TCP de una petición), reutilizados sin modificarlos.
+- **Determinismo:** `Clock.fixed(...)` en las pruebas de servicio.
+- **Exclusiones:** `es.uclm.esi.iso2.cliente.presentacion` queda fuera de JaCoCo (DEC-060).
+ 
+## 4. Informes
+ 
+### 4.1 Comandos ejecutados
+ 
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+ 
+### 4.2 Resultados de ejecución (Maven Surefire)
+ 
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores |
+|---|---|---|---|---|---|
+| comun | `DatosEsperaTest` | 2 | 2 | 0 | 0 |
+| comun | `DatosInformesOperativosPruebasCU16Test` | 3 | 3 | 0 | 0 |
+| comun | `LineaCancelacionesTest` | 2 | 2 | 0 | 0 |
+| comun | `LineaOcupacionTest` | 2 | 2 | 0 | 0 |
+| comun | `ProtocoloInformesOperativosPruebasCU16Test` | 10 | 10 | 0 | 0 |
+| comun | `ProtocoloInformesOperativosTest` | 8 | 8 | 0 | 0 |
+| comun | `ValidadorInformeOperativoPruebasCU16Test` | 3 | 3 | 0 | 0 |
+| comun | `ValidadorInformeOperativoTest` | 6 | 6 | 0 | 0 |
+| **Subtotal** | **comun** | **36** | **36** | **0** | **0** |
+| servidor | `CalculadoraInformesPruebasCU16Test` | 10 | 10 | 0 | 0 |
+| servidor | `CalculadoraInformesTest` | 12 | 12 | 0 | 0 |
+| servidor | `InformeOperativoDAOPruebasCU16Test` | 11 | 11 | 0 | 0 |
+| servidor | `InformeOperativoDAOTest` | 9 | 9 | 0 | 0 |
+| servidor | `InformeOperativoServicePruebasCU16Test` | 12 | 12 | 0 | 0 |
+| servidor | `InformeOperativoServiceTest` | 6 | 6 | 0 | 0 |
+| servidor | `OperacionesInformesOperativosPruebasCU16Test` | 6 | 6 | 0 | 0 |
+| servidor | `OperacionesInformesOperativosTest` | 7 | 7 | 0 | 0 |
+| **Subtotal** | **servidor** | **73** | **73** | **0** | **0** |
+| cliente | `FabricaServicioInformesOperativosPruebasCU16Test` | 1 | 1 | 0 | 0 |
+| cliente | `FabricaServicioInformesOperativosTest` | 5 | 5 | 0 | 0 |
+| cliente | `FormatosInformesOperativosTest` | 5 | 5 | 0 | 0 |
+| cliente | `FormatosYMensajesInformesOperativosPruebasCU16Test` | 2 | 2 | 0 | 0 |
+| cliente | `GestorInformesOperativosClientePruebasCU16Test` | 2 | 2 | 0 | 0 |
+| cliente | `GestorInformesOperativosClienteTest` | 11 | 11 | 0 | 0 |
+| cliente | `MensajesInformesOperativosTest` | 3 | 3 | 0 | 0 |
+| cliente | `ServicioInformesOperativosEnMemoriaPruebasCU16Test` | 2 | 2 | 0 | 0 |
+| cliente | `ServicioInformesOperativosEnMemoriaTest` | 5 | 5 | 0 | 0 |
+| cliente | `ServicioInformesOperativosSocketPruebasCU16Test` | 4 | 4 | 0 | 0 |
+| cliente | `ServicioInformesOperativosSocketTest` | 10 | 10 | 0 | 0 |
+| **Subtotal** | **cliente** | **50** | **50** | **0** | **0** |
+| **Total** | — | **159** | **159** | **0** | **0** |
+ 
+### 4.3 Cobertura de código (JaCoCo)
+ 
+Umbral mínimo: ≥ 75 % de ramas por módulo (DEC-033, DEC-060).
+ 
+| Módulo | Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones |
+|---|---|---|---|---|---|
+| comun | `DatosEspera` | 2 / 2 | 100.0 % | 100.0 % | 100.0 % |
+| comun | `GrupoMotivo` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| comun | `LineaCancelaciones` | 6 / 6 | 100.0 % | 100.0 % | 100.0 % |
+| comun | `LineaEsperas` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| comun | `LineaOcupacion` | 2 / 2 | 100.0 % | 100.0 % | 100.0 % |
+| comun | `ProtocoloInformesOperativos` | 12 / 12 | 100.0 % | 100.0 % | 100.0 % |
+| comun | `ValidadorInformeOperativo` | 6 / 6 | 100.0 % | 100.0 % | 100.0 % |
+| servidor | `CalculadoraInformes` | 47 / 47 | 100.0 % | 100.0 % | 100.0 % |
+| servidor | `DatoCancelacion` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| servidor | `DatoCita` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| servidor | `DatoEspera` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| servidor | `DatoFranja` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| servidor | `InformeOperativoDAO` | 10 / 10 | 100.0 % | 100.0 % | 100.0 % |
+| servidor | `InformeOperativoException` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| servidor | `InformeOperativoService` | 6 / 6 | 100.0 % | 100.0 % | 100.0 % |
+| cliente | `ExcepcionServicioInformesOperativos` | 2 / 2 | 100.0 % | 75.0 % | 80.6 % |
+| cliente | `FabricaServicioInformesOperativos` | 11 / 12 | 91.7 % | 100.0 % | 100.0 % |
+| cliente | `FormatosInformesOperativos` | 19 / 19 | 100.0 % | 100.0 % | 100.0 % |
+| cliente | `GestorInformesOperativosCliente` | 28 / 30 | 93.3 % | 100.0 % | 99.2 % |
+| cliente | `MensajesInformesOperativos` | 21 / 21 | 100.0 % | 100.0 % | 100.0 % |
+| cliente | `ResultadoInformesOperativos` | 0 / 0 | N/A | 100.0 % | 100.0 % |
+| cliente | `ServicioInformesOperativosEnMemoria` | 36 / 36 | 100.0 % | 98.8 % | 99.1 % |
+| cliente | `ServicioInformesOperativosSocket` | 4 / 4 | 100.0 % | 100.0 % | 100.0 % |
+| **Resumen módulo** | **comun** | 854 / 1019 | 83.8 % | 89.7 % | 90.0 % |
+| **Resumen módulo** | **servidor** | 1249 / 1500 | 83.3 % | 87.6 % | 88.6 % |
+| **Resumen módulo** | **cliente** | 2423 / 2710 | 89.4 % | 92.2 % | 92.3 % |
+ 
+### 4.4 Defectos / No conformidades detectadas
+ 
+**0 defectos de producción.**
+ 
+Correcciones de casos de prueba acordadas durante la campaña:
+ 
+| Caso | Problema del caso | Corrección |
+|---|---|---|
+| CP-CU16-97 | (disponibles=120, ocupados=0) esperaba «sin porcentaje», pero con 120 disponibles sí hay porcentaje (0,0). | Dos iteraciones con el mismo ID: (0,0) → vacío y (120,0) → 0,0. |
+| CP-CU16-99 | total=0 con `OTROS=5` es un estado imposible. | Se usa total=0 sin motivos → porcentaje vacío. |
+| CP-CU16-101 | Citas solapadas, imposible por DEC-043. | Citas consecutivas 08:00–09:00 y 09:00–10:00 → 120 minutos, 100 %. |
+| CP-CU16-103 | Franjas solapadas, imposible por DEC-118 (`DECISIONS.md:3101`). | `DISPONIBLE` 08–09, `BLOQUEADA` 09–10, cita 09:15–09:45 → 60 disponibles, 1 fuera. |
+| CP-CU16-106 | Se había supuesto que la espera se limita a 0. | 10/12 → 20/12 son 10 días; solo la entrada en espera del mismo día da 0. |
+| CP-CU16-117 | Se había supuesto que una resolución anterior a la entrada se limita a 0. | El DAO solo devuelve la fila; no se fijan los días. |
+| CP-CU16-118 | Cita `CANCELADA` sin motivo, imposible por DEC-046 (`DECISIONS.md:774`). | Citas `PROGRAMADA` con motivo null y `""`; no falla y devuelve las filas. |
+| CP-CU16-123 | Se había incluido una fecha con espacios, no documentada. | Se elimina ese valor; se mantiene el filtro en blanco → null. |
+ 
+**Supuestos pendientes de validación:**
+ 
+- **CP-CU16-105:** el orden de prioridades `URGENTE` → `PREFERENTE` → `ORDINARIO` no está fijado en la documentación; el mockup agrupa por tipo de prueba.
+- **CP-CU16-113:** un catálogo vacío devolviendo listas vacías es un caso defensivo no documentado.
+ 
+### 4.5 Rutas a los informes HTML generados
+ 
+| Módulo | Surefire | JaCoCo |
+|---|---|---|
+| comun | `comun/target/reports/surefire.html` | `comun/target/site/jacoco/index.html` |
+| servidor | `servidor/target/reports/surefire.html` | `servidor/target/site/jacoco/index.html` |
+| cliente | `cliente/target/reports/surefire.html` | `cliente/target/site/jacoco/index.html` |
+
+</details>
