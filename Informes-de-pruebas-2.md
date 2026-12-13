@@ -308,7 +308,7 @@ Las ramas que faltan en `OpinionDAO` son las de errores de la base de datos (`SQ
 
 </details>
 
-<details><summary><strong>CU11 · Consultar estadísticas</strong></summary>
+<details><summary><strong>Informe de pruebas — CU11: Consultar estadísticas</strong></summary>
 
 # Informe de pruebas — CU11: Consultar estadísticas
 
