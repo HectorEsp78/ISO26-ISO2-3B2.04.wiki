@@ -412,3 +412,27 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 [Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU21/CU21_Diseno.md)
 
 ---
+
+### CU04 · Registrar incidencias y encuestas
+
+**Diagrama de clases de diseño**
+
+![CU04 Diseño · Clases](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Clases.png?raw=true)
+
+Tres módulos: `comun` (registros, validador y protocolo, compartidos por cliente y servidor), `servidor` (servicio, DAO y operaciones de sockets) y `cliente` (pantalla, gestor y servicios por sockets y en memoria).
+
+**Diagrama de secuencia: registrar una incidencia**
+
+![CU04 Diseño · Secuencia incidencia](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_incidencia.png?raw=true)
+
+**Diagrama de secuencia: enviar la encuesta**
+
+![CU04 Diseño · Secuencia encuesta](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_encuesta.png?raw=true)
+
+**Mockup**
+
+![CU04 Mockup](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Mockup.png?raw=true)
+
+**Decisiones:** DEC-137 a DEC-142 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tablas y estructura del cliente).
+
+---
