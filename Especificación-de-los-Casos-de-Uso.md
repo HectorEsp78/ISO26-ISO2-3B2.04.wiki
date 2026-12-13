@@ -30,7 +30,7 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/CUxx/`, con el
 | 15 | CU07 | Prescribir prueba de seguimiento | Médicos | RF07 | Pendiente |
 | 16 | CU11 | Consultar estadísticas | Médicos | RF11 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU11/CU11_Consultar_estadisticas.pdf) |
 | 17 | CU16 | Generar informes operativos | Personal Administrativo | RF16 | Pendiente |
-| 18 | CU21 | Generar estadísticas globales | Administradores del Sistema | RF21 | Pendiente |
+| 18 | CU21 | Generar estadísticas globales | Administradores del Sistema | RF21 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/feature/CU21-analisis-diseno/docs/casos-de-uso/CU21/CU21_Generar_estadisticas_globales.pdf)|
 | 19 | CU17 | Configurar parámetros del sistema | Administradores del Sistema | RF17 | Pendiente |
 | 20 | CU18 | Gestionar roles y permisos | Administradores del Sistema | RF18 | Pendiente |
 | 21 | CU19 | Auditar actividades | Administradores del Sistema | RF19 | Pendiente |
