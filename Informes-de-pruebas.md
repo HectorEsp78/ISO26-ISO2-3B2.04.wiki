@@ -4606,5 +4606,3 @@ Las ramas que faltan en `OpinionDAO` son las de errores de la base de datos (`SQ
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
 
 </details>
-
-
