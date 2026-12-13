@@ -318,7 +318,7 @@ Las ramas que faltan en `OpinionDAO` son las de errores de la base de datos (`SQ
 - **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
 - **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
 - **Fecha:** 2026-12-13
-- **Rama / PR:** `feature/pruebas-CU11` · PR #XX · issue #217
+- **Rama / PR:** `feature/pruebas-CU11` · PR #220 · issue #217
 
 ---
 
