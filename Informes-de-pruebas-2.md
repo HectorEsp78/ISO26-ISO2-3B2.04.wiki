@@ -933,3 +933,277 @@ Correcciones de casos de prueba acordadas durante la campaña:
 | cliente | `cliente/target/reports/surefire.html` | `cliente/target/site/jacoco/index.html` |
 
 </details>
+
+<details>
+<summary><strong>Informe de pruebas — CU05: Consultar pruebas de seguimiento</strong></summary>
+
+- **Caso de uso:** CU05 — Consultar pruebas de seguimiento (RF05)
+- **Responsable de las pruebas:** Héctor Espinosa Navarro (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Pablo Pardo Sánchez.
+- **Módulos probados:** `servidor` (con `comun`) y `cliente` *(excluyendo `es.uclm.esi.iso2.cliente.presentacion` según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`)
+- **Fecha:** 2026-12-14
+- **Rama / PR:** `feature/pruebas-CU05` · PR #228 · issue #227
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU05/CU05_Consultar_pruebas_de_seguimiento.pdf`: flujos 6.1–6.4, FA-01 a FA-11, RN-01 a RN-11, CA-01 a CA-10.
+- Decisiones aplicables: `DEC-033`, `DEC-052`, `DEC-055`, `DEC-060`, `DEC-072`, `DEC-093`, `DEC-096` y `DEC-143` a `DEC-146` (sobre todo `DEC-145`: revisión vigente, estado de la próxima revisión y última realización).
+- Clases bajo prueba: `ConsultaSeguimientosService` (servidor, con sus colaboradores de CU07, CU12 y CU13 sustituidos por dobles), `ConsultaSeguimientosDAO` (servidor, contra H2), `GestorConsultaSeguimientosCliente` y `FormatosConsultaSeguimientos` (cliente, que usan `MensajesConsultaSeguimientos`).
+- Pruebas ya existentes del autor (`ConsultaSeguimientosServiceTest`, `ConsultaSeguimientosDAOTest`, `GestorConsultaSeguimientosClienteTest`…), que usan los IDs `CP-CU05-01` a `CP-CU05-30`: no se modifican. Estas pruebas cruzadas van en clases nuevas y empiezan en `CP-CU05-101` para no mezclar la numeración.
+- Momento actual fijo en los tests del servicio: **domingo 2026-12-13 a las 10:00 UTC** (`Clock.fixed`).
+- Pacientes de los dobles (los mismos que en `02_datos.sql`): `12345678Z` y `X1234567L` activos, `87654321X` de baja; cualquier otro DNI no existe. Catálogo de recursos de CU13: recurso `2`, «Ecógrafo 1».
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `listar(dni)` y `obtener(dni, idSeguimiento)` (flujos 6.1 y 6.2)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dni` | `CEV-1`: DNI válido · `CEV-2`: NIE válido · `CEV-3`: con espacios o minúsculas (se normaliza) | — | `CEI-1`: `null` · `CEI-2`: en blanco · `CEI-3`: letra de control incorrecta | `AVL-I1`: 7 dígitos |
+| Paciente (CU12) | `CEV-4`: `ACTIVO` | — | `CEI-4`: no existe · `CEI-5`: de `BAJA` | — |
+| Seguimientos del paciente | `CEV-5`: uno o varios · `CEV-6`: ninguno (FA-04) | — | — | — |
+| `idSeguimiento` | `CEV-7`: seguimiento propio | `AVL-V1`: `1` | `CEI-6`: inexistente · `CEI-7`: de otro paciente | `AVL-I2`: `0` |
+| Acceso a datos | — | — | `CEI-8`: falla la base de datos (FA-11) | — |
+
+#### Estado de la próxima revisión (RN-06, RN-07, `DEC-145`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Revisión vigente (ciclo mayor no `REALIZADA` ni `CANCELADA`) | `CEV-8`: hay una · `CEV-9`: no hay (sin ciclos, o todos realizados o cancelados) · `CEV-10`: varias candidatas, gana la de mayor ciclo | — | — | — |
+| Cita de la revisión vigente | `CEV-11`: `PROGRAMADA` → `CON_CITA` · `CEV-12`: sin cita · `CEV-13`: cita `CANCELADA` (cuenta como sin cita) | — | — | — |
+| Fecha prevista sin cita | `CEV-14`: vencida → `PENDIENTE_DE_CITA` · `CEV-15`: futura → `SIN_CITA` | `AVL-V2`: hoy → `PENDIENTE_DE_CITA` · `AVL-V3`: mañana → `SIN_CITA` | — | — |
+| Estado del seguimiento | `CEV-16`: `ACTIVO` · `CEV-17`: `FINALIZADO` → `FINALIZADO` | — | — | — |
+| Recurso de la cita | `CEV-18`: está en el catálogo · `CEV-19`: no está (nombre vacío) | — | — | — |
+| Orden (RN-04) | `CEV-20`: `ACTIVO` por fecha ascendente y después `FINALIZADO` por fecha de fin descendente | — | — | — |
+
+#### Operación: `ConsultaSeguimientosDAO` (última realización, RN-08, y revisiones)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Pruebas del seguimiento | `CEV-21`: varias `REALIZADA` → la fecha mayor · `CEV-22`: ninguna → vacío («—») · `CEV-23`: una `CANCELADA` más reciente se ignora · `CEV-24`: una prueba de otro seguimiento no cuenta | — | — | — |
+| Revisiones | `CEV-25`: ordenadas por ciclo, con cita y sin cita · `CEV-26`: seguimiento inexistente → lista vacía y tipo vacío | — | — | — |
+
+#### Cliente: `GestorConsultaSeguimientosCliente` (con un servicio falso) y `FormatosConsultaSeguimientos`
+
+Además de las clases anteriores, en el cliente se prueban: la validación local del DNI y del id **sin llamar al servidor**, la traducción de cada error del servidor a un mensaje y al campo que hay que marcar, la conexión perdida (`SIN_CONEXION`, FA-06), el error interno (FA-11), los mensajes informativos (sin seguimientos, sin revisiones) y los formatos de la pantalla: «—» para fechas vacías, singular y plural de la periodicidad y los textos de los estados (CA-04, CA-06).
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **FA-01** DNI vacío · **FA-02** paciente inexistente · **FA-03** paciente de baja · **FA-04** sin seguimientos · **FA-05** seguimiento no encontrado o ajeno · **FA-06** sin conexión · **FA-07** revisión futura sin cita · **FA-09** seguimiento finalizado · **FA-11** error del servidor o de la base de datos.
+- **RN-01 / CA-03**: el paciente solo ve sus propios seguimientos.
+- **RN-02 / CA-07**: hace falta un DNI/NIE válido de un paciente activo.
+- **RN-03 / CA-08**: la consulta es de solo lectura (no se llama a ninguna operación que modifique datos).
+- **RN-04**: orden del listado.
+- **RN-06 / CA-06**: «pendiente de cita» cuando la fecha prevista es igual o anterior a hoy y no hay cita programada.
+- **RN-07 / CA-04**: los seguimientos finalizados se muestran como finalizados.
+- **RN-08**: la última realización es la fecha mayor de las pruebas realizadas del seguimiento.
+- **RN-10 / CA-05**: no tener seguimientos no es un error.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros.
+
+**Seguimiento nominal**, usado en los casos del servicio: seguimiento `1` del paciente `12345678Z`, `ACTIVO`, tipo de prueba «TAC craneal», cada 6 meses y con última realización el 15/06/2026.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU05-101` | `ConsultaSeguimientosService.listar` | Seguimiento nominal; revisión vigente `CITADA` con cita `PROGRAMADA` el 20/12 a las 09:00 en el recurso 2 | `12345678Z` | `CEV-1`, `CEV-4`, `CEV-5`, `CEV-8`, `CEV-11`, `CEV-16`, `CEV-18` | `CON_CITA` con fecha, hora y «Ecógrafo 1»; tipo de prueba y última realización; la fecha mostrada es la prevista (CA-01, CA-02) |
+| `CP-CU05-102` | `ConsultaSeguimientosService.listar` | Seguimiento 2 del NIE | `X1234567L` | `CEV-2` | Su seguimiento |
+| `CP-CU05-103` | `ConsultaSeguimientosService.listar` | Seguimiento nominal | `" 12345678z "` | `CEV-3` | CU12 y CU07 reciben `12345678Z` |
+| `CP-CU05-104` | `ConsultaSeguimientosService.listar` | Paciente sin seguimientos | `12345678Z` | `CEV-6`, FA-04, CA-05 | Lista vacía, sin error |
+| `CP-CU05-105` | `ConsultaSeguimientosService.listar` | Revisión vigente el 12/12, sin cita | `12345678Z` | `CEV-12`, `CEV-14`, CA-06 | `PENDIENTE_DE_CITA` |
+| `CP-CU05-106` | `ConsultaSeguimientosService.listar` | Revisión vigente el **13/12 (hoy)**, sin cita | `12345678Z` | `AVL-V2`, RN-06 | `PENDIENTE_DE_CITA` |
+| `CP-CU05-107` | `ConsultaSeguimientosService.listar` | Revisión vigente el **14/12**, sin cita | `12345678Z` | `AVL-V3`, `CEV-15`, FA-07 | `SIN_CITA`, sin cita asociada |
+| `CP-CU05-108` | `ConsultaSeguimientosService.listar` | Revisión vigente el 10/12 con la cita `CANCELADA` | `12345678Z` | `CEV-13` | `PENDIENTE_DE_CITA`, sin cita asociada |
+| `CP-CU05-109` | `ConsultaSeguimientosService.listar` | `ACTIVO` sin ciclos; próxima revisión de CU07 el 01/02/2027 | `12345678Z` | `CEV-9` | `NO_GENERADA` con fecha 01/02/2027 |
+| `CP-CU05-110` | `ConsultaSeguimientosService.listar` | `ACTIVO` con el ciclo 1 `REALIZADA` y el 2 `CANCELADA` | `12345678Z` | `CEV-9` | `NO_GENERADA` |
+| `CP-CU05-111` | `ConsultaSeguimientosService.listar` | Ciclo 1 `REALIZADA`, ciclo 2 pendiente el 20/12 | `12345678Z` | `CEV-10` | Revisión vigente: ciclo 2 (20/12, `SIN_CITA`) |
+| `CP-CU05-112` | `ConsultaSeguimientosService.listar` | Ciclo 1 pendiente el 01/12, ciclo 2 `CANCELADA` | `12345678Z` | `CEV-10` | Revisión vigente: ciclo 1, `PENDIENTE_DE_CITA` |
+| `CP-CU05-113` | `ConsultaSeguimientosService.listar` | Seguimiento `FINALIZADO` con un ciclo vencido sin cita | `12345678Z` | `CEV-17`, FA-09, RN-07, CA-04 | `FINALIZADO`, no `PENDIENTE_DE_CITA` |
+| `CP-CU05-114` | `ConsultaSeguimientosService.listar` | A `ACTIVO` (20/12), B `ACTIVO` (15/12), C `FINALIZADO` el 01/11, D `FINALIZADO` el 01/12 | `12345678Z` | `CEV-20`, RN-04 | Orden B, A, D, C |
+| `CP-CU05-115` | `ConsultaSeguimientosService.listar` | Cita `PROGRAMADA` en el recurso 9, que no está en el catálogo | `12345678Z` | `CEV-19` | `CON_CITA` con el nombre del recurso vacío |
+| `CP-CU05-116` | `ConsultaSeguimientosService.listar` | Sin ninguna realización | `12345678Z` | `CEV-22`, RN-08 | Última realización vacía |
+| `CP-CU05-117` | `listar` + `obtener` | Dobles que anotan las llamadas | `12345678Z`, `1` | RN-03, CA-08 | Solo se llama a `comprobar`, `listarSeguimientosPaciente` y `listarRecursos` |
+| `CP-CU05-118` | `ConsultaSeguimientosService.obtener` | Seguimiento **1** propio con 2 revisiones | `12345678Z`, `1` | `CEV-7`, `AVL-V1`, 6.2 | Detalle con el seguimiento y las 2 revisiones, con el nombre del recurso |
+| `CP-CU05-119` | `ConsultaSeguimientosService.obtener` | Seguimiento `FINALIZADO` con motivo | `12345678Z`, `1` | 6.4 | `FINALIZADO`, con el motivo y la fecha de finalización |
+| `CP-CU05-131` | `ConsultaSeguimientosDAO.ultimaRealizacion` | 2 ciclos con pruebas `REALIZADA` el 15/06 y el 10/11 | `1` | `CEV-21`, RN-08 | 10/11/2026 |
+| `CP-CU05-132` | `ConsultaSeguimientosDAO.ultimaRealizacion` | Además, una prueba `CANCELADA` el 01/12 | `1` | `CEV-23` | Sigue siendo 10/11/2026 |
+| `CP-CU05-133` | `ConsultaSeguimientosDAO.ultimaRealizacion` | Seguimiento sin pruebas | `1` | `CEV-22` | Vacío |
+| `CP-CU05-134` | `ConsultaSeguimientosDAO.ultimaRealizacion` | Prueba `REALIZADA` más reciente, pero de otro seguimiento | `1` | `CEV-24` | 15/06/2026: la otra no cuenta |
+| `CP-CU05-135` | `ConsultaSeguimientosDAO.listarRevisiones` | Ciclo 2 sin cita (insertado primero) y ciclo 1 con cita `PROGRAMADA` | `1` | `CEV-25`, 6.2 | Ciclos 1 y 2 por orden; el 1 con su cita y el 2 sin cita |
+| `CP-CU05-136` | `ConsultaSeguimientosDAO.datosSeguimiento` | — | `99` | `CEV-26` | Tipo vacío, sin revisiones y sin última realización |
+| `CP-CU05-137` | `GestorConsultaSeguimientosCliente.listar` | El servidor devuelve 2 seguimientos | `12345678Z` | `CEV-1`, CA-01 | Correcto, sin mensaje, con la lista del servidor |
+| `CP-CU05-138` | `GestorConsultaSeguimientosCliente.listar` | — | `" x1234567l "` | `CEV-2`, `CEV-3` | El servidor recibe `X1234567L` |
+| `CP-CU05-139` | `GestorConsultaSeguimientosCliente.listar` | El servidor devuelve una lista vacía | `12345678Z` | FA-04, CA-05 | Correcto, con «No tienes seguimientos de pruebas.» |
+| `CP-CU05-147` | `GestorConsultaSeguimientosCliente.obtener` | Detalle con una revisión | `12345678Z`, **`1`** | `CEV-7`, `AVL-V1` | Correcto, sin mensaje |
+| `CP-CU05-148` | `GestorConsultaSeguimientosCliente.obtener` | Detalle sin revisiones | `12345678Z`, `1` | 6.2 | «Este seguimiento todavía no tiene revisiones generadas.» |
+| `CP-CU05-153` | `FormatosConsultaSeguimientos.fecha` / `fechaHora` | — | `null` | RN-08 | «—» |
+| `CP-CU05-154` | `FormatosConsultaSeguimientos.fecha` / `fechaHora` | — | 20/12/2026 y 20/12/2026 09:05 | — | «20/12/2026» y «20/12/2026 09:05» |
+| `CP-CU05-155` | `FormatosConsultaSeguimientos.periodicidad` | — | `1`, `MESES` | singular | «Cada 1 mes» |
+| `CP-CU05-156` | `FormatosConsultaSeguimientos.periodicidad` | — | `2`, `ANOS` | plural | «Cada 2 años» |
+| `CP-CU05-157` | `FormatosConsultaSeguimientos.estadoRevision` | — | `PENDIENTE_DE_CITA` / `FINALIZADO` | CA-06, CA-04 | «Pendiente de cita» / «Finalizado» |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase inválida aislada | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU05-120` | `ConsultaSeguimientosService.listar` | — | `null` | `CEI-1`, FA-01 | `CAMPO_OBLIGATORIO` en `dni`; no se consulta CU12 |
+| `CP-CU05-121` | `ConsultaSeguimientosService.listar` | — | `"   "` | `CEI-2` | `CAMPO_OBLIGATORIO` en `dni` |
+| `CP-CU05-122` | `ConsultaSeguimientosService.listar` | — | `12345678A` | `CEI-3`, CA-07 | `CAMPO_NO_VALIDO` en `dni`; no se consulta CU12 |
+| `CP-CU05-123` | `ConsultaSeguimientosService.listar` | — | `1234567Z` | `AVL-I1` | `CAMPO_NO_VALIDO` en `dni` |
+| `CP-CU05-124` | `ConsultaSeguimientosService.listar` | CU12 no conoce el DNI | `11111111H` | `CEI-4`, FA-02 | `PACIENTE_NO_ENCONTRADO`; no se consulta CU07 |
+| `CP-CU05-125` | `ConsultaSeguimientosService.listar` | — | `87654321X` | `CEI-5`, FA-03 | `PACIENTE_DE_BAJA`; no se consulta CU07 |
+| `CP-CU05-126` | `ConsultaSeguimientosService.obtener` | Seguimiento nominal | `12345678Z`, **`0`** | `AVL-I2` | `CAMPO_NO_VALIDO` en `idSeguimiento` |
+| `CP-CU05-127` | `ConsultaSeguimientosService.obtener` | Seguimiento nominal | `12345678Z`, `99` | `CEI-6`, FA-05 | `SEGUIMIENTO_NO_ENCONTRADO` |
+| `CP-CU05-128` | `ConsultaSeguimientosService.obtener` | El seguimiento 2 es del NIE | `12345678Z`, `2` | `CEI-7`, RN-01, CA-03 | `SEGUIMIENTO_NO_ENCONTRADO` |
+| `CP-CU05-129` | `ConsultaSeguimientosService.obtener` | — | `87654321X`, `1` | `CEI-5` | `PACIENTE_DE_BAJA` |
+| `CP-CU05-130` | `ConsultaSeguimientosService.listar` | El DAO lanza `ErrorPersistencia` | `12345678Z` | `CEI-8`, FA-11 | Se propaga el error, sin devolver un listado parcial |
+| `CP-CU05-140` | `GestorConsultaSeguimientosCliente.listar` | — | `""` | `CEI-2`, FA-01 | «Falta el campo obligatorio «DNI/NIE».», campo `dni`; no se llama al servidor |
+| `CP-CU05-141` | `GestorConsultaSeguimientosCliente.listar` | — | `12345678A` | `CEI-3`, CA-07 | «El campo «DNI/NIE» no es válido: …», campo `dni`; no se llama al servidor |
+| `CP-CU05-142` | `GestorConsultaSeguimientosCliente.listar` | Servidor: `PACIENTE_NO_ENCONTRADO` | `11111111H` | `CEI-4`, FA-02 | «No hay ningún paciente registrado con ese DNI/NIE.», sin campo marcado |
+| `CP-CU05-143` | `GestorConsultaSeguimientosCliente.listar` | Servidor: `PACIENTE_DE_BAJA` | `87654321X` | `CEI-5`, FA-03 | «Ese paciente está dado de baja y no puede consultar sus seguimientos.» |
+| `CP-CU05-144` | `GestorConsultaSeguimientosCliente.listar` | Servidor: `SIN_CONEXION` | `12345678Z` | FA-06 | `sinConexion` = `true`, con el mensaje de sin conexión |
+| `CP-CU05-145` | `GestorConsultaSeguimientosCliente.listar` | Servidor: `ERROR_INTERNO` | `12345678Z` | `CEI-8`, FA-11 | «Se ha producido un error en el servidor. …», sin datos |
+| `CP-CU05-146` | `GestorConsultaSeguimientosCliente.listar` | Servidor: `CAMPO_NO_VALIDO` en `dni` | `12345678Z` | `CEI-3` | Campo `dni` marcado |
+| `CP-CU05-149` | `GestorConsultaSeguimientosCliente.obtener` | — | `12345678Z`, **`0`** | `AVL-I2` | «El campo «Seguimiento» no es válido: debe ser un número positivo.»; no se llama al servidor |
+| `CP-CU05-150` | `GestorConsultaSeguimientosCliente.obtener` | — | `""`, `1` | `CEI-2` | Error en `dni`; no se llama al servidor |
+| `CP-CU05-151` | `GestorConsultaSeguimientosCliente.obtener` | Servidor: `SEGUIMIENTO_NO_ENCONTRADO` | `12345678Z`, `99` | `CEI-6`, FA-05 | «Ese seguimiento no está entre los tuyos.» |
+| `CP-CU05-152` | `GestorConsultaSeguimientosCliente.obtener` | Servidor: `SIN_CONEXION` | `12345678Z`, `1` | FA-06 | `sinConexion` = `true` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+Cada test lleva su ID en el `@DisplayName`, así que el ID sale también en el informe de Surefire.
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU05-101` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp101ListarConCita()` | [`ConsultaSeguimientosServicePruebasCU05Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/seguimientos/ConsultaSeguimientosServicePruebasCU05Test.java) |
+| `CP-CU05-102` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp102ListarNie()` | ídem |
+| `CP-CU05-103` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp103ListarDniNormalizado()` | ídem |
+| `CP-CU05-104` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp104ListarSinSeguimientos()` | ídem |
+| `CP-CU05-105` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp105PendienteVencida()` | ídem |
+| `CP-CU05-106` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp106PendienteHoy()` | ídem |
+| `CP-CU05-107` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp107SinCitaManana()` | ídem |
+| `CP-CU05-108` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp108CitaCancelada()` | ídem |
+| `CP-CU05-109` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp109SinCiclos()` | ídem |
+| `CP-CU05-110` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp110CiclosCerrados()` | ídem |
+| `CP-CU05-111` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp111VigenteCicloMayor()` | ídem |
+| `CP-CU05-112` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp112VigenteSaltaCancelado()` | ídem |
+| `CP-CU05-113` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp113Finalizado()` | ídem |
+| `CP-CU05-114` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp114Orden()` | ídem |
+| `CP-CU05-115` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp115RecursoDesconocido()` | ídem |
+| `CP-CU05-116` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp116SinUltimaRealizacion()` | ídem |
+| `CP-CU05-117` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp117SoloLectura()` | ídem |
+| `CP-CU05-118` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp118Detalle()` | ídem |
+| `CP-CU05-119` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp119DetalleFinalizado()` | ídem |
+| `CP-CU05-120` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp120DniNulo()` | ídem |
+| `CP-CU05-121` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp121DniBlanco()` | ídem |
+| `CP-CU05-122` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp122DniLetraIncorrecta()` | ídem |
+| `CP-CU05-123` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp123DniCorto()` | ídem |
+| `CP-CU05-124` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp124PacienteNoExiste()` | ídem |
+| `CP-CU05-125` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp125PacienteDeBaja()` | ídem |
+| `CP-CU05-126` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp126IdCero()` | ídem |
+| `CP-CU05-127` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp127SeguimientoInexistente()` | ídem |
+| `CP-CU05-128` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp128SeguimientoAjeno()` | ídem |
+| `CP-CU05-129` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp129DetallePacienteDeBaja()` | ídem |
+| `CP-CU05-130` | `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | `cp130FalloBaseDatos()` | ídem |
+| `CP-CU05-131` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp131UltimaRealizacionMaxima()` | [`ConsultaSeguimientosDAOPruebasCU05Test.java`](../blob/develop/servidor/src/test/java/es/uclm/esi/iso2/servidor/seguimientos/ConsultaSeguimientosDAOPruebasCU05Test.java) |
+| `CP-CU05-132` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp132CanceladaNoCuenta()` | ídem |
+| `CP-CU05-133` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp133SinPruebas()` | ídem |
+| `CP-CU05-134` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp134OtroSeguimiento()` | ídem |
+| `CP-CU05-135` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp135RevisionesOrdenadas()` | ídem |
+| `CP-CU05-136` | `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | `cp136SeguimientoInexistente()` | ídem |
+| `CP-CU05-137` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp137ListarCorrecto()` | [`GestorConsultaSeguimientosClientePruebasCU05Test.java`](../blob/develop/cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConsultaSeguimientosClientePruebasCU05Test.java) |
+| `CP-CU05-138` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp138NieNormalizado()` | ídem |
+| `CP-CU05-139` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp139SinSeguimientos()` | ídem |
+| `CP-CU05-140` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp140DniVacio()` | ídem |
+| `CP-CU05-141` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp141DniNoValido()` | ídem |
+| `CP-CU05-142` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp142PacienteNoEncontrado()` | ídem |
+| `CP-CU05-143` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp143PacienteDeBaja()` | ídem |
+| `CP-CU05-144` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp144ListarSinConexion()` | ídem |
+| `CP-CU05-145` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp145ErrorInterno()` | ídem |
+| `CP-CU05-146` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp146ErrorDeCampoDelServidor()` | ídem |
+| `CP-CU05-147` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp147DetalleCorrecto()` | ídem |
+| `CP-CU05-148` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp148DetalleSinRevisiones()` | ídem |
+| `CP-CU05-149` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp149IdCero()` | ídem |
+| `CP-CU05-150` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp150DetalleDniVacio()` | ídem |
+| `CP-CU05-151` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp151SeguimientoNoEncontrado()` | ídem |
+| `CP-CU05-152` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp152DetalleSinConexion()` | ídem |
+| `CP-CU05-153` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp153FechasNulas()` | ídem |
+| `CP-CU05-154` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp154FormatoFechas()` | ídem |
+| `CP-CU05-155` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp155PeriodicidadSingular()` | ídem |
+| `CP-CU05-156` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp156PeriodicidadPlural()` | ídem |
+| `CP-CU05-157` | `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | `cp157EstadosRevision()` | ídem |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** en el servidor, `SeguimientosFalsos` (`ISeguimientoService`), `PacientesFalsos` (`IPacienteService`), `CitasFalsas` (`ICitaService`) y `DaoFalso` (`IConsultaSeguimientosDAO`) son clases internas escritas a mano. Las tres primeras anotan en una lista cada llamada que reciben (para comprobar RN-03 y que los rechazos no consultan a otros casos de uso), y `DaoFalso` puede simular un fallo de la base de datos. En el cliente, `ServicioFalso` implementa `IServicioConsultaSeguimientos`, cuenta las llamadas, guarda el DNI y el id que recibe y lanza la `ExcepcionServicioConsultaSeguimientos` que pida el caso. Sin Mockito ni `java.lang.reflect.Proxy`, y sin dependencias nuevas.
+- **Fixtures y determinismo:** `Clock.fixed` al domingo 2026-12-13 a las 10:00 UTC para los límites de «hoy» (RN-06); helpers `seguimiento(...)`, `activo(...)`, `finalizado(...)`, `revision(...)`, `cita(...)` y `assertRechazo(...)` para aislar cada clase inválida. El DAO se prueba con una BD H2 nueva en memoria por test (modo MySQL) creada con `/sql/01_esquema.sql`, con helpers `ciclo(...)`, `cita(...)` y `prueba(...)` que insertan solo los datos de cada caso.
+- **Independencia:** no se modifica ningún test del autor ni código de producción; las tres clases de test son nuevas.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+mvn clean verify -Dtest='*PruebasCU05Test' -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `servidor` | `ConsultaSeguimientosServicePruebasCU05Test` | 30 | 30 | 0 | 0 | 0 | 0.038 |
+| `servidor` | `ConsultaSeguimientosDAOPruebasCU05Test` | 6 | 6 | 0 | 0 | 0 | 0.070 |
+| `cliente` | `GestorConsultaSeguimientosClientePruebasCU05Test` | 21 | 21 | 0 | 0 | 0 | 0.104 |
+| **Total pruebas cruzadas CU05** | — | **57** | **57** | **0** | **0** | **0** | **0.212** |
+
+Build completo (`mvn clean verify`, todos los tests del proyecto): 3096 tests (`comun` 516, `servidor` 1468, `cliente` 1112), 0 fallos y 0 errores.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+Resultado de `mvn clean verify` (todos los tests del módulo):
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.ValidadorConsultaSeguimientos` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`943 / 1019`** | **`92.5 %`** | **`97.7 %`** | **`97.4 %`** | ✅ |
+| `servidor` | `seguimientos.ConsultaSeguimientosService` | `33 / 34` | `97.1 %` | `98.8 %` | `99.7 %` | ✅ |
+| `servidor` | `seguimientos.ConsultaSeguimientosDAO` | `11 / 22` | `50.0 %` | `89.1 %` | `83.3 %` | ⚠️ |
+| `servidor` | `seguimientos.ConsultaSeguimientosException` | `3 / 4` | `75.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1364 / 1502`** | **`90.8 %`** | **`95.5 %`** | **`96.3 %`** | ✅ |
+| `cliente` | `logica.GestorConsultaSeguimientosCliente` | `17 / 18` | `94.4 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.MensajesConsultaSeguimientos` | `16 / 20` | `80.0 %` | `85.0 %` | `90.3 %` | ✅ |
+| `cliente` | `logica.FormatosConsultaSeguimientos` | `30 / 34` | `88.2 %` | `100.0 %` | `94.6 %` | ✅ |
+| `cliente` | `logica.ResultadoConsultaSeguimientos` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente` *(sin `presentacion`)*** | **`2584 / 2710`** | **`95.4 %`** | **`98.6 %`** | **`98.6 %`** | ✅ |
+
+`ConsultaSeguimientosDAO` queda en un 50 % como clase, pero el umbral se exige por módulo y el `servidor` está en un 90,8 %. Sus ramas sin cubrir (`ConsultaSeguimientosDAO.java:82`, `88`, `89`, `100`, `146` y `151`) son los `catch` de `SQLException` y las columnas nulas al leer fechas, que no se pueden provocar con H2 sin un doble de la conexión.
+
+Ejecutando **solo** las pruebas cruzadas (`-Dtest='*PruebasCU05Test'`), las clases del CU05 quedan así: `ConsultaSeguimientosService` 33/34 ramas (97,1 %), `GestorConsultaSeguimientosCliente` 17/18 (94,4 %), `MensajesConsultaSeguimientos` 16/20 (80,0 %), `ConsultaSeguimientosDAO` 10/22 (45,5 %) y `FormatosConsultaSeguimientos` 12/34 (35,3 %), porque el resto de unidades de periodicidad y de prioridades los cubren las pruebas del autor. No se añadieron casos de caja blanca porque los tres módulos superan el 75 %.
+
+La única rama de `ConsultaSeguimientosService` que no cubre nadie (`ConsultaSeguimientosService.java:130`) es el caso «sin revisión vigente y seguimiento no `ACTIVO`». No se puede alcanzar: `EstadoSeguimiento` solo tiene `ACTIVO` y `FINALIZADO`, y los `FINALIZADO` ya salen dos líneas antes.
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno: los 57 casos aprobados pasan en verde, sin tocar código de producción.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `servidor/target/reports/surefire.html` y `cliente/target/reports/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
+
+</details>
