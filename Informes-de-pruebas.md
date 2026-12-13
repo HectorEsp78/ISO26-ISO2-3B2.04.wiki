@@ -4297,7 +4297,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 
 </details>
 
-<details><summary><strong>Informe de pruebas --- CU11 · Consultar estadísticas</strong></summary>
+<details><summary><strong>Informe de pruebas — CU11: Consultar estadísticas</strong></summary>
 
 # Informe de pruebas — CU11: Consultar estadísticas
 
@@ -4328,4 +4328,4 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 | :--- | :--- | :--- | :--- | :--- |
 | `idMedico` | `CEV-1`: texto de 1 a 20 caracteres, con o sin espacios alrededor | `AVL-V1`: 1 carácter; `AVL-V2`: 20 caracteres | `CEI-1`: vacío o solo espacios | `AVL-I1`: 21 caracteres |
 | `desde` | `CEV-2`: fecha `aaaa-mm-dd` (en pantalla `dd/mm/aaaa`) | `AVL-V3`: 29/02 de año bisiesto; `AVL-V4`: igual que `hasta` | `CEI-2`: ausente; `CEI-3`: formato no válido (`01-12-2026`, `1/12/2026`, `2026-12-01` en pantalla…); `CEI-4`: día inexistente (`29/02/2026`, `00/12/2026`, mes 13) | — |
-| `hasta` | `CEV-3`: fecha igual o posterior a `desde`, también futura | `AVL-V5`: igual a `desde`; `AVL-V6`: futura (2099) | `CEI-5`: ausente; `CEI-6`: formato no válido o día inexistente | `AVL-I2`: un día antes de `desde` (también al cruzar de año)
+| `hasta` | `CEV-3`: fecha igual o posterior a `desde`, también futura | `AVL-V5`: igual a `desde`; `AVL-V6`: futura (2099) | `CEI-5`: ausente; `CEI-6`: formato no válido o día inexistente | `AVL-I2`: un día antes de `desde` (también al cruzar de año
