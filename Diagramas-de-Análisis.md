@@ -305,3 +305,17 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Analisis_Secuencia.puml)
 
 ---
+
+### CU04 · Registrar incidencias y encuestas
+
+**Diagrama de clases de análisis (BCE)**
+
+![CU04 Análisis · Clases](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Analisis_Clases.png?raw=true)
+
+La frontera `IU_IncidenciasYEncuestas` habla con el control `GestorOpiniones`, que crea las entidades `IncidenciaPaciente` y `EncuestaSatisfaccion` y consulta `Paciente` (CU12) y `Prueba` (CU10).
+
+**Diagrama de secuencia de análisis**
+
+![CU04 Análisis · Secuencia](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Analisis_Secuencia.png?raw=true)
+
+---
