@@ -1,4 +1,5 @@
 # Informes de pruebas
+> La página está llena (GitHub solo muestra unos 500 KB). Los informes nuevos están en [[Informes de pruebas 2]].
 
 <details>
 <summary><strong>Informe de pruebas — CU12: Gestionar pacientes</strong></summary>
