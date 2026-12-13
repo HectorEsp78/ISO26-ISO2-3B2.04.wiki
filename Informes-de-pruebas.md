@@ -4297,36 +4297,3 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 
 </details>
 
-<details><summary><strong>CU11 · Consultar estadísticas</strong></summary>
-
-# Informe de pruebas — CU11: Consultar estadísticas
-
-- **Caso de uso:** CU11 — Consultar estadísticas (RF11)
-- **Responsable de las pruebas:** Alberto Calvo De Mora Riballo (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Álvaro Braojos Martín.
-- **Módulos probados:** `comun`, `servidor`, `cliente` (sin la capa `presentacion`)
-- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
-- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
-- **Fecha:** 2026-12-13
-- **Rama / PR:** `feature/pruebas-CU11` · PR #XX · issue #217
-
----
-
-## 1. Valores de prueba
-
-### 1.1 Alcance y fuentes consultadas
-- Especificación: `docs/casos-de-uso/CU11/CU11_Consultar_estadisticas.pdf`
-- Decisiones aplicables: `DEC-129` a `DEC-132`, `DEC-039`, `DEC-057`, `DEC-072`, `DEC-089`, `DEC-033`, `DEC-052`, `DEC-060`
-- Clases bajo prueba: `ValidadorEstadisticas`, `ProtocoloEstadisticas`, `LineaSolicitudesMedico`, `LineaUsoRecurso`, `DatosEspera` (comun); `CalculadoraEstadisticas`, `EstadisticasService`, `EstadisticasDAO` (a través del servicio) y `OperacionesEstadisticas` (servidor); `GestorEstadisticasCliente`, `FormatosEstadisticas`, `MensajesEstadisticas`, `ServicioEstadisticasSocket` y `ServicioEstadisticasEnMemoria` (cliente)
-- **Pruebas ya existentes de Álvaro (`CP-CU11-01` a `CP-CU11-74`): no se modifican.** Las pruebas cruzadas van en clases nuevas `*PruebasCU11Test`, con identificadores desde `CP-CU11-75`, y se centran en lo que las existentes no cubren: fronteras del periodo y de los campos, aislamiento de cada error, reglas RN-01 a RN-06 con datos reales en H2, flujos FA-04 a FA-07 en el cliente y robustez del protocolo.
-- Fecha de «hoy» fija en los tests: 2026-12-14 (`Clock.fixed`).
-
-### 1.2 Variables, clases de equivalencia y valores límite
-
-#### Operaciones: `solicitudes`, `esperas`, `recursos` (`idMedico, desde, hasta, idTipoPrueba`)
-
-| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
-| :--- | :--- | :--- | :--- | :--- |
-| `idMedico` | `CEV-1`: texto de 1 a 20 caracteres, con o sin espacios alrededor | `AVL-V1`: 1 carácter; `AVL-V2`: 20 caracteres | `CEI-1`: vacío o solo espacios | `AVL-I1`: 21 caracteres |
-| `desde` | `CEV-2`: fecha `aaaa-mm-dd` (en pantalla `dd/mm/aaaa`) | `AVL-V3`: 29/02 de año bisiesto; `AVL-V4`: igual que `hasta` | `CEI-2`: ausente; `CEI-3`: formato no válido (`01-12-2026`, `1/12/2026`, `2026-12-01` en pantalla…); `CEI-4`: día inexistente (`29/02/2026`, `00/12/2026`, mes 13) | — |
-| `hasta` | `CEV-3`: fecha igual o posterior a `desde`, también futura | `AVL-V5`: igual a `desde`; `AVL-V6`: futura (2099) | `CEI-5`: ausente; `CEI-6`: formato no válido o día inexistente | `AVL-I2`: un día antes de `desde` (también al cruzar de año) |
-| `idTipoPrueba` | 
