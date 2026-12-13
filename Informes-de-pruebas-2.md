@@ -601,3 +601,79 @@ La especificación no fija qué error sale primero cuando hay varios, y con un s
 
 </details>
 
+<details>
+<summary><strong>Informe de pruebas — CU07: Prescribir prueba de seguimiento</strong></summary>
+
+- **Caso de uso:** CU07 · Prescribir prueba de seguimiento
+- **Responsable de las pruebas:** Carla Dacuña Fernández (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Óscar Carrasco Ramírez
+- **Módulos probados:** `comun`, `servidor`, `cliente` (`cliente.presentacion` excluido, DEC-060)
+- **Criterio de diseño:** caja negra: clases de equivalencia y valores límite, cada uso, un caso aislado por cada clase inválida, RN y flujos alternativos
+- **Herramientas:** JUnit 6 con dobles propios, H2 en modo MySQL (DEC-093), `Clock.fixed`, `ServerSocket(0)`, Maven Surefire y JaCoCo
+- **Fecha:** 13/12/2026
+- **Rama / issues:** `feature/pruebas-CU07` · issue de pruebas #222 · defecto #223 · issue padre #182
+
+## 1. Valores de prueba
+Variables: DNI/NIE, médico (1-20), tipo de prueba, indicación y justificación (1-500), prioridad, intervalo y unidad (DIAS 1-365, SEMANAS 1-52, MESES 1-60, ANOS 1-5), primera revisión (≥ hoy), fecha fin (≥ primera), máximo de revisiones (1-100), motivo (1-255), ventana de antelación de 15 días. Cada una con sus clases válidas, inválidas y límites. Detalle en la issue #222.
+
+## 2. Combinarlos
+- 2.1 Válidos (Each Use): CP-CU07-01 a 08, 32, 33, 36 a 39, 42 a 46, 49 a 54, 61 a 63, 76, 79, 80, 100, 102, 108, 118, 120 a 125, 127, 128, 130 a 132.
+- 2.2 Inválidos, uno por clase o límite: CP-CU07-09 a 31, 34, 35, 40, 41, 47, 48, 55 a 59, 64 a 66, 68, 69, 74, 75, 77, 78, 81 a 85, 92 a 99, 101, 103, 106, 107, 109 a 117, 126, 133, 134.
+- 2.3 Caja blanca: no necesaria (ramas ≥ 75 % en los tres módulos).
+- Pruebas manuales de pantalla: PM-CU07-01 a 04 (pendientes de ejecutar).
+
+## 3. Escribir el test
+**3.1 Trazabilidad (cada test lleva su `CP-CU07-nn` en `@DisplayName`)**
+
+| Casos | Módulo | Clase de test |
+|---|---|---|
+| CP-CU07-01 a 41 | comun | `ValidadorSeguimientoPruebasCU07Test` |
+| CP-CU07-42 a 48 | comun | `ProtocoloSeguimientosPruebasCU07Test` |
+| CP-CU07-49 a 69, 73 a 85, 134 | servidor | `SeguimientoServicePruebasCU07Test` |
+| CP-CU07-67 (DAO), 70 a 72, 86 a 89, 134 (DAO) | servidor | `SeguimientoDAOPruebasCU07Test` |
+| CP-CU07-90 a 99 | servidor | `OperacionesSeguimientosPruebasCU07Test` |
+| CP-CU07-100 a 102 | servidor | `PlanificadorSeguimientosPruebasCU07Test` |
+| CP-CU07-103 a 119 | cliente | `GestorSeguimientosClientePruebasCU07Test` |
+| CP-CU07-120 a 123 | cliente | `FormatosYMensajesSeguimientosPruebasCU07Test` |
+| CP-CU07-124 a 126 | cliente | `ServicioSeguimientosSocketPruebasCU07Test` |
+| CP-CU07-127 a 130 | cliente | `ServicioSeguimientosEnMemoriaPruebasCU07Test` |
+| CP-CU07-131 a 133 | cliente | `FabricaServicioSeguimientosPruebasCU07Test` |
+
+**3.2 Dobles y fixtures:** DAO en memoria, CU12, CU06 y reloj propios para el servicio (sin Mockito); H2 con los scripts reales para el DAO; servidor simulado con `ServerSocket(0)` para el cliente de sockets.
+
+## 4. Informes
+**4.1 Comandos:** `mvn verify` y `mvn surefire-report:report-only`.
+
+**4.2 Surefire**
+
+| Módulo | Clase | Tests | Fallos | Errores | Omitidos |
+|---|---|---|---|---|---|
+| comun | ValidadorSeguimientoPruebasCU07Test | 41 | 0 | 0 | 0 |
+| comun | ProtocoloSeguimientosPruebasCU07Test | 7 | 0 | 0 | 0 |
+| servidor | SeguimientoServicePruebasCU07Test | 36 | 0 | 0 | 0 |
+| servidor | SeguimientoDAOPruebasCU07Test | 9 | 0 | 0 | 0 |
+| servidor | OperacionesSeguimientosPruebasCU07Test | 10 | 0 | 0 | 0 |
+| servidor | PlanificadorSeguimientosPruebasCU07Test | 3 | 0 | 0 | 0 |
+| cliente | GestorSeguimientosClientePruebasCU07Test | 17 | 0 | 0 | 0 |
+| cliente | FormatosYMensajesSeguimientosPruebasCU07Test | 4 | 0 | 0 | 0 |
+| cliente | ServicioSeguimientosSocketPruebasCU07Test | 3 | 0 | 0 | 0 |
+| cliente | ServicioSeguimientosEnMemoriaPruebasCU07Test | 4 | 0 | 0 | 0 |
+| cliente | FabricaServicioSeguimientosPruebasCU07Test | 3 | 0 | 0 | 0 |
+| **Total** | | **137** | **0** | **0** | **0** |
+
+**4.3 JaCoCo (clases de CU07)**
+
+| Módulo | Ramas | Líneas | Instrucciones |
+|---|---|---|---|
+| comun | 90,4 % (85/94) | 96,1 % (174/181) | 96,8 % (1162/1200) |
+| servidor | 87,1 % (115/132) | 97,2 % (424/436) | 97,7 % (1900/1944) |
+| cliente | 90,0 % (153/170) | 97,7 % (298/305) | 97,4 % (1505/1545) |
+
+**4.4 Defectos y observaciones**
+- **DEF-CU07-01 (#223), corregido:** `CP-CU07-134` falló en la primera ejecución (esperado 0 seguimientos guardados, obtenido 1). Si CU06 fallaba al prescribir, el seguimiento quedaba guardado, contra el apartado «En caso de fallo» de la especificación. Corregido en un commit aparte (`fix(CU07)`): se elimina el seguimiento si falla la primera solicitud. Tras el arreglo: 137 tests y 0 fallos.
+- Observación: si CU06 falla en la revisión automática, la excepción corta la pasada de los demás seguimientos. La especificación no lo define.
+- Observación: el día de la próxima revisión se arrastra tras un mes corto (31/01 → 28/02 → 28/03). La especificación no lo define.
+- Observación documental: en #182/#184 aparecen la operación `LISTAR_SEGUIMIENTOS` y la tabla `seguimiento`; el código usa `BUSCAR_SEGUIMIENTOS` y `prescripcion_seguimiento` / `ciclo_seguimiento`.
+
+**4.5 Informes HTML:** `<modulo>/target/site/surefire-report.html` y `<modulo>/target/site/jacoco/index.html`.
+
+</details>
