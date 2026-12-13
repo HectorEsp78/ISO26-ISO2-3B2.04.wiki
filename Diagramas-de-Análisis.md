@@ -285,3 +285,23 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU11/CU11_Analisis_Secuencia.puml)
 
 ---
+
+## CU21 · Generar estadísticas globales
+
+**Responsable:** Carla Dacuña Fernández · **Iteración:** 18 · **Issue:** #197 · **PR de los diagramas:** #200
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU21](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Estadísticas de solicitudes, esperas, uso de recursos y uso por médico del sistema**
+
+![Secuencia de análisis CU21](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Analisis_Secuencia.puml)
+
+---
