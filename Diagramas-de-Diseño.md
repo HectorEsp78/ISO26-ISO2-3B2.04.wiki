@@ -384,3 +384,31 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 [Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU11/CU11_Diseno.md)
 
 ---
+
+## CU21 · Generar estadísticas globales
+
+**Responsable:** Carla Dacuña Fernández · **Iteración:** 18 · **Issue:** #197 · **PR de los diagramas:** #201
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU21](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Estadísticas globales del sistema**
+
+![Secuencia de diseño CU21](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU21](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU21/CU21_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU21/CU21_Diseno.md)
+
+---
