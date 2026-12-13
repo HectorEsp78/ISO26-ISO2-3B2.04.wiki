@@ -4097,3 +4097,202 @@ El servicio en memoria documenta que aplica «las mismas reglas y devuelve los m
 - `cliente/target/site/jacoco/index.html`
 
 </details>
+<details>
+<summary><strong>Informe de pruebas — CU21: Generar estadísticas globales</strong></summary>
+
+- **Caso de uso:** CU21 — Generar estadísticas globales (RF21)
+- **Responsable de las pruebas:** Óscar Carrasco Ramírez (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Carla Dacuña Fernández.
+- **Módulos probados:** `comun`, `servidor` y `cliente` *(capa `cliente.presentacion` excluida según `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`) · H2 en memoria en modo MySQL (`DEC-093`)
+- **Fecha:** 2026-12-13
+- **Rama / PR:** `feature/pruebas-CU21` · PR #<n> · issue #197
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU21/CU21_Generar_estadisticas_globales.pdf`
+- Decisiones aplicables: `DEC-133`, `DEC-134`, `DEC-135`, `DEC-136`, `DEC-033`, `DEC-039`, `DEC-052`, `DEC-059`, `DEC-060`, `DEC-072`, `DEC-093`, `DEC-129`
+- Clases bajo prueba:
+  - `comun`: `LineaUsoMedico`, `ProtocoloEstadisticasGlobales`
+  - `servidor`: `EstadisticasGlobalesService`, `UsoMedicosDAO`, `EstadisticasDAO` (modo global `idMedico == null`), `OperacionesEstadisticasGlobales`
+  - `cliente`: `GestorEstadisticasGlobalesCliente`, `ServicioEstadisticasGlobalesSocket`, `ServicioEstadisticasGlobalesEnMemoria`, `FabricaServicioEstadisticas.crearGlobales`
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `LineaUsoMedico` (`total`, `adherencia`, `LineaUsoMedico.total`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Contadores (`pendientes`, `citadas`, `realizadas`, `canceladas`) | `CEV-1`: `realizadas > 0` y `canceladas > 0` | `AVL-V1`: sin terminadas (`0, 0` → adherencia vacía, `FA-06`)<br>`AVL-V2`: solo realizadas (`100 %`)<br>`AVL-V3`: solo canceladas (`0 %`) | — | — |
+| Lista de líneas (`total`) | `CEV-2`: varias líneas de médicos distintos | `AVL-V4`: lista vacía (`[]`)<br>`AVL-V5`: 1 sola línea | — | — |
+
+#### Operación: `ProtocoloEstadisticasGlobales` (`peticion`, `respuestaMedicos`, `medicosDesdeCampos`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `operacion` / fechas / `idTipoPrueba` | `CEV-3`: las 4 operaciones globales<br>`CEV-4`: fechas válidas<br>`CEV-5`: `idTipoPrueba` entero positivo | `AVL-V6`: `desde == hasta` (1 día)<br>`AVL-V7`: `idTipoPrueba == null` | — | — |
+| `campos` en `medicosDesdeCampos` | `CEV-6`: 1 o más líneas válidas (incl. `;`, `\`, `\n` escapados en `idMedico`) | `AVL-V8`: 0 líneas (`OK;0`) | `CEI-1`: lista vacía `[]`<br>`CEI-2`: `n` o contador no numérico | `AVL-I1`: `n` negativo (`-1`)<br>`AVL-I2`: cardinalidad incompatible con `1 + 5*n`<br>`AVL-I3`: contador negativo (`-1`) en cualquier estado |
+
+#### Operación: `EstadisticasGlobalesService`, `UsoMedicosDAO`, `EstadisticasDAO` y `OperacionesEstadisticasGlobales`
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `desde` / `hasta` | `CEV-7`: `desde < hasta`<br>`CEV-8`: `hasta` válida<br>`CEV-9`: `hasta` futura | `AVL-V9` / `AVL-V10`: `desde == hasta` | `CEI-3`: `desde == null`<br>`CEI-4`: `hasta == null`<br>`CEI-7`: vacío en protocolo<br>`CEI-8`: fecha no ISO o inexistente | `AVL-I4`: `hasta = desde - 1 día` (`FA-02`) |
+| `idTipoPrueba` | `CEV-10`: existente activo<br>`CEV-11`: existente inactivo (apdo. 8) | `AVL-V11`: `null` (todos los tipos) | `CEI-5`: inexistente (`99`, `999`)<br>`CEI-9`: no numérico en protocolo | `AVL-I5`: `0` y `-1` (`FA-03`) |
+| Estado de BD / red | `CEV-12`: solicitudes de varios médicos<br>`CEV-13`: 3 argumentos exactos en protocolo | `AVL-V12`: 0 solicitudes (`FA-04`)<br>`AVL-V13`: solicitudes sin citas activas (`FA-05`)<br>`AVL-V14`: límites exactos `[00:00:00, 23:59:59]` (`RN-02`) | `CEI-6`: fallo SQL en DAO (`ErrorPersistencia`) | `AVL-I6`: 2 argumentos (`< 3`)<br>`AVL-I7`: 4 argumentos (`> 3`) |
+
+#### Operación: `GestorEstadisticasGlobalesCliente`, `ServicioEstadisticasGlobales*` y `FabricaServicioEstadisticas.crearGlobales`
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Fechas texto (`dd/mm/aaaa`) | `CEV-16`: fechas válidas con `desde <= hasta` | `AVL-V15`: `desdeTexto == hastaTexto` | `CEI-10`: nulo / vacío / espacios<br>`CEI-11`: formato ISO o fecha inexistente (`29/02/2026`, `31/02/2026`, `31/04/2026`) | `AVL-I8`: `hastaTexto` 1 día anterior a `desdeTexto` |
+| Servicio / conectividad | `CEV-17`: datos devueltos (con `Total` en solicitudes y médicos) | `AVL-V16`: lista vacía (sin `Total`, `SIN_DATOS_GLOBAL` / `SIN_CITAS_GLOBAL`) | `CEI-12`: `SIN_CONEXION` (`FA-07`)<br>`CEI-13`: `RESPUESTA_NO_VALIDA`<br>`CEI-14`: error de campo o `ERROR_INTERNO` | — |
+| Propiedades de `crearGlobales` | `CEV-18`: `memoria` o `socket` válidos | `AVL-V17`: por defecto (`localhost:5050`)<br>`AVL-V18`: puertos `1` y `65535` | `CEI-15`: modo desconocido<br>`CEI-16`: puerto no numérico | `AVL-I9`: puertos `-1`, `0`, `65536` |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-02:** Solicitudes de todos los médicos dentro del periodo inclusivo `[desde 00:00:00, hasta 23:59:59]`.
+- **RN-03:** Esperas en días naturales sin horas, nunca negativas (`>= 0`), separadas por grupo (hasta cita, hasta prueba, sin citar hasta hoy).
+- **RN-04:** Uso de recursos cuenta solo citas no canceladas y suma su duración.
+- **RN-05 / FA-06:** Adherencia `realizadas / (realizadas + canceladas)`; vacía (guion) si no hay terminadas.
+- **RN-06:** Uso por médico agrupado y ordenado lexicográficamente por `idMedico`.
+- **RN-07 / CA-08:** Consultas de solo lectura (`SELECT`) sin modificar tablas ni exponer DNI/datos personales de pacientes.
+- **RN-08 / CA-07:** Consistencia total entre los agregados de CU21 y la suma por médico de `EstadisticasService` (CU11).
+- **FA-01 a FA-07:** Periodo incompleto/inválido, invertido, tipo inexistente, sin solicitudes, sin citas, sin terminadas y sin conexión.
+
+---
+
+## 2. Combinarlos
+
+La batería completa del CU21 integra las pruebas unitarias base (`CP-CU21-01` a `CP-CU21-55`) con las pruebas cruzadas complementarias (`CP-CU21-56` a `CP-CU21-80`) diseñadas con **Each Use** y **aislamiento individual de inválidas** (sin solapamiento de IDs).
+
+### 2.1 Casos de prueba válidos (Each Use — batería cruzada `CP-CU21-56..80` + base `01..55`)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU21-01..05` | `LineaUsoMedico` | Base unitaria | Adherencia nominal, vacía, fórmula CU11, total múltiple y vacío | `CEV-1`, `AVL-V1`, `CEV-2`, `AVL-V4`, `RN-08` | Cálculos exactos y equivalentes a `LineaSolicitudesMedico` |
+| `CP-CU21-56` | `LineaUsoMedico` | — | `("medico1",2,1,4,0)`, `("medico2",1,0,0,3)` y `total([cien])` | `AVL-V2`, `AVL-V3`, `AVL-V5` | Adherencia `100 %`, `0 %` y línea `Total` con 1 elemento |
+| `CP-CU21-06..09` | `ProtocoloEstadisticasGlobales` | Base unitaria | Peticiones con/sin tipo, ida y vuelta `0..2` líneas y `;` | `CEV-3..6`, `AVL-V7`, `AVL-V8` | Mensajes y deserialización exactos |
+| `CP-CU21-57` | `ProtocoloEstadisticasGlobales.peticion` | — | 4 operaciones con `2026-12-10` a `2026-12-10`, `idTipo` `1`/`2`/`null` | `CEV-3`, `AVL-V6`, `AVL-V7` | Cadenas de petición con formato exacto |
+| `CP-CU21-58` | `ProtocoloEstadisticasGlobales` | — | `idMedico` con `\` y `\n` | `CEV-6` | Ida y vuelta sin pérdida de caracteres escapados |
+| `CP-CU21-14..20` | `EstadisticasGlobalesService` | Base unitaria | Suma 2 médicos, espera hoy, recurso compartido, uso médico, filtro, vacío, equivalencia CU11 | `CEV-7`, `CEV-8`, `CEV-10`, `CEV-12`, `AVL-V12`, `RN-08` | Agregados correctos y coherentes con CU11 |
+| `CP-CU21-61` | `EstadisticasGlobalesService` | 2 solicitudes en días consecutivos | `desde == hasta` (`2026-12-10`) y `hasta` futura (`2027-02-01`) | `AVL-V9`, `AVL-V10`, `CEV-9` | Acepta periodo de 1 día y fecha futura |
+| `CP-CU21-62` | `EstadisticasGlobalesService` | Catálogo con tipo 3 inactivo | `idTipoPrueba=3` en las 4 operaciones | `CEV-11`, apdo. 8 | Permite filtrar por tipo inactivo en las 4 estadísticas |
+| `CP-CU21-63` | `EstadisticasGlobalesService.esperas` | `Clock.fixed` `2026-12-20`; solicitud futura y realizada mismo día | `desde=2026-12-01`, `hasta=2026-12-31`, `idTipoPrueba=1` | `RN-03`, `CA-03` | Esperas `0` (nunca negativas) en los 3 grupos |
+| `CP-CU21-64` | `EstadisticasGlobalesService.recursos` | Solicitudes pendientes y canceladas sin citas | `desde=2026-12-01`, `hasta=2026-12-31`, `idTipoPrueba=null` | `AVL-V13`, `FA-05`, `RN-04` | Devuelve lista vacía |
+| `CP-CU21-68` | `EstadisticasGlobalesService` vs `EstadisticasService` | 3 médicos, 2 tipos | Filtro `idTipoPrueba=1` en `recursos` | `RN-08`, `CA-07` | Citas y minutos globales coinciden con la suma por médico en CU11 |
+| `CP-CU21-21..27,29` | `EstadisticasDAO` y `UsoMedicosDAO` | BD H2 en memoria | Todos/un médico, límites, filtro, solo lectura, vacío | `CEV-12`, `AVL-V12`, `AVL-V14`, `RN-06`, `RN-07` | Consultas exactas y solo lectura |
+| `CP-CU21-69` | `UsoMedicosDAO` y `EstadisticasDAO` | H2 con citas `CANCELADA`, prueba `CANCELADA` y límites `±1 s` | `2026-12-05` a `2026-12-10`, `idTipoPrueba=1` | `AVL-V14`, `RN-02`, `RN-04`, `RN-07` | Excluye límites externos y citas/pruebas canceladas; tablas intactas |
+| `CP-CU21-30,36,73` | `OperacionesEstadisticasGlobales` | BD H2 en memoria | Las 4 operaciones válidas (incl. recursos) | `CEV-13..15`, `RN-07`, `CA-08` | Respuestas `OK;...` sin DNI del paciente |
+| `CP-CU21-37..38,41..43,45..46,49..51,55` | Cliente (gestor, socket, memoria, fábrica) | Base unitaria | 4 operaciones, catálogo, memoria, fábrica y mensajes | `CEV-16..18`, `AVL-V16`, `AVL-V17`, `CA-11` | Resultados, línea `Total` y mensajes correctos |
+| `CP-CU21-74` | `GestorEstadisticasGlobalesCliente.medicos` | Datos de ejemplo | `"09/12/2026"` a `"09/12/2026"`, `idTipoPrueba=1` | `AVL-V15`, `FA-06`, `CA-06` | Líneas del día con `Total` y adherencia vacía |
+| `CP-CU21-80` *(válidos)* | `FabricaServicioEstadisticas.crearGlobales` | Propiedades socket | `puerto="1"` y `puerto="65535"` | `AVL-V18` | Crea `ServicioEstadisticasGlobalesSocket` con el puerto indicado |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU21-10,59,60` | `ProtocoloEstadisticasGlobales.medicosDesdeCampos` | — | `[]`, `["abc"]`, `["-1"]`, contadores no numéricos/negativos en cada estado, campo extra | `CEI-1`, `CEI-2`, `AVL-I1`, `AVL-I2`, `AVL-I3` | Lanza `IllegalArgumentException` |
+| `CP-CU21-11..13,65,66` | `EstadisticasGlobalesService` | Catálogo cargado | `desde=null`, `hasta=null`, `hasta = desde - 1 día` en las 4 operaciones | `CEI-3`, `CEI-4`, `AVL-I4`, `FA-01`, `FA-02` | `EstadisticasException` (`CAMPO_OBLIGATORIO` / `CAMPO_NO_VALIDO`) sin consultar DAOs |
+| `CP-CU21-67` | `EstadisticasGlobalesService` | Catálogo cargado | `idTipoPrueba` en `{-1, 0, 999}` en las 4 operaciones | `CEI-5`, `AVL-I5`, `FA-03` | `EstadisticasException(CAMPO_NO_VALIDO, "idTipoPrueba")` sin consultar DAOs |
+| `CP-CU21-28` | `UsoMedicosDAO.usoMedicos` | Conexión con fallo SQL | Periodo válido | `CEI-6` | Lanza `ErrorPersistencia` |
+| `CP-CU21-31..35,70,71,72` | `OperacionesEstadisticasGlobales` | Manejador registrado | 2 y 4 argumentos; `desde`/`hasta` vacías o mal formadas (`01/12/2026`, `2026-02-30`); invertido; `idTipo` `"TAC"`, `-1`, `0`, `999` | `AVL-I6`, `AVL-I7`, `CEI-7`, `CEI-8`, `CEI-9`, `AVL-I4`, `AVL-I5` | `ERROR;PETICION_NO_VALIDA` o `ERROR;CAMPO_OBLIGATORIO/CAMPO_NO_VALIDO;<campo>` |
+| `CP-CU21-47,48,75,76,77` | `GestorEstadisticasGlobalesCliente` | Servicio stub que falla si se llama | `desde` nulo/vacío/espacios; fechas `29/02/2026`, `31/02/2026`, `31/04/2026`, `2026-12-01`; `hasta` 1 día anterior en las 4 operaciones | `CEI-10`, `CEI-11`, `AVL-I8`, `FA-01`, `FA-02` | Error en el campo correspondiente sin invocar al servicio |
+| `CP-CU21-39,40,52..54,78` | `GestorEstadisticasGlobalesCliente` y `ServicioEstadisticasGlobalesSocket` | Servidor simulado / stub con error | `idTipoPrueba` inexistente, `SIN_CONEXION`, respuesta vacía/mal formada, `ERROR_INTERNO` | `CEI-12`, `CEI-13`, `CEI-14`, `FA-03`, `FA-07` | Traduce el error de campo, marca `sinConexion` o devuelve fallo general |
+| `CP-CU21-44,79` | `ServicioEstadisticasGlobalesEnMemoria` | `conDatosDeEjemplo()` | `desde=null`, `hasta=null`, invertido, `idTipoPrueba` `99`/`0`, día vacío | `CEI-3`, `CEI-4`, `AVL-I4`, `CEI-5`, `AVL-V16` | Lanza `ExcepcionServicioEstadisticas` con código y campo exactos |
+| `CP-CU21-46,80` *(inválidos)* | `FabricaServicioEstadisticas.crearGlobales` | Propiedades inválidas | `modo=fichero`, `puerto=abc`, `puerto=-1`, `puerto=0`, `puerto=65536` | `CEI-15`, `CEI-16`, `AVL-I9` | Lanza `IllegalArgumentException` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU21-01..05` | `comun` | `LineaUsoMedicoTest` | `adherencia()`, `sinAdherencia()`, `mismaFormulaQueCu11()`, `total()`, `totalVacio()` | [`LineaUsoMedicoTest.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/LineaUsoMedicoTest.java) |
+| `CP-CU21-56` | `comun` | `LineaUsoMedicoPruebasCU21Test` | `limitesAdherenciaYTotalUnaLinea()` | [`LineaUsoMedicoPruebasCU21Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/LineaUsoMedicoPruebasCU21Test.java) |
+| `CP-CU21-06..10` | `comun` | `ProtocoloEstadisticasGlobalesTest` | `peticionConTipo()`, `peticionSinTipo()`, `idaYVuelta()`, `identificadorConPuntoYComa()`, `respuestaMalFormada()` | [`ProtocoloEstadisticasGlobalesTest.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloEstadisticasGlobalesTest.java) |
+| `CP-CU21-57..60` | `comun` | `ProtocoloEstadisticasGlobalesPruebasCU21Test` | `peticionesCuatroOperacionesPeriodoUnDia(...)`, `idaYVueltaCaracteresEscapables()`, `medicosCamposVaciosONInvalido()`, `medicosContadoresInvalidos(...)` | [`ProtocoloEstadisticasGlobalesPruebasCU21Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloEstadisticasGlobalesPruebasCU21Test.java) |
+| `CP-CU21-11..20` | `servidor` | `EstadisticasGlobalesServiceTest` | `periodoInvertido()` .. `coincideConCu11()` | [`EstadisticasGlobalesServiceTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/estadisticasglobales/EstadisticasGlobalesServiceTest.java) |
+| `CP-CU21-61..68` | `servidor` | `EstadisticasGlobalesServicePruebasCU21Test` | `periodoUnDiaYFechaFutura()`, `filtroTipoPruebaInactivo()`, `esperasNoNegativasYSeparadas()`, `recursosSinCitasActivas()`, `hastaNuloEnLasCuatroOperaciones()`, `desdeNuloYPeriodoInvertidoUnDia()`, `idTipoPruebaInvalidoEnCuatroOperaciones(...)`, `equivalenciaRecursosConCu11ConFiltro()` | [`EstadisticasGlobalesServicePruebasCU21Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/estadisticasglobales/EstadisticasGlobalesServicePruebasCU21Test.java) |
+| `CP-CU21-21..23` | `servidor` | `EstadisticasDAOGlobalTest` | `todosLosMedicos()`, `unMedico()`, `limitesDelPeriodo()` | [`EstadisticasDAOGlobalTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/estadisticas/EstadisticasDAOGlobalTest.java) |
+| `CP-CU21-24..29` | `servidor` | `UsoMedicosDAOTest` | `cuentaPorMedicoYEstado()` .. `sinSolicitudes()` | [`UsoMedicosDAOTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/estadisticasglobales/UsoMedicosDAOTest.java) |
+| `CP-CU21-69` | `servidor` | `UsoMedicosDAOPruebasCU21Test` | `limitesCitasCanceladasYSoloLectura()` | [`UsoMedicosDAOPruebasCU21Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/estadisticasglobales/UsoMedicosDAOPruebasCU21Test.java) |
+| `CP-CU21-30..36` | `servidor` | `OperacionesEstadisticasGlobalesTest` | `peticionesCorrectas()` .. `sinDatosPersonales()` | [`OperacionesEstadisticasGlobalesTest.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesEstadisticasGlobalesTest.java) |
+| `CP-CU21-70..73` | `servidor` | `OperacionesEstadisticasGlobalesPruebasCU21Test` | `faltanArgumentos(...)`, `hastaVaciaYDesdeInvalida()`, `tipoPruebaInexistenteOLimite(...)`, `recursosSinDatosPersonales()` | [`OperacionesEstadisticasGlobalesPruebasCU21Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesEstadisticasGlobalesPruebasCU21Test.java) |
+| `CP-CU21-37..40` | `cliente` | `ServicioEstadisticasGlobalesSocketTest` | `lasCuatroEstadisticas()`, `tiposDePrueba()`, `errorDelServidor()`, `fallosDeConexion()` | [`ServicioEstadisticasGlobalesSocketTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioEstadisticasGlobalesSocketTest.java) |
+| `CP-CU21-41..44` | `cliente` | `ServicioEstadisticasGlobalesEnMemoriaTest` | `todoDiciembre()`, `unDiaYUnTipo()`, `usoPorMedico()`, `errores()` | [`ServicioEstadisticasGlobalesEnMemoriaTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioEstadisticasGlobalesEnMemoriaTest.java) |
+| `CP-CU21-45..46` | `cliente` | `FabricaServicioEstadisticasTest` | `globalesEnMemoria()`, `globalesPorDefectoYNoValido()` | [`FabricaServicioEstadisticasTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioEstadisticasTest.java) |
+| `CP-CU21-79..80` | `cliente` | `ServicioEstadisticasGlobalesPruebasCU21Test` | `enMemoriaHastaNuloTipoInexistenteYPeriodoVacio()`, `fabricaPuertosLimiteValidos(...)`, `fabricaPuertosLimiteInvalidos(...)` | [`ServicioEstadisticasGlobalesPruebasCU21Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioEstadisticasGlobalesPruebasCU21Test.java) |
+| `CP-CU21-47..55` | `cliente` | `GestorEstadisticasGlobalesClienteTest` | `desdeInexistente()` .. `esperasYRecursos()` | [`GestorEstadisticasGlobalesClienteTest.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorEstadisticasGlobalesClienteTest.java) |
+| `CP-CU21-74..78` | `cliente` | `GestorEstadisticasGlobalesClientePruebasCU21Test` | `periodoUnDiaConFiltro()`, `desdeVacioONulo(...)`, `fechasLimiteInexistentesOFormatoIso(...)`, `hastaUnDiaAnteriorEnCuatroOperaciones()`, `errorInternoEnCuatroOperaciones()` | [`GestorEstadisticasGlobalesClientePruebasCU21Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorEstadisticasGlobalesClientePruebasCU21Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** `DaoStub` (implementa `IEstadisticasDAO` e `IUsoMedicosDAO` en memoria con contador de invocaciones), proxy dinámico sobre `ICitaService` (catálogo con tipo activo e inactivo y recursos), `ServicioProhibido` y `ServicioConError` sobre `ServicioEstadisticasGlobales` en Java puro sin dependencias externas.
+- **Fixtures y determinismo:** `Clock.fixed(...)` para fechas/esperas deterministas, `BaseDatosEstadisticas` (H2 en memoria modo MySQL con nombre único por prueba, `DEC-093`) y `ServidorSimuladoEstadisticas` en puerto efímero (`new ServerSocket(0)`).
+- **Exclusiones:** Capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire — clases de CU21)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `LineaUsoMedicoTest` | 5 | 5 | 0 | 0 | 0 | 0.017 |
+| `comun` | `LineaUsoMedicoPruebasCU21Test` | 1 | 1 | 0 | 0 | 0 | 0.006 |
+| `comun` | `ProtocoloEstadisticasGlobalesTest` | 5 | 5 | 0 | 0 | 0 | 0.010 |
+| `comun` | `ProtocoloEstadisticasGlobalesPruebasCU21Test` | 12 | 12 | 0 | 0 | 0 | 0.026 |
+| `servidor` | `EstadisticasDAOGlobalTest` | 3 | 3 | 0 | 0 | 0 | 0.073 |
+| `servidor` | `EstadisticasGlobalesServiceTest` | 10 | 10 | 0 | 0 | 0 | 0.029 |
+| `servidor` | `EstadisticasGlobalesServicePruebasCU21Test` | 10 | 10 | 0 | 0 | 0 | 0.069 |
+| `servidor` | `UsoMedicosDAOTest` | 6 | 6 | 0 | 0 | 0 | 0.080 |
+| `servidor` | `UsoMedicosDAOPruebasCU21Test` | 1 | 1 | 0 | 0 | 0 | 0.031 |
+| `servidor` | `OperacionesEstadisticasGlobalesTest` | 7 | 7 | 0 | 0 | 0 | 0.042 |
+| `servidor` | `OperacionesEstadisticasGlobalesPruebasCU21Test` | 9 | 9 | 0 | 0 | 0 | 0.055 |
+| `cliente` | `GestorEstadisticasGlobalesClienteTest` | 9 | 9 | 0 | 0 | 0 | 0.044 |
+| `cliente` | `GestorEstadisticasGlobalesClientePruebasCU21Test` | 9 | 9 | 0 | 0 | 0 | 0.118 |
+| `cliente` | `FabricaServicioEstadisticasTest` | 5 | 5 | 0 | 0 | 0 | 0.011 |
+| `cliente` | `ServicioEstadisticasGlobalesEnMemoriaTest` | 4 | 4 | 0 | 0 | 0 | 0.007 |
+| `cliente` | `ServicioEstadisticasGlobalesSocketTest` | 4 | 4 | 0 | 0 | 0 | 0.032 |
+| `cliente` | `ServicioEstadisticasGlobalesPruebasCU21Test` | 6 | 6 | 0 | 0 | 0 | 0.015 |
+| **Total CU21** | — | **106** | **106** | **0** | **0** | **0** | **0.665** |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `es.uclm.esi.iso2.comun.dominio.LineaUsoMedico` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `es.uclm.esi.iso2.comun.protocolo.ProtocoloEstadisticasGlobales` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`730 / 867`** | **`84.2 %`** | **`88.2 %`** | **`88.5 %`** | ✅ |
+| `servidor` | `es.uclm.esi.iso2.servidor.estadisticasglobales.EstadisticasGlobalesService` | `6 / 6` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `es.uclm.esi.iso2.servidor.estadisticasglobales.UsoMedicosDAO` | `6 / 6` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `es.uclm.esi.iso2.servidor.estadisticas.EstadisticasDAO` | `18 / 18` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `es.uclm.esi.iso2.servidor.red.OperacionesEstadisticasGlobales` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1165 / 1390`** | **`83.8 %`** | **`87.2 %`** | **`88.3 %`** | ✅ |
+| `cliente` | `es.uclm.esi.iso2.cliente.logica.GestorEstadisticasGlobalesCliente` | `22 / 22` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `es.uclm.esi.iso2.cliente.servicio.ServicioEstadisticasGlobalesEnMemoria` | `14 / 14` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `es.uclm.esi.iso2.cliente.servicio.ServicioEstadisticasGlobalesSocket` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `es.uclm.esi.iso2.cliente.servicio.FabricaServicioEstadisticas` | `13 / 14` | `92.9 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`2243 / 2511`** | **`89.3 %`** | **`92.1 %`** | **`92.2 %`** | ✅ |
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno detectado — todos los casos diseñados y ejecutados (tanto la batería base `CP-CU21-01..55` como la batería cruzada `CP-CU21-56..80`) pasaron en verde y cumplen con la especificación de CU21 y `DEC-133` a `DEC-136`.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/reports/surefire.html`, `servidor/target/reports/surefire.html`, `cliente/target/reports/surefire.html` *(o `target/site/surefire.html` según versión del plugin)*
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+</details>
