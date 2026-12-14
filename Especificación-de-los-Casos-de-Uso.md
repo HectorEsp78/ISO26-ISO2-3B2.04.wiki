@@ -34,7 +34,7 @@ Cada documento se guarda en el repositorio, en `docs/casos-de-uso/CUxx/`, con el
 | 19 | CU17 | Configurar parámetros del sistema | Administradores del Sistema | RF17 | Pendiente |
 | 20 | CU18 | Gestionar roles y permisos | Administradores del Sistema | RF18 | Pendiente |
 | 21 | CU19 | Auditar actividades | Administradores del Sistema | RF19 | Pendiente |
-| 22 | CU20 | Integrar sistemas hospitalarios | Administradores del Sistema | RF20 | Pendiente |
+| 22 | CU20 | Integrar sistemas hospitalarios | Administradores del Sistema | RF20 | [PDF](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/casos-de-uso/CU20/CU20_Integrar_sistemas_hospitalarios.pdf) |
 | 23 | CU23 | Autenticarse | Todos los usuarios | RF23 | Pendiente |
 | 24 | CU24 | Crear copia de seguridad | Administradores del Sistema | RF24 | Pendiente |
 
