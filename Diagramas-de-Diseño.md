@@ -466,3 +466,73 @@ Tres módulos: `comun` (registros, validador y protocolo, compartidos por client
 **Decisiones:** DEC-137 a DEC-142 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tablas y estructura del cliente).
 
 ---
+
+## CU05 · Consultar pruebas de seguimiento · Diseño
+
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** It14 · **Issue:** #212 · **PR de los diagramas:** #212
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU05](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+![Secuencia de diseño CU05](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Diseno_Secuencia.puml)
+
+### Mockup
+
+![Mockup CU05](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Mockup.puml)
+
+---
+
+## CU14 · Administrar agendas · Diseño
+
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** It10 · **Issue:** #120 · **PR de los diagramas:** #144
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Clases.puml)
+
+### Diagramas de secuencia de diseño
+
+**Crear y gestionar una agenda (Personal administrativo)**
+
+![Secuencia de agenda CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_agenda.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_agenda.puml)
+
+**Consultar disponibilidad (Médico, DEC-108)**
+
+![Secuencia de disponibilidad CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_disponibilidad.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_disponibilidad.puml)
+
+**Integración con CU13 (DEC-117)**
+
+![Secuencia de integración CU14-CU13](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_integracion.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Diseno_Secuencia_integracion.puml)
+
+### Mockups
+
+**Agendas**
+
+![Mockup Agendas CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Mockup_Agendas.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Mockup_Agendas.puml)
+
+**Disponibilidad**
+
+![Mockup Disponibilidad CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Mockup_Disponibilidad.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Mockup_Disponibilidad.puml)
+
+---
