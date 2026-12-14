@@ -342,7 +342,7 @@ La frontera `IU_IncidenciasYEncuestas` habla con el control `GestorOpiniones`, q
 
 ## CU05 · Consultar pruebas de seguimiento
 
-**Responsable:** Pablo · **Iteración:** It14 · **Issue:** #212
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** It14 · **Issue:** #212
 
 ### Diagrama de clases de análisis (BCE)
 
@@ -362,7 +362,7 @@ La frontera `IU_IncidenciasYEncuestas` habla con el control `GestorOpiniones`, q
 
 ## CU14 · Administrar agendas
 
-**Responsable:** [Tu nombre] · **Iteración:** It10 · **Issue:** #120
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** It10 · **Issue:** #120
 
 ### Diagrama de clases de análisis (BCE)
 
