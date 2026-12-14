@@ -339,3 +339,43 @@ La frontera `IU_IncidenciasYEncuestas` habla con el control `GestorOpiniones`, q
 ![CU04 Análisis · Secuencia](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Analisis_Secuencia.png?raw=true)
 
 ---
+
+## CU05 · Consultar pruebas de seguimiento
+
+**Responsable:** Pablo · **Iteración:** It14 · **Issue:** #212
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU05](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Consultar listado, detalle y próxima revisión de seguimientos**
+
+![Secuencia de análisis CU05](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU05/CU05_Analisis_Secuencia.puml)
+
+---
+
+## CU14 · Administrar agendas
+
+**Responsable:** [Tu nombre] · **Iteración:** It10 · **Issue:** #120
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Consultar, crear, gestionar disponibilidad y cerrar/eliminar agendas**
+
+![Secuencia de análisis CU14](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Analisis_Secuencia.puml)
+
+---
