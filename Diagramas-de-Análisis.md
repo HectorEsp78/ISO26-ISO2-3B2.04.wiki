@@ -286,6 +286,26 @@ Primera versión del análisis hecha por el equipo en Visual Paradigm: [`CU12_An
 
 ---
 
+## CU16 · Generar informes operativos
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 17 · **Issue:** #177 · **PR de los diagramas:** #180
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU16](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Informes de ocupación de las agendas, tiempos de espera y cancelaciones**
+
+![Secuencia de análisis CU16](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Analisis_Secuencia.puml)
+
+---
+
 ## CU21 · Generar estadísticas globales
 
 **Responsable:** Carla Dacuña Fernández · **Iteración:** 18 · **Issue:** #197 · **PR de los diagramas:** #200

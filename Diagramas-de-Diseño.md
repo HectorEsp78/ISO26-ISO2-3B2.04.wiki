@@ -385,6 +385,36 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y ma
 
 ---
 
+## CU16 · Generar informes operativos
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 17 · **Issues:** #177 (padre), #178 (servidor), #179 (cliente) · **PR de los diagramas:** #180
+
+El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`) y marca con su caso de uso las que se reutilizan de CU13. Decisiones: DEC-125 a DEC-128 en `DECISIONS.md` (cálculo de los informes, servicio de solo lectura, protocolo y estructura del cliente).
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU16](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Informe de ocupación de las agendas**
+
+![Secuencia de diseño CU16](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU16](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU16/CU16_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU16/CU16_Diseno.md)
+
+---
+
 ## CU21 · Generar estadísticas globales
 
 **Responsable:** Carla Dacuña Fernández · **Iteración:** 18 · **Issue:** #197 · **PR de los diagramas:** #201
