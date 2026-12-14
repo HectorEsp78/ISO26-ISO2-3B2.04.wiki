@@ -415,3 +415,23 @@ Recoge los flujos básicos (ver, crear, modificar y activar o desactivar tipos d
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Analisis_Secuencia.puml)
 
 ---
+
+## CU24 · Crear copia de seguridad
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 24 · **Issue:** #267 · **PR de los diagramas:** #271
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU24](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Ver las copias de seguridad y crear una copia**
+
+![Secuencia de análisis CU24](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Analisis_Secuencia.puml)
+
+---

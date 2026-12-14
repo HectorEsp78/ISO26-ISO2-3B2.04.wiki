@@ -590,3 +590,33 @@ Tres módulos: `comun` (tramos, validadores y protocolo, compartidos por cliente
 [Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU20/CU20_Diseno.md)
 
 ---
+
+## CU24 · Crear copia de seguridad
+
+**Responsable:** Héctor Espinosa Navarro · **Iteración:** 24 · **Issues:** #267 (padre), #268 (servidor), #269 (cliente) · **PR de los diagramas:** #271
+
+El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`). El volcado con `mysqldump` y la ejecución del proceso van detrás de dos interfaces para poder probar el servicio sin MySQL. Decisiones: DEC-164 a DEC-168 en `DECISIONS.md` (alcance, volcado con mysqldump, almacén de las copias, protocolo y estructura del servidor y del cliente).
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU24](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Crear una copia de seguridad**
+
+![Secuencia de diseño CU24](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU24](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU24/CU24_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU24/CU24_Diseno.md)
+
+---
