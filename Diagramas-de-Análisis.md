@@ -395,3 +395,23 @@ La frontera `IU_Configuracion` habla con el control `GestorConfiguracion`, que g
 Recoge los flujos básicos (ver, crear, modificar y activar o desactivar tipos de prueba; ver y guardar el horario de un día) y los alternativos: datos no válidos, nombre repetido, tipo inexistente y tramos solapados.
 
 ---
+
+## CU20 · Integrar sistemas hospitalarios
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 22 · **Issue:** #249 · **PR de los diagramas:** #253
+
+### Diagrama de clases de análisis (BCE)
+
+![Clases de análisis CU20](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Analisis_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Analisis_Clases.puml)
+
+### Diagrama de secuencia de análisis
+
+**Alta, cambios, activar/desactivar y probar la conexión de un sistema externo**
+
+![Secuencia de análisis CU20](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Analisis_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Analisis_Secuencia.puml)
+
+---
