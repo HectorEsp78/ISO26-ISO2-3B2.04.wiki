@@ -1207,3 +1207,347 @@ La única rama de `ConsultaSeguimientosService` que no cubre nadie (`ConsultaSeg
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html` y `cliente/target/site/jacoco/index.html`
 
 </details>
+
+<details>
+<summary><strong>Informe de pruebas — CU17: Configurar parámetros del sistema</strong></summary>
+
+- **Caso de uso:** CU17 — Configurar parámetros del sistema (autor: Alberto, issue padre #236)
+- **Probado por:** Álvaro (pruebas cruzadas, DEC-052, reparto del Acta 8), issue #264
+- **Módulos probados:** `comun`, `servidor` y `cliente` (código en develop con las PR #244 y #246)
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+- **Fecha:** 2026-12-14
+
+> Alberto no usa identificadores `CP-CU17-nn` en sus tests, así que los casos de las pruebas cruzadas empiezan en `CP-CU17-01`.
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU17/CU17_Configurar_parametros_del_sistema.pdf` (flujos 6.1-6.6, FA-01..09, RN-01..11, CA-01..)
+- Decisiones: DEC-147 a DEC-152, DEC-033, DEC-052, DEC-060
+- Clases bajo prueba: `ValidadorTipoPrueba`, `ValidadorHorario`, `ProtocoloConfiguracion` (comun); `ConfiguracionService`, `ConfiguracionDAO`, `red.OperacionesConfiguracion` (servidor) y `CatalogoPruebasDAO` de CU06 (solo lectura, para CA-07); `GestorConfiguracionCliente`, `MensajesConfiguracion`, `FormatosConfiguracion`, `ServicioConfiguracionEnMemoria`, `ServicioConfiguracionSocket`, `FabricaServicioConfiguracion` (cliente). La pantalla JavaFX (`PantallaConfiguracion`) se prueba a mano (excluida de la cobertura, DEC-060).
+- Datos de partida (los de `BaseDatosConfiguracion` de Alberto, H2 en memoria): tipos 1 «Radiografía de tórax» (15 min), 2 «Ecografía abdominal» (30), 3 «TAC craneal» (30, contraste y consentimiento) y 4 «Gammagrafía» (45, **desactivado**); horario de lunes a viernes de 08:00 a 20:00, sábado y domingo cerrados.
+
+### 1.2 Tipos de prueba: crear y modificar
+
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `nombre` | `CEV-1`: texto normal (`Densitometría ósea`)<br>`CEV-2`: con espacios en los extremos (se quitan) | `AVL-V1`: 1 carácter<br>`AVL-V2`: 100 caracteres<br>`AVL-V3`: 100 caracteres + espacios en los extremos | `CEI-1`: nulo → `CAMPO_OBLIGATORIO;nombre`<br>`CEI-2`: solo espacios → `CAMPO_OBLIGATORIO;nombre` | `AVL-I1`: 101 caracteres → `CAMPO_NO_VALIDO;nombre` |
+| Nombre frente a los demás (RN-03) | `CEV-3`: nombre libre<br>`CEV-4`: (modificar) el propio nombre, con otras mayúsculas | — | `CEI-3`: igual a otro sin distinguir mayúsculas ni espacios → `TIPO_PRUEBA_DUPLICADO`<br>`CEI-4`: igual al de un tipo **desactivado** → `TIPO_PRUEBA_DUPLICADO`<br>`CEI-5`: alta simultánea que salta la comprobación previa (FA-06) → `TIPO_PRUEBA_DUPLICADO` por la restricción UNIQUE | — |
+| `duracionMinutos` | `CEV-5`: múltiplo de 5 entre 5 y 480 (`20`) | `AVL-V4`: 5<br>`AVL-V5`: 480 | `CEI-6`: nula → `CAMPO_OBLIGATORIO;duracionMinutos`<br>`CEI-7`: no múltiplo de 5 (`7`)<br>`CEI-8`: negativa (`-5`) | `AVL-I2`: 0<br>`AVL-I3`: 4<br>`AVL-I4`: 481<br>`AVL-I5`: 485 (todos → `CAMPO_NO_VALIDO;duracionMinutos`) |
+| `preparacion` | `CEV-6`: texto (`Sin calcio 24 h`)<br>`CEV-7`: vacía o nula (opcional) | `AVL-V6`: 500 caracteres<br>`AVL-V7`: 500 + espacios en los extremos | — | `AVL-I6`: 501 → `CAMPO_NO_VALIDO;preparacion` |
+| `requiereContraste`, `requiereConsentimiento` | `CEV-8`: `true`<br>`CEV-9`: `false` | — | (protocolo) `CEI-9`: vacío → `CAMPO_OBLIGATORIO`<br>`CEI-10`: `si` → `CAMPO_NO_VALIDO` | — |
+| `id` (modificar / estado) | `CEV-10`: tipo existente activo<br>`CEV-11`: tipo existente desactivado | — | `CEI-11`: nulo → `CAMPO_OBLIGATORIO;idTipoPrueba`<br>`CEI-12`: no existe (`99`) → `TIPO_PRUEBA_NO_ENCONTRADO`<br>`CEI-13`: (protocolo) no numérico → `CAMPO_NO_VALIDO;idTipoPrueba` | — |
+| Estado pedido (activar / desactivar) | `CEV-12`: distinto del actual (cambia)<br>`CEV-13`: igual al actual (FA-05, no es error) | — | — | — |
+
+### 1.3 Horario del centro: guardar un día
+
+| Variable / Precondición | Clases válidas (`CEV`) | Límites válidos (`AVL-V`) | Clases inválidas (`CEI`) | Límites inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `dia` | `CEV-14`: día abierto (lunes)<br>`CEV-15`: día cerrado (sábado) | `AVL-V8`: 1<br>`AVL-V9`: 7 | `CEI-14`: nulo → `CAMPO_OBLIGATORIO;dia`<br>`CEI-15`: (protocolo) no numérico → `CAMPO_NO_VALIDO;dia` | `AVL-I7`: 0<br>`AVL-I8`: 8 (→ `CAMPO_NO_VALIDO;dia`) |
+| Número de tramos | `CEV-16`: 1 o 2 tramos<br>`CEV-17`: 0 tramos (cierra el día, FA-09) | `AVL-V10`: 4 tramos | `CEI-16`: lista nula → `CAMPO_OBLIGATORIO;tramos` | `AVL-I9`: 5 tramos → `CAMPO_NO_VALIDO;tramos` |
+| Cada tramo (RN-08) | `CEV-18`: `HH:mm` en múltiplos de 5, apertura < cierre | `AVL-V11`: `00:00-00:05`<br>`AVL-V12`: `23:50-23:55` | `CEI-17`: apertura o cierre nulos → `CAMPO_OBLIGATORIO;tramos`<br>`CEI-18`: minutos no múltiplos de 5 (`08:03`)<br>`CEI-19`: con segundos (`08:00:30`)<br>`CEI-20`: apertura posterior al cierre | `AVL-I10`: apertura = cierre (todos → `CAMPO_NO_VALIDO;tramos`) |
+| Tramos entre sí (RN-07) | `CEV-19`: separados<br>`CEV-20`: escritos desordenados (se ordenan) | `AVL-V13`: dos tramos que solo se tocan (`08:00-14:00`, `14:00-20:00`) | `CEI-21`: solape parcial, escritos desordenados → `HORARIO_SOLAPADO;tramos`<br>`CEI-22`: un tramo dentro de otro → `HORARIO_SOLAPADO;tramos` | `AVL-I11`: solape de 5 minutos (`08:00-14:05`, `14:00-20:00`) → `HORARIO_SOLAPADO` |
+| Protocolo `GUARDAR_HORARIO_DIA` | `CEV-21`: `n` cuadra con los pares | — | `CEI-23`: `n` no cuadra → `PETICION_NO_VALIDA`<br>`CEI-24`: `n` negativo → `PETICION_NO_VALIDA`<br>`CEI-25`: hora mal escrita (`8:00`, `24:00`) → `CAMPO_NO_VALIDO;tramos` | — |
+
+### 1.4 Cliente: lo que escribe el administrador
+
+| Variable / Precondición | Clases válidas (`CEV`) | Clases inválidas (`CEI`) |
+| :--- | :--- | :--- |
+| Duración escrita | `CEV-22`: número con espacios (` 30 `) | `CEI-26`: no numérica (`treinta`) → `CAMPO_NO_VALIDO`, sin llamar al servidor<br>`CEI-27`: vacía → `CAMPO_OBLIGATORIO` |
+| Tipo elegido en la tabla | `CEV-23`: un tipo | `CEI-28`: ninguno (`null`) → «Falta el campo obligatorio «Tipo de prueba»» |
+| Tramos escritos | `CEV-24`: `08:00-14:00, 16:00-20:00`<br>`CEV-25`: con raya `–` y `;`<br>`CEV-26`: vacío o `Cerrado` (cierra el día) | `CEI-29`: hora sin cero (`8:00-14:00`)<br>`CEI-30`: coma final (`08:00-14:00,`)<br>`CEI-31`: solapados (se detecta antes de enviar) |
+| Respuesta del servidor | `CEV-27`: correcta | `CEI-32`: sin conexión (FA-08) → `sinConexion`<br>`CEI-33`: error con campo (`CAMPO_NO_VALIDO;preparacion`)<br>`CEI-34`: tipo que ya no existe (FA-03)<br>`CEI-35`: respuesta que no se entiende → `RESPUESTA_NO_VALIDA`<br>`CEI-36`: el servidor cierra sin responder → `SIN_CONEXION` |
+| Configuración del cliente | `CEV-28`: modo `memoria`<br>`CEV-29`: modo por defecto (socket a `localhost`) | `CEI-37`: modo desconocido<br>`CEI-38`: puerto no numérico · `AVL-V`: 1 y 65535 · `AVL-I`: 0 y 65536 |
+
+### 1.5 Reglas de negocio y flujos que se comprueban
+- **RN-01..04** (datos del tipo), **RN-05** (no se borra, se desactiva; pedir el mismo estado no es error), **RN-06** (modificar no cambia el estado), **RN-07/08** (tramos), **RN-09** (sustituir el día entero en una transacción: o todo o nada), **RN-10** (primero los campos, después la base de datos).
+- **FA-01..09** y los criterios **CA-01** (se ven también los desactivados, por nombre), **CA-07** (CU06 deja de ofrecer un tipo desactivado sin cambiar su código) y **«los datos se conservan tras reiniciar»**.
+
+---
+
+## 2. Combinarlos (Each Use con aislamiento de inválidas)
+
+### 2.1 Servidor: `ConfiguracionServicePruebasCU17Test` (servicio + DAO con H2)
+
+| ID | Operación | Precondición | Valores de entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| CP-CU17-01 | crear | Datos de partida | `Densitometría ósea`, 20, `Sin calcio 24 h`, contraste `false`, consentimiento `true` | CEV-1, 3, 5, 6, 8, 9 | Creado **activo** con id nuevo; aparece en el listado |
+| CP-CU17-02 | crear | — | `X`, 5, preparación vacía | AVL-V1, V4, CEV-7 | Creado; preparación `""` |
+| CP-CU17-03 | crear | — | 100 caracteres, 480, 500 caracteres | AVL-V2, V5, V6 | Creado |
+| CP-CU17-04 | crear | — | `"  " + 100 caracteres + "  "`, 30, `"  " + 500 + "  "` | CEV-2, AVL-V3, V7 | Creado sin los espacios de los extremos |
+| CP-CU17-05 | crear | — | nombre `null` | CEI-1 | `CAMPO_OBLIGATORIO;nombre`; no se guarda nada |
+| CP-CU17-06 | crear | — | nombre `"   "` | CEI-2 | `CAMPO_OBLIGATORIO;nombre` |
+| CP-CU17-07 | crear | — | nombre de 101 caracteres | AVL-I1 | `CAMPO_NO_VALIDO;nombre` |
+| CP-CU17-08 | crear | — | duración `null` | CEI-6 | `CAMPO_OBLIGATORIO;duracionMinutos` |
+| CP-CU17-09 | crear | — | duración 0 / 4 / 481 / 485 / 7 / -5 (uno por ejecución) | AVL-I2..I5, CEI-7, CEI-8 | `CAMPO_NO_VALIDO;duracionMinutos`; no se guarda nada |
+| CP-CU17-10 | crear | — | preparación de 501 caracteres | AVL-I6 | `CAMPO_NO_VALIDO;preparacion` |
+| CP-CU17-11 | crear | Existe «Ecografía abdominal» | `"  ecografía ABDOMINAL "` | CEI-3 (FA-02) | `TIPO_PRUEBA_DUPLICADO`; sigue habiendo 4 tipos |
+| CP-CU17-12 | crear | «Gammagrafía» está desactivado | `GAMMAGRAFÍA` | CEI-4 | `TIPO_PRUEBA_DUPLICADO` |
+| CP-CU17-13 | crear | Existe «TAC craneal» | `TAC craneal` y duración 3 | RN-10 | `CAMPO_NO_VALIDO;duracionMinutos` (el dato mal escrito va antes que el duplicado) |
+| CP-CU17-14 | DAO `insertarTipo` | Existe «TAC craneal» (alta que ya pasó la comprobación previa) | `TAC craneal` directamente al DAO | CEI-5 (FA-06) | `TIPO_PRUEBA_DUPLICADO` por la restricción UNIQUE |
+| CP-CU17-15 | modificar | Tipo 3 activo | `TAC craneal con contraste`, 45, `Ayuno 4 h`, `false`, `true` | CEV-10 | Cambian los datos; **sigue activo** |
+| CP-CU17-16 | modificar | Tipo 4 desactivado | `Gammagrafía ósea`, 60 | CEV-11, RN-06 | Cambian los datos; **sigue desactivado** |
+| CP-CU17-17 | modificar | Tipo 3 | `tac CRANEAL` (su propio nombre con otras mayúsculas) | CEV-4 | Válido, guarda `tac CRANEAL` |
+| CP-CU17-18 | modificar | Tipo 3 | `Radiografía de tórax` (nombre del tipo 1) | CEI-3 | `TIPO_PRUEBA_DUPLICADO`; el tipo 3 no cambia |
+| CP-CU17-19 | modificar | — | id `null` | CEI-11 | `CAMPO_OBLIGATORIO;idTipoPrueba` |
+| CP-CU17-20 | modificar | — | id 99 | CEI-12 (FA-03) | `TIPO_PRUEBA_NO_ENCONTRADO` |
+| CP-CU17-21 | modificar | — | id 99 y duración 3 | RN-10 | `CAMPO_NO_VALIDO;duracionMinutos` (antes que «no encontrado») |
+| CP-CU17-22 | modificar | Tipo 2 | nombre vacío | CEI-2 | `CAMPO_OBLIGATORIO;nombre`; no cambia |
+| CP-CU17-23 | estado | Tipo 1 activo, ofrecido por CU06 | desactivar y después activar | CEV-12, RN-05, CA-07 | Desactivado: datos iguales y `CatalogoPruebasDAO.listarActivos()` (CU06) ya no lo ofrece; activado: vuelve a ofrecerlo |
+| CP-CU17-24 | estado | Tipo 4 ya desactivado | desactivar | CEV-13 (FA-05) | No es error; sigue desactivado y sin cambios |
+| CP-CU17-25 | estado | — | id `null` / id 99 | CEI-11, CEI-12 | `CAMPO_OBLIGATORIO;idTipoPrueba` / `TIPO_PRUEBA_NO_ENCONTRADO` |
+| CP-CU17-26 | listar | Datos de partida | — | CA-01 | Los 4 tipos, **también el desactivado**, por nombre |
+| CP-CU17-27 | listar | Base de datos sin tipos | — | FA-07 | Lista vacía |
+| CP-CU17-28 | horario | Datos de partida | — | 6.5 | 5 tramos (lunes a viernes, 08:00-20:00) |
+| CP-CU17-29 | guardar día | Lunes abierto | `08:00-14:00`, `14:00-20:00` | CEV-14, 16, AVL-V8, V13 | Guardado; el lunes tiene 2 tramos y los otros días siguen igual |
+| CP-CU17-30 | guardar día | Domingo cerrado | 4 tramos desordenados: `23:50-23:55`, `00:00-00:05`, `12:00-18:00`, `06:00-12:00` | AVL-V9, V10, V11, V12, CEV-20 | Guardado y devuelto en orden |
+| CP-CU17-31 | guardar día | Miércoles abierto | lista vacía | CEV-17 (FA-09) | El miércoles queda cerrado; los demás igual |
+| CP-CU17-32 | guardar día | Sábado cerrado | `09:00-13:00` | CEV-15 | El sábado queda abierto |
+| CP-CU17-33 | guardar día | — | día `null` | CEI-14 | `CAMPO_OBLIGATORIO;dia` |
+| CP-CU17-34 | guardar día | — | día 0 / día 8 | AVL-I7, I8 | `CAMPO_NO_VALIDO;dia` |
+| CP-CU17-35 | guardar día | — | tramos `null` | CEI-16 | `CAMPO_OBLIGATORIO;tramos` |
+| CP-CU17-36 | guardar día | — | 5 tramos sin solapes | AVL-I9 | `CAMPO_NO_VALIDO;tramos` |
+| CP-CU17-37 | guardar día | — | tramo con apertura `null` | CEI-17 | `CAMPO_OBLIGATORIO;tramos` |
+| CP-CU17-38 | guardar día | — | `08:03-14:00` / `08:00:30-14:00` / `14:00-08:00` / `08:00-08:00` | CEI-18, 19, 20, AVL-I10 | `CAMPO_NO_VALIDO;tramos`; el día no cambia |
+| CP-CU17-39 | guardar día | Lunes 08:00-20:00 | `14:00-20:00`, `08:00-15:00` (desordenados) | CEI-21 (FA-04) | `HORARIO_SOLAPADO;tramos`; el lunes sigue igual |
+| CP-CU17-40 | guardar día | — | `08:00-20:00`, `10:00-12:00` | CEI-22 | `HORARIO_SOLAPADO;tramos` |
+| CP-CU17-41 | guardar día | — | `08:00-14:05`, `14:00-20:00` | AVL-I11 | `HORARIO_SOLAPADO;tramos` |
+| CP-CU17-42 | DAO `reemplazarDia` | Lunes 08:00-20:00 | dos tramos con la misma apertura (los rechaza la BD a mitad) | RN-09 | Error de persistencia y **el lunes sigue con su tramo** (no se queda a medias) |
+| CP-CU17-43 | reinicio | Se crea un tipo y se guarda el sábado | nuevo servicio y DAO sobre la misma BD | «se conservan tras reiniciar» | El tipo y el horario siguen ahí |
+
+### 2.2 Servidor: `OperacionesConfiguracionPruebasCU17Test` (protocolo con el servicio real y H2)
+
+| ID | Petición | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| CP-CU17-44 | `CREAR_TIPO_PRUEBA` con nombre `Eco; doppler\venoso` | CEV-1 (caracteres del protocolo) | `OK` y el tipo se lee igual en `LISTAR_TODOS_TIPOS_PRUEBA` |
+| CP-CU17-45 | `CREAR_TIPO_PRUEBA` con duración `abc` | protocolo | `ERROR;CAMPO_NO_VALIDO;duracionMinutos` |
+| CP-CU17-46 | `CREAR_TIPO_PRUEBA` con duración vacía | CEI-6 | `ERROR;CAMPO_OBLIGATORIO;duracionMinutos` |
+| CP-CU17-47 | `CREAR_TIPO_PRUEBA` con contraste `si` | CEI-10 | `ERROR;CAMPO_NO_VALIDO;requiereContraste` |
+| CP-CU17-48 | `CREAR_TIPO_PRUEBA` con consentimiento vacío | CEI-9 | `ERROR;CAMPO_OBLIGATORIO;requiereConsentimiento` |
+| CP-CU17-49 | `CREAR_TIPO_PRUEBA` con 4 argumentos | protocolo | `ERROR;PETICION_NO_VALIDA` |
+| CP-CU17-50 | `CAMBIAR_ESTADO_TIPO_PRUEBA` con id `x` | CEI-13 | `ERROR;CAMPO_NO_VALIDO;idTipoPrueba` |
+| CP-CU17-51 | `GUARDAR_HORARIO_DIA` con día `lunes` | CEI-15 | `ERROR;CAMPO_NO_VALIDO;dia` |
+| CP-CU17-52 | `GUARDAR_HORARIO_DIA;1;2;08:00;14:00` (`n` no cuadra) / `n` = `-1` | CEI-23, CEI-24 | `ERROR;PETICION_NO_VALIDA` |
+| CP-CU17-53 | `GUARDAR_HORARIO_DIA` con `8:00` / `24:00` | CEI-25 | `ERROR;CAMPO_NO_VALIDO;tramos` |
+
+### 2.3 Cliente: `GestorConfiguracionClientePruebasCU17Test` (gestor con el servicio en memoria y con un doble que cuenta llamadas)
+
+| ID | Operación | Entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| CP-CU17-54 | crearTipo | `Densitometría`, `" 30 "`, preparación con espacios | CEV-22, CEV-27 | Éxito, «Tipo de prueba creado.» |
+| CP-CU17-55 | crearTipo | duración `treinta` | CEI-26 | Error en `duracionMinutos` con «…entre 5 y 480, de 5 en 5»; **no llama al servicio** |
+| CP-CU17-56 | crearTipo | duración vacía | CEI-27 | «Falta el campo obligatorio «Duración».» |
+| CP-CU17-57 | crearTipo | nombre vacío y duración `abc` | orden del formulario | Error en `nombre` |
+| CP-CU17-58 | crearTipo | `radiografía DE TÓRAX` (ya existe) | CEI-3 | «Ya hay un tipo de prueba con ese nombre.», campo `nombre` |
+| CP-CU17-59 | modificarTipo / cambiarEstado | ningún tipo elegido | CEI-28 | «Falta el campo obligatorio «Tipo de prueba».»; no llama al servicio |
+| CP-CU17-60 | cambiarEstado | desactivar tipo 1 y activar tipo 6 | CEV-12 | Mensajes de desactivado y activado |
+| CP-CU17-61 | modificarTipo | el servicio responde `TIPO_PRUEBA_NO_ENCONTRADO` | CEI-34 (FA-03) | «Ese tipo de prueba ya no existe. Actualiza la lista.» |
+| CP-CU17-62 | tiposPrueba | servicio sin tipos | FA-07 | Éxito con «No hay ningún tipo de prueba configurado.» |
+| CP-CU17-63 | crearTipo y guardarHorarioDia | el servicio lanza `SIN_CONEXION` | CEI-32 (FA-08) | `sinConexion = true` y el mensaje de falta de conexión |
+| CP-CU17-64 | crearTipo | el servidor responde `CAMPO_NO_VALIDO;preparacion` | CEI-33 | Campo `preparacion`, mensaje con «Preparación» |
+| CP-CU17-65 | guardarHorarioDia | día `null` | CEI-14 | «Falta el campo obligatorio «Día».» |
+| CP-CU17-66 | guardarHorarioDia | miércoles, `08:00-14:00, 16:00-20:00` | CEV-24 | «Horario del miércoles guardado.» y el horario con los 2 tramos |
+| CP-CU17-67 | guardarHorarioDia | sábado, `""` / `cerrado` | CEV-26 | «El sábado queda cerrado.» |
+| CP-CU17-68 | guardarHorarioDia | lunes, `08:00–14:00; 16:00-20:00` | CEV-25 | Guardado con 2 tramos |
+| CP-CU17-69 | guardarHorarioDia | `8:00-14:00` / `08:00-14:00,` | CEI-29, CEI-30 | Error en `tramos` (formato); no llama al servicio |
+| CP-CU17-70 | guardarHorarioDia | `08:00-14:00, 13:00-20:00` | CEI-31 | «Hay tramos que se solapan…»; no llama al servicio |
+
+### 2.4 Cliente: `ServicioConfiguracionSocketPruebasCU17Test` (con un servidor falso)
+
+| ID | Situación | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| CP-CU17-71 | Servidor apagado (puerto cerrado) | CEI-32 | `SIN_CONEXION` |
+| CP-CU17-72 | El servidor acepta y cierra sin responder | CEI-36 | `SIN_CONEXION` |
+| CP-CU17-73 | Respuestas `OK;1;x` y `OK;1;1;08:00;20:00` (faltan campos) | CEI-35 | `RESPUESTA_NO_VALIDA` |
+| CP-CU17-74 | Respuesta `ERROR;HORARIO_SOLAPADO;tramos` | CEI-33 | Excepción con ese código y detalle `tramos` |
+| CP-CU17-75 | Crear tipo con `;` en el nombre | CEV-27 | La petición enviada es la de `ProtocoloConfiguracion` y el tipo devuelto se lee bien |
+
+### 2.5 Cliente: `FabricaYFormatosConfiguracionPruebasCU17Test`
+
+| ID | Operación | Entrada | Cubre | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| CP-CU17-76 | fábrica | modo `memoria` | CEV-28 | Servicio en memoria con 6 tipos (uno desactivado) y horario L-V |
+| CP-CU17-77 | fábrica | sin propiedades / puertos `1` y `65535` | CEV-29, AVL-V | Socket a `localhost` y el puerto indicado |
+| CP-CU17-78 | fábrica | modo `xyz` / puerto `abc`, `0`, `65536` | CEI-37, CEI-38, AVL-I | `IllegalArgumentException` |
+| CP-CU17-79 | formatos | `nombreDia(1)`, `(7)`, `(0)`, `(8)`; `horarioDelDia` de un día sin tramos; `accionEstado` | — | `Lunes`, `Domingo`, `""`, `""`; `Cerrado`; `Desactivar`/`Activar` |
+
+### 2.6 Pruebas manuales de la pantalla (JavaFX, fuera de la cobertura por DEC-060)
+
+Se arranca el cliente en modo memoria con la pantalla de configuración: `mvn javafx:run "-Dradiodiagnostico.modo=memoria" "-Dradiodiagnostico.pantalla=configuracion" "-Dradiodiagnostico.rol=administrador"`.
+
+| ID | Qué se hace | Resultado esperado |
+| :--- | :--- | :--- |
+| PM-CU17-01 | Crear un tipo nuevo y, después, uno con duración `7` | Se crea y aparece en la tabla; con 7 sale el mensaje de la duración y **lo escrito sigue en el formulario** |
+| PM-CU17-02 | Seleccionar un tipo y desactivarlo, y luego activarlo | La columna Estado cambia y el botón pasa de «Desactivar» a «Activar» |
+| PM-CU17-03 | Pestaña del horario: guardar el sábado `09:00-13:00`, cerrar el lunes y probar `08:00-14:00, 13:00-20:00` | El sábado sale abierto, el lunes «Cerrado» y lo solapado da el aviso sin cambiar nada |
+| PM-CU17-04 | Arrancar en modo socket sin servidor y crear un tipo | Mensaje de falta de conexión y el formulario no pierde lo escrito (FA-08) |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU17-01` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp01CrearValido()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-02` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp02LimitesMinimos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-03` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp03LimitesMaximos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-04` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp04EspaciosEnLosExtremos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-05` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp05NombreNulo()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-06` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp06NombreEnBlanco()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-07` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp07NombreDemasiadoLargo()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-08` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp08DuracionNula()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-09` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp09DuracionNoValida()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-10` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp10PreparacionDemasiadoLarga()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-11` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp11NombreDuplicado()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-12` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp12NombreDeTipoDesactivado()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-13` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp13OrdenDeValidacionAlCrear()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-14` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp14AltaSimultanea()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-15` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp15ModificarActivo()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-16` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp16ModificarDesactivado()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-17` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp17PropioNombre()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-18` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp18ModificarConNombreDeOtro()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-19` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp19ModificarSinId()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-20` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp20ModificarInexistente()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-21` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp21OrdenDeValidacionAlModificar()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-22` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp22ModificarNombreVacio()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-23` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp23DesactivarYActivar()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-24` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp24MismoEstado()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-25` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp25EstadoIdNoValido()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-26` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp26Listar()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-27` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp27ListarSinTipos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-28` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp28ObtenerHorario()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-29` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp29TramosQueSeTocan()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-30` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp30CuatroTramosEnLosLimites()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-31` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp31CerrarUnDia()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-32` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp32AbrirUnDiaCerrado()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-33` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp33DiaNulo()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-34` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp34DiaFueraDeRango()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-35` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp35TramosNulos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-36` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp36CincoTramos()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-37` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp37TramoSinApertura()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-38` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp38TramoNoValido()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-39` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp39SolapeParcial()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-40` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp40TramoContenido()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-41` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp41SolapeMinimo()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-42` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp42GuardarEsTodoONada()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-43` | `servidor` | `ConfiguracionServicePruebasCU17Test` | `cp43DatosTrasReiniciar()` | [`ConfiguracionServicePruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/configuracion/ConfiguracionServicePruebasCU17Test.java) |
+| `CP-CU17-44` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp44CaracteresDelProtocolo()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-45` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp45DuracionNoNumerica()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-46` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp46DuracionVacia()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-47` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp47BooleanoNoValido()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-48` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp48BooleanoVacio()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-49` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp49NumeroDeArgumentos()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-50` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp50IdNoNumerico()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-51` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp51DiaNoNumerico()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-52` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp52NumeroDeTramosNoCuadra()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-53` | `servidor` | `OperacionesConfiguracionPruebasCU17Test` | `cp53HoraMalEscrita()` | [`OperacionesConfiguracionPruebasCU17Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-54` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp54CrearValido()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-55` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp55DuracionNoNumerica()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-56` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp56DuracionVacia()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-57` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp57OrdenDelFormulario()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-58` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp58NombreDuplicado()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-59` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp59SinTipoElegido()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-60` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp60ActivarYDesactivar()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-61` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp61TipoQueYaNoExiste()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-62` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp62SinTipos()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-63` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp63SinConexion()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-64` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp64ErrorDeCampoDelServidor()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-65` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp65SinDia()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-66` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp66GuardarMiercoles()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-67` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp67CerrarDia()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-68` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp68RayaYPuntoYComa()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-69` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp69TramosMalEscritos()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-70` | `cliente` | `GestorConfiguracionClientePruebasCU17Test` | `cp70Solapados()` | [`GestorConfiguracionClientePruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorConfiguracionClientePruebasCU17Test.java) |
+| `CP-CU17-71` | `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | `cp71ServidorApagado()` | [`ServicioConfiguracionSocketPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioConfiguracionSocketPruebasCU17Test.java) |
+| `CP-CU17-72` | `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | `cp72CierraSinResponder()` | [`ServicioConfiguracionSocketPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioConfiguracionSocketPruebasCU17Test.java) |
+| `CP-CU17-73` | `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | `cp73RespuestaNoValida()` | [`ServicioConfiguracionSocketPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioConfiguracionSocketPruebasCU17Test.java) |
+| `CP-CU17-74` | `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | `cp74ErrorConDetalle()` | [`ServicioConfiguracionSocketPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioConfiguracionSocketPruebasCU17Test.java) |
+| `CP-CU17-75` | `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | `cp75CrearTipoPorSocket()` | [`ServicioConfiguracionSocketPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioConfiguracionSocketPruebasCU17Test.java) |
+| `CP-CU17-76` | `cliente` | `FabricaYFormatosConfiguracionPruebasCU17Test` | `cp76ModoMemoria()` | [`FabricaYFormatosConfiguracionPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaYFormatosConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-77` | `cliente` | `FabricaYFormatosConfiguracionPruebasCU17Test` | `cp77ModoSocket()` | [`FabricaYFormatosConfiguracionPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaYFormatosConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-78` | `cliente` | `FabricaYFormatosConfiguracionPruebasCU17Test` | `cp78ConfiguracionNoValida()` | [`FabricaYFormatosConfiguracionPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaYFormatosConfiguracionPruebasCU17Test.java) |
+| `CP-CU17-79` | `cliente` | `FabricaYFormatosConfiguracionPruebasCU17Test` | `cp79Formatos()` | [`FabricaYFormatosConfiguracionPruebasCU17Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaYFormatosConfiguracionPruebasCU17Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Base de datos:** H2 en memoria con el esquema real (`01_esquema.sql`) y los datos de ejemplo de `BaseDatosConfiguracion` (la de los tests de Alberto); cada test usa una base de datos nueva. Para FA-07 (CP-CU17-27) se crea una H2 solo con el esquema, sin tipos.
+- **Integración con CU06 (CP-CU17-23):** se usa el `CatalogoPruebasDAO` real de CU06 (solo lectura) para comprobar que deja de ofrecer un tipo desactivado y lo vuelve a ofrecer al activarlo, sin tocar su código (CA-07).
+- **Altas a la vez (CP-CU17-14):** se llama directamente a `ConfiguracionDAO.insertarTipo` con un nombre que ya existe, como si la petición hubiera pasado ya la comprobación previa; la restricción `UNIQUE` de la base de datos la frena y se traduce a `TIPO_PRUEBA_DUPLICADO` (FA-06).
+- **Todo o nada (CP-CU17-42):** se llama a `ConfiguracionDAO.reemplazarDia` con dos tramos con la misma apertura; la base de datos rechaza el segundo y la transacción deshace también el borrado, así que el lunes sigue con su tramo (RN-09).
+- **Protocolo (CP-CU17-44..53):** `ManejadorPeticiones` real con las operaciones de Alberto y el servicio real; las peticiones mal formadas se escriben a mano con `Protocolo.componer`.
+- **Dobles / Stubs propios (Java puro, sin Mockito):** en el cliente, un envoltorio del servicio en memoria que cuenta las llamadas (para comprobar que lo que se valida en el cliente no llega al servidor) y que puede lanzar un error a propósito (`SIN_CONEXION`, `CAMPO_NO_VALIDO;preparacion`); servidor TCP falso (`ServerSocket(0)`) que guarda la petición recibida y responde una línea fija o ninguna; un puerto cerrado para «servidor apagado».
+- **Determinismo:** no hay fechas ni horas del sistema en CU17; los datos se crean en cada test.
+- **Exclusiones:** la capa `es.uclm.esi.iso2.cliente.presentacion` (JavaFX) queda fuera de la cobertura (DEC-060) y se prueba a mano (PM-CU17-01..04).
+- No se modifica código de producción ni los tests de Alberto: todo va en 5 clases nuevas `*PruebasCU17Test`.
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+```
+Ejecutados el 14/12/2026 sobre `develop` (commit `709ab83`, con el CU17 ya fusionado): **BUILD SUCCESS**.
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `servidor` | `ConfiguracionServicePruebasCU17Test` | 52 | 52 | 0 | 0 | 0 | 0.371 |
+| `servidor` | `OperacionesConfiguracionPruebasCU17Test` | 12 | 12 | 0 | 0 | 0 | 0.074 |
+| `cliente` | `GestorConfiguracionClientePruebasCU17Test` | 23 | 23 | 0 | 0 | 0 | 0.035 |
+| `cliente` | `ServicioConfiguracionSocketPruebasCU17Test` | 7 | 7 | 0 | 0 | 0 | 0.014 |
+| `cliente` | `FabricaYFormatosConfiguracionPruebasCU17Test` | 9 | 9 | 0 | 0 | 0 | 0.055 |
+| **Total** | — | **103** | **103** | **0** | **0** | **0** | **0.549** |
+
+Son 103 tests para 79 casos porque los casos 09, 34, 38, 52, 53, 67, 69, 73, 77 y 78 son parametrizados (varios valores cada uno). En el build completo pasan además todos los tests del proyecto: `comun` 590, `servidor` 1649 y `cliente` 1238, sin fallos.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Datos del build completo (los tests de Alberto y los de estas pruebas juntos).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `dominio.ValidadorTipoPrueba` | `26 / 26` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `dominio.ValidadorHorario` | `36 / 36` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `protocolo.ProtocoloConfiguracion` | `22 / 22` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`1091 / 1167`** | **`93.5 %`** | **`97.9 %`** | **`97.7 %`** | ✅ |
+| `servidor` | `configuracion.ConfiguracionService` | `10 / 12` | `83.3 %` | `94.6 %` | `94.9 %` | ✅ |
+| `servidor` | `configuracion.ConfiguracionDAO` | `20 / 22` | `90.9 %` | `88.9 %` | `90.6 %` | ✅ |
+| `servidor` | `configuracion.ConfiguracionException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `red.OperacionesConfiguracion` | `21 / 22` | `95.5 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1480 / 1622`** | **`91.2 %`** | **`95.6 %`** | **`96.4 %`** | ✅ |
+| `cliente` | `logica.GestorConfiguracionCliente` | `35 / 38` | `92.1 %` | `100.0 %` | `98.8 %` | ✅ |
+| `cliente` | `logica.MensajesConfiguracion` | `33 / 33` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `logica.FormatosConfiguracion` | `26 / 26` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.ServicioConfiguracionEnMemoria` | `13 / 14` | `92.9 %` | `100.0 %` | `99.5 %` | ✅ |
+| `cliente` | `servicio.ServicioConfiguracionSocket` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `servicio.FabricaServicioConfiguracion` | `12 / 12` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`2821 / 2952`** | **`95.6 %`** | **`98.7 %`** | **`98.7 %`** | ✅ |
+
+Las 2 ramas que faltan en `ConfiguracionService` son las de un tipo que se borra entre la comprobación y el `UPDATE` (no puede pasar, porque los tipos no se borran), y las de `ConfiguracionDAO` son errores de la base de datos que H2 no deja provocar sin tocar el código. No hacen falta casos de caja blanca porque todos los módulos superan el 75 %.
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno: los 79 casos aprobados pasan en verde.
+- Observación (no es un defecto del código): la issue #236 llama a la operación de listar `LISTAR_TIPOS_PRUEBA`, pero en el código y en DEC-150 es `LISTAR_TODOS_TIPOS_PRUEBA` (`LISTAR_TIPOS_PRUEBA` ya existía para CU13). Solo hay que corregir el texto de la issue.
+
+### 4.5 Casos manuales (pantalla JavaFX)
+
+| ID | Resultado |
+| :--- | :--- |
+| `PM-CU17-01` | ✅ «Densitometría ósea» (20 min, con consentimiento) se crea con «Tipo de prueba creado.», sale arriba de la tabla como Activo y se limpia el formulario. Con «Ortopantomografía» y duración `7` sale «El campo «Duración» no es válido: debe ser un número de minutos entre 5 y 480, de 5 en 5.», la duración se marca en rojo y el nombre, la duración y la preparación siguen escritos |
+| `PM-CU17-02` | ✅ Al seleccionar «Radiografía de tórax» y pulsar «Desactivar», el estado pasa a Inactivo, el botón cambia a «Activar» y sale «Tipo de prueba desactivado: no se podrá solicitar, pero lo ya solicitado no cambia.». Al pulsar «Activar» vuelve a Activo con «Tipo de prueba activado: ya se puede solicitar.» |
+| `PM-CU17-03` | ✅ La pestaña «Horario del centro» muestra lunes a viernes 08:00-20:00 y sábado y domingo «Cerrado». Sábado `09:00-13:00` → «Horario del sábado guardado.»; lunes vacío → «El lunes queda cerrado.»; martes `08:00-14:00, 13:00-20:00` → «Hay tramos que se solapan en ese día. Corrígelos y vuelve a guardar.», el campo en rojo y el martes sigue 08:00-20:00 |
+| `PM-CU17-04` | ✅ En modo socket sin servidor, al abrir la pestaña la tabla dice «No hay tipos de prueba.» y abajo «No hay conexión con el servidor. Comprueba que está en marcha e inténtalo de nuevo.». Al rellenar «Densitometría ósea», 20 y la preparación y pulsar «Crear tipo», se mantiene ese mensaje y el nombre, la duración y la preparación siguen escritos en el formulario (FA-08) |
+
+### 4.6 Rutas a los informes HTML generados
+- **Surefire:** `servidor/target/reports/surefire.html`, `cliente/target/reports/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+</details>
