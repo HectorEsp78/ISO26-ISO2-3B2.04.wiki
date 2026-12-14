@@ -557,6 +557,35 @@ Tres módulos: `comun` (tramos, validadores y protocolo, compartidos por cliente
 
 ![CU17 Mockup · Tipos de prueba](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup.png?raw=true)
 
+## CU20 · Integrar sistemas hospitalarios
+
+**Responsable:** Álvaro Braojos Martín · **Iteración:** 22 · **Issue:** #249 · **PR de los diagramas:** #253
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU20](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Probar la conexión con un sistema externo**
+
+![Secuencia de diseño CU20](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU20](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU20/CU20_Diseno.md)
+
+---
 ![CU17 Mockup · Horario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.png?raw=true)
 
 **Decisiones:** DEC-147 a DEC-152 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tabla del horario y estructura del cliente).
+
+---
