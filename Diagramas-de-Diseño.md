@@ -557,6 +557,12 @@ Tres módulos: `comun` (tramos, validadores y protocolo, compartidos por cliente
 
 ![CU17 Mockup · Tipos de prueba](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup.png?raw=true)
 
+![CU17 Mockup · Horario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.png?raw=true)
+
+**Decisiones:** DEC-147 a DEC-152 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tabla del horario y estructura del cliente).
+
+---
+
 ## CU20 · Integrar sistemas hospitalarios
 
 **Responsable:** Álvaro Braojos Martín · **Iteración:** 22 · **Issue:** #249 · **PR de los diagramas:** #253
@@ -582,10 +588,5 @@ Tres módulos: `comun` (tramos, validadores y protocolo, compartidos por cliente
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU20/CU20_Mockup.puml)
 
 [Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU20/CU20_Diseno.md)
-
----
-![CU17 Mockup · Horario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.png?raw=true)
-
-**Decisiones:** DEC-147 a DEC-152 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tabla del horario y estructura del cliente).
 
 ---
