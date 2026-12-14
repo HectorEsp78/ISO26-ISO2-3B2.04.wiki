@@ -379,3 +379,19 @@ La frontera `IU_IncidenciasYEncuestas` habla con el control `GestorOpiniones`, q
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Analisis_Secuencia.puml)
 
 ---
+
+### CU17 · Configurar parámetros del sistema
+
+**Diagrama de clases de análisis (BCE)**
+
+![CU17 Análisis · Clases](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Analisis_Clases.png?raw=true)
+
+La frontera `IU_Configuracion` habla con el control `GestorConfiguracion`, que gestiona las entidades `TipoPrueba` (ya existente, la leen CU06, CU13 y CU14) y `TramoHorario` (nueva).
+
+**Diagrama de secuencia de análisis**
+
+![CU17 Análisis · Secuencia](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Analisis_Secuencia.png?raw=true)
+
+Recoge los flujos básicos (ver, crear, modificar y activar o desactivar tipos de prueba; ver y guardar el horario de un día) y los alternativos: datos no válidos, nombre repetido, tipo inexistente y tramos solapados.
+
+---
