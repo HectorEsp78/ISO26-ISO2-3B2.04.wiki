@@ -536,3 +536,27 @@ Tres módulos: `comun` (registros, validador y protocolo, compartidos por client
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU14/CU14_Mockup_Disponibilidad.puml)
 
 ---
+
+### CU17 · Configurar parámetros del sistema
+
+**Diagrama de clases de diseño**
+
+![CU17 Diseño · Clases](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Clases.png?raw=true)
+
+Tres módulos: `comun` (tramos, validadores y protocolo, compartidos por cliente y servidor), `servidor` (servicio, DAO y operaciones de sockets) y `cliente` (pantalla, gestor y servicios por sockets y en memoria).
+
+**Secuencia: crear un tipo de prueba**
+
+![CU17 Diseño · Secuencia tipo](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_tipo.png?raw=true)
+
+**Secuencia: guardar el horario de un día**
+
+![CU17 Diseño · Secuencia horario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_horario.png?raw=true)
+
+**Mockups**
+
+![CU17 Mockup · Tipos de prueba](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup.png?raw=true)
+
+![CU17 Mockup · Horario](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.png?raw=true)
+
+**Decisiones:** DEC-147 a DEC-152 en `DECISIONS.md` (alcance, modelo y validación, servicio y reglas, protocolo, tabla del horario y estructura del cliente).
