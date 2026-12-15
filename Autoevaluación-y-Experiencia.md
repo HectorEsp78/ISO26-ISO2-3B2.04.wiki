@@ -194,6 +194,59 @@ Consejos para los alumnos del año que viene
 1. Empezad pronto. No dejéis la implementación, las pruebas y las correcciones para las últimas semanas.
 2. Preguntad las dudas cuanto antes. Si no sabéis cómo se hace una parte del trabajo, no esperéis a tenerla bloqueada.
 3. Avisad al grupo de lo que vais a necesitar de los demás y de lo que los demás necesitan de vosotros, para no frenar a nadie.
+
 ## ÁLVARO BRAOJOS MARTÍN
+
+### Autoevaluación personal
+
+**Nota individual que creo que merezco: 8**
+
+He sido el responsable de cuatro casos de uso completos, uno de cada bloque: CU13 (Gestionar citas médicas), CU03 (Consultar historial de pruebas), CU11 (Consultar estadísticas) y CU20 (Integrar sistemas hospitalarios). En todos he hecho la especificación, los diagramas de análisis y diseño, el servidor, el cliente y las pruebas unitarias, con apoyo de agentes de IA, como planteaba el enunciado, y declarando su uso en cada pull request.
+
+También me he encargado de:
+
+- Las pruebas cruzadas de CU12 (Héctor), CU04, CU22 y CU17 (Alberto), con pruebas automáticas y manuales. En CU22 encontré un defecto en la pantalla de operaciones (issue #167), que Alberto corrigió y volví a comprobar.
+- Corregir la no conformidad NC-CU03-01 que encontró Alberto al probar mi CU03 (issue #160, PR #164).
+- La versión 2.0 del Plan de Gestión de la Calidad (PR #149) y su resumen en la wiki.
+- Revisar el estado general del proyecto: completé en la wiki documentos de casos de uso que faltaban y revisé qué quedaba pendiente en los casos de uso terminados (issues, horas, diagramas y enlaces) antes de la entrega.
+- Coordinarme mucho con el grupo: avisar de lo que faltaba, aclarar dudas de la profesora (orden de las issues, cierre de los casos de uso en el orden del PUD, versionado) y revisar y aprobar pull requests de compañeros.
+- En el trabajo teórico, con Alberto (pareja 3): el ejercicio teórico del Problema 2 (becas) y las pruebas JUnit del Problema 1 (parking).
+
+Creo que he cumplido con mi parte y he ayudado bastante al resto del grupo, por eso me pongo un punto más que la nota del grupo. No me pongo más nota por:
+
+- **Dependencia de la IA.** Gran parte del código y de las pruebas lo generé con ayuda de la IA. Lo he revisado, probado y entendido antes de subirlo, pero no lo habría hecho tan rápido sin ella.
+- **Trabajo al final.** Igual que el resto del grupo, los bloques 3 y 4 los hice en pocos días, y el CU20 en el último fin de semana.
+- **Algún despiste con Git.** Por ejemplo, fusioné por error una pull request de pruebas que cerraba la issue de otro caso de uso (#205) y tuve que reabrirla.
+
+### Qué he aprendido y en qué he mejorado
+
+Al empezar no sabía usar GitHub, y es donde más he mejorado:
+
+- **Git Flow.** Trabajar en ramas `feature/` y `bugfix/`, sin tocar `develop` directamente, y hacer `git add` solo de los archivos que tocaba.
+- **Issues y pull requests.** Una issue padre por caso de uso con sus sub-issues, y pull requests separadas para análisis y diseño, servidor y cliente, cada una revisada por un compañero.
+- **Pruebas.** La diferencia entre las pruebas unitarias del autor y las pruebas cruzadas, y lo útil que es que otra persona pruebe tu código: así salió la NC-CU03-01.
+- **Conflictos.** Resolver choques con archivos compartidos (`DECISIONS.md`, `Servidor.java`, `AplicacionCliente.java`) cuando otro compañero fusionaba antes que yo.
+
+Si empezara de nuevo, empezaría a programar antes y apuntaría las horas justo al terminar cada tarea.
+
+### Evaluación de la asignatura
+
+**Lo que más me ha gustado**
+
+Trabajar como en un proyecto real, con un repositorio común, revisiones entre compañeros e integración continua.
+
+**Lo que menos me ha gustado**
+
+La carga de trabajo concentrada al final y la cantidad de documentación para cada caso de uso.
+
+**Lo que cambiaría**
+
+Explicar desde el principio con un ejemplo cómo funcionan el versionado, las releases y los diagramas que se piden en cada disciplina.
+
+### Consejos para los alumnos del año que viene
+
+1. **Aprended Git y GitHub cuanto antes**, con un repositorio de prueba, antes de empezar el proyecto.
+2. **Pedid a otro compañero que pruebe vuestro código pronto**: encuentra fallos que vosotros no veis.
+
 ## ALBERTO CALVO DE MORA RIBALLO
 
