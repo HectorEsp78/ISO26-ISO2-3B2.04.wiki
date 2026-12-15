@@ -265,7 +265,7 @@ La wiki del proyecto, la planificación del PUD y el registro de horas.
 Trabajo acumulado al final. CU04 y CU17 los hice en los últimos días de la entrega y las pruebas cruzadas de CU20 el mismo día, con poco margen para revisar.
 Interfaz sin pruebas automáticas. En CU17, tras crear un tipo de prueba, el formulario seguía en modo modificación y solo lo vi probando a mano.
 
-###Qué he aprendido y en qué he mejorado
+### Qué he aprendido y en qué he mejorado
 
 **Donde más he mejorado es en las pruebas y en GitHub:**
 
@@ -274,7 +274,7 @@ Issues, ramas y pull requests. He trabajado con una issue padre por caso de uso 
 
 Si empezara de nuevo, repartiría mejor el trabajo a lo largo del cuatrimestre y probaría la interfaz a mano después de cada fusión.
 
-###Evaluación de la asignatura
+### Evaluación de la asignatura
 
 **Lo que más me ha gustado**
 
@@ -284,10 +284,10 @@ Trabajar en un proyecto parecido a uno real, con issues, pull requests, integrac
 
 La carga de trabajo y el peso de la documentación de cada caso de uso frente al del código.
 
-###Lo que cambiaría
+### Lo que cambiaría
 
 Menos casos de uso para profundizar más en cada uno, y un ejemplo completo desde el principio de cómo se hace un caso de uso (documentación, diagramas, código, pruebas y versionado).
 
-###Consejos para los alumnos del año que viene
+### Consejos para los alumnos del año que viene
 
 **Empezad pronto y no dejéis las pruebas y las correcciones para las últimas semanas.**
