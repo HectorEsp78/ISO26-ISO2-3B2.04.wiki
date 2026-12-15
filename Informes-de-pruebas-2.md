@@ -2573,9 +2573,9 @@ Estado de los defectos:
 
 | Defecto | Issue | Estado |
 |---|---|---|
-| DEF-CU18-01 (nombre completo y fecha de alta) | #282 | Corregido en `bugfix/CU18-defectos`; pendiente de fusionar |
-| DEF-CU18-02 (longitud del identificador) | #283 | Corregido (especificación v0.2); pendiente de fusionar |
-| DEF-CU18-03 (operaciones de CU10 sin permiso) | #284 | Corregido; pendiente de fusionar |
-| DEF-CU18-04 (catálogo vacío) | #285 | Corregido; pendiente de fusionar |
-| DEF-CU18-05 (modo memoria distinto al servidor) | #286 | Corregido; pendiente de fusionar |
+| DEF-CU18-01 (nombre completo y fecha de alta) | #282 | Corregido y verificado (PR #290) |
+| DEF-CU18-02 (longitud del identificador) | #283 | Corregido y verificado (PR #290) |
+| DEF-CU18-03 (operaciones de CU10 sin permiso) | #284 | Corregido y verificado (PR #290) |
+| DEF-CU18-04 (catálogo vacío) | #285 | Corregido y verificado (PR #290) |
+| DEF-CU18-05 (modo memoria distinto al servidor) | #286 | Corregido y verificado (PR #290) |
 </details>
