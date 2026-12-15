@@ -2579,3 +2579,359 @@ Estado de los defectos:
 | DEF-CU18-04 (catálogo vacío) | #285 | Corregido y verificado (PR #290) |
 | DEF-CU18-05 (modo memoria distinto al servidor) | #286 | Corregido y verificado (PR #290) |
 </details>
+
+<details>
+<summary><strong>Prueba de restauración — CU24: Crear copia de seguridad</strong></summary>
+
+- **Caso de uso:** CU24 — Crear copia de seguridad (RF24, issue #267)
+- **Qué se prueba:** la restauración completa del Plan de calidad (CA-10), con el procedimiento del apartado 5 de [`CU24_Diseno.md`](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU24/CU24_Diseno.md) (DEC-164)
+- **Responsable:** Héctor Espinosa Navarro. Ejecutada con un asistente de IA (Claude).
+- **Fecha:** 2026-12-15
+- **Versión:** `develop` en `815acbf` (módulos 0.18.0)
+- **Entorno:** MySQL 8.4.13 y `mysqldump` 8.4.13 en Linux, en una instancia aislada (`127.0.0.1:3399`) creada solo para la prueba
+
+## 1. Preparación
+
+Base de datos nueva con `00_usuario.sql`, `01_esquema.sql` y `02_datos.sql` (27 tablas). Con el servidor arrancado se crearon por sockets dos solicitudes de CU06 y se hizo un inicio de sesión fallido, para que hubiera datos creados por la aplicación: 2 filas en `solicitud` y 3 en `auditoria`.
+
+La copia se pidió por sockets con `CREAR_COPIA_SEGURIDAD`, dentro de la sesión de `admin1`. Es el mismo mensaje que envía la pestaña «Copias de seguridad (CU24)», pero **no se usó la pantalla**.
+
+## 2. Resultado
+
+| Dato | Valor |
+| :--- | :--- |
+| Copia | `copia_radiodiagnostico_20261215_142156.sql` |
+| Tamaño | 39 114 bytes |
+| Tablas tras borrar la base de datos | 0 |
+| Tiempo desde que se para el servidor hasta que vuelve a escuchar | 2,0 s (límite: 30 min) |
+| `diff` de los recuentos de filas (27 tablas) | Sin diferencias |
+| `diff` de `CHECKSUM TABLE` (27 tablas) | Sin diferencias |
+
+**Se cumple CA-10:** los datos restaurados son idénticos y se tarda menos de 30 minutos. El tiempo es el de una base de datos de ejemplo, muy pequeña, y con los pasos lanzados por un script: no sirve para estimar el de una base de datos real.
+
+## 3. Observaciones
+
+- El evento de auditoría de la propia copia se registra después del volcado, así que no está dentro de ella. Los recuentos y las sumas se toman antes de pedir la copia, como indica el procedimiento.
+- Hay que iniciar sesión **antes** de tomar las sumas: el inicio de sesión pone a cero los intentos fallidos y cambia la suma de `credencial`. En un primer intento en el que se hizo al revés, esa fue la única diferencia.
+
+## 4. Defecto detectado
+
+| ID | Gravedad | Descripción |
+| :--- | :---: | :--- |
+| `DEF-CU24-01` | Alta, solo con esa configuración | Si `radiodiagnostico.bd.url` usa `localhost` con un puerto distinto del 3306, en Linux se copia otra base de datos y la aplicación responde que la copia es correcta. |
+
+- **Cómo se reproduce:** con un MySQL en el 3306 y otro en el 3399, y el servidor configurado con `jdbc:mysql://localhost:3399/radiodiagnostico`, `CREAR_COPIA_SEGURIDAD` responde `OK`, pero el fichero contiene la base de datos del 3306.
+- **Causa:** con `host=localhost`, las herramientas de MySQL se conectan por el socket local e ignoran `port`. El fichero de credenciales que escribe `VolcadorMysqldump.escribirCredenciales` no indica el protocolo.
+- **Corrección:** se añade `protocol=TCP` a ese fichero.
+- **Alcance:** la configuración por defecto (`localhost:3306`) no se ve afectada si solo hay un MySQL. Esta prueba se hizo con `127.0.0.1`, que sí respeta el puerto.
+- **Estado:** corregido en la rama `bugfix/CU24-puerto-mysqldump`, pendiente de fusionar. Con `protocol=TCP` y un puerto en el que no escucha nadie, `mysqldump` da un error de conexión en vez de conectarse a otro MySQL. No se ha repetido la restauración completa.
+
+</details>
+
+<details>
+<summary><strong>Informe de pruebas — CU19: Auditar actividades</strong></summary>
+
+# Informe de pruebas — CU19: Auditar actividades
+
+- **Caso de uso:** CU19 — Auditar actividades (`RF19`)
+- **Responsable de las pruebas:** Héctor Espinosa Navarro (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Pablo Pardo Sánchez.
+- **Módulos probados:** `comun`, `servidor`, `cliente` *(capa `cliente.presentacion` excluida por `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-15
+- **Rama / issue:** `feature/pruebas-CU19` · issue #292
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU19/CU19_Auditar_actividades.pdf`. Diseño: `docs/diseno/CU19/CU19_Diseno.md`
+- Implementación probada: PR #289 (servidor) y PR #293 (cliente), en `develop` (`014c8b5`); issue padre #245
+- Decisiones aplicables: `DEC-169` a `DEC-173`, `DEC-033`, `DEC-052`, `DEC-060`, `DEC-093`, `DEC-096`
+- Clases bajo prueba:
+  - `comun`: `ValidadorAuditoria`, `PaginaEventos`, `CatalogoAuditoria`, `ProtocoloAuditoria`
+  - `servidor`: `AuditoriaDAO`, `AuditoriaService`, `ManejadorPeticiones` y `OperacionesAuditoria` (con el servidor completo)
+  - `cliente`: `GestorAuditoriaCliente`, `MensajesAuditoria`, `FormatosAuditoria`, `ServicioAuditoriaSocket`, `ServicioAuditoriaEnMemoria`
+- Los casos empiezan en `CP-CU19-61` porque el diseño usa del 01 al 60 para las pruebas de Pablo, que no se modifican en esta rama.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+| Variable | Clases válidas | Clases inválidas | Valores límite |
+|---|---|---|---|
+| desde, hasta | CEV-1: fechas reales con hasta ≥ desde | CEI-1: falta desde · CEI-2: falta hasta · CEI-3: hasta < desde · CEI-4: formato o día inexistente | hasta = desde (válido) · hasta = desde − 1 día (inválido) · evento a las 00:00:00 de desde y a las 23:59:59 de hasta (dentro) · 00:00:00 del día siguiente (fuera) |
+| usuario | CEV-2: vacío · CEV-3: existente | CEI-5: más de 20 caracteres · CEI-6: no existe | 20 (válido) · 21 (inválido) |
+| operación o módulo | CEV-4: vacío · CEV-5: operación · CEV-6: módulo CUxx | CEI-7: no existe | – |
+| paciente | CEV-7: vacío · CEV-8: existente | CEI-8: no existe | – |
+| resultado | CEV-9: vacío · CEV-10: EXITO, FALLO o DENEGADO | CEI-9: otro texto | – |
+| página | CEV-11: ≥ 1 | CEI-10: < 1 | 0 · 1 · 2147483647 |
+| tamaño | CEV-12: de 1 a 50 | CEI-11: < 1 · CEI-12: > 50 | 0 · 1 · 50 · 51 |
+| idEvento | CEV-13: existente | CEI-13: vacío · CEI-14: no numérico · CEI-15: no existe | 0 |
+| rol de quien consulta | CEV-14: administrador | CEI-16: otro rol · CEI-17: sin sesión | – |
+| operación auditada | CEV-15: correcta · CEV-16: fallida · CEV-17: denegada por permisos · CEV-18: no auditada | – | – |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01 / FA-05:** solo el administrador consulta, y el intento de otro rol queda registrado.
+- **RN-02 / RN-04:** el registro es automático y guarda quién, qué, cuándo, sobre qué y el resultado.
+- **RN-05:** se auditan las escrituras y los accesos clínicos, también los fallidos o denegados.
+- **RN-06:** no se guardan datos clínicos ni contraseñas.
+- **RN-07:** si la auditoría falla, la operación se hace igualmente.
+- **RN-08 / FA-01 / FA-02:** fechas obligatorias, días completos y periodo no invertido.
+- **RN-11:** del más reciente al más antiguo, 50 por página.
+- **FA-03 / FA-06:** filtros que no existen y servidor que no responde.
+
+---
+
+## 2. Combinarlos
+
+Se aplica **Each Use** sobre las clases y límites válidos, y **aislamiento** de cada clase inválida con valores nominales en el resto.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Entrada o estado | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| `CP-CU19-61` | `ValidadorAuditoria` | hasta = desde, usuario de 20 caracteres | Sin error |
+| `CP-CU19-64` | `ValidadorAuditoria` | `porDefecto(01/03/2028)`, año bisiesto | desde = 31/01/2028 |
+| `CP-CU19-65` | `PaginaEventos` | total 0, 50, 51 y 100, con 50 por página | El número de páginas correcto en cada caso |
+| `CP-CU19-66` | `ProtocoloAuditoria` | Evento con «;», «\» y salto de línea en el detalle | Ida y vuelta sin cambios |
+| `CP-CU19-67` | `ProtocoloAuditoria` | Consulta con `CU06` y con `CREAR_SOLICITUD` | La primera filtra por módulo; la segunda, por operación |
+| `CP-CU19-69` | `CatalogoAuditoria` | Todas las escrituras de CU12 y CU13 | Están auditadas con su módulo |
+| `CP-CU19-70` | `CatalogoAuditoria` | Las cuatro escrituras de CU18 | Están auditadas |
+| `CP-CU19-71` | `AuditoriaDAO` | Eventos a las 00:00:00 de desde y a las 23:59:59 de hasta | Los dos salen |
+| `CP-CU19-73` | `AuditoriaDAO` | Filtros vacíos (Each Use 1) | Salen todos |
+| `CP-CU19-74` | `AuditoriaDAO` | Usuario, operación, paciente y EXITO (Each Use 2) | Solo el evento que cumple los cuatro |
+| `CP-CU19-75` | `AuditoriaDAO` | Módulo y DENEGADO (Each Use 3) | Solo los que cumplen los dos |
+| `CP-CU19-76` | `AuditoriaDAO` | Accesos clínicos | Solo los marcados como acceso clínico |
+| `CP-CU19-77` | `AuditoriaService` | 51 eventos, páginas 1 y 2 de 50 | 50 y 1 eventos, total 51, del más reciente al más antiguo |
+| `CP-CU19-78` | `AuditoriaService` | Página posterior a la última | Sin eventos y con el total correcto |
+| `CP-CU19-86` | `AuditoriaService` | El administrador consulta y ve un detalle | El número de eventos no cambia (CA-12) |
+| `CP-CU19-88` | Servidor por sockets | El médico crea una solicitud | Evento EXITO con usuario, rol, CU06, paciente y fecha, sin la indicación clínica |
+| `CP-CU19-89` | Servidor por sockets | El médico abre la solicitud 1 | Acceso clínico con el DNI del paciente resuelto |
+| `CP-CU19-92` | Servidor por sockets | El administrador desactiva un usuario (CU18) | Evento registrado |
+| `CP-CU19-104` | Servidor por sockets | Detalle de un evento existente | Los 14 campos |
+| `CP-CU19-107` | `GestorAuditoriaCliente` | hasta = desde, usuario de 20 caracteres | Se llama al servicio |
+| `CP-CU19-109` | `GestorAuditoriaCliente` | Un solo evento | «1 evento.» |
+| `CP-CU19-112` | `FormatosAuditoria` | 29/02/2028 y 30/02/2026 | La primera es válida; la segunda, no |
+| `CP-CU19-115` | `ServicioAuditoriaEnMemoria` | Eventos en el primer y el último día del periodo | Salen los dos, del más reciente al más antiguo |
+| `CP-CU19-116` | `ServicioAuditoriaEnMemoria` | 51 eventos, página 2 de 50 | 1 evento y total 51 |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Entrada o estado | Resultado esperado |
+| :--- | :--- | :--- | :--- |
+| `CP-CU19-62` | `ValidadorAuditoria` | hasta = desde − 1 día | `CAMPO_NO_VALIDO` en hasta |
+| `CP-CU19-63` | `ValidadorAuditoria` | usuario de 21 caracteres | `CAMPO_NO_VALIDO` en usuario |
+| `CP-CU19-68` | `ProtocoloAuditoria` | 7 y 9 argumentos (son 8) | `IllegalArgumentException` |
+| `CP-CU19-72` | `AuditoriaDAO` | Eventos un segundo antes de desde y a las 00:00:00 del día siguiente a hasta | No sale ninguno |
+| `CP-CU19-79` | `AuditoriaService` | Página 0 | `CAMPO_NO_VALIDO` en pagina |
+| `CP-CU19-80` | `AuditoriaService` | Tamaño 0 | `CAMPO_NO_VALIDO` en tamano |
+| `CP-CU19-81` | `AuditoriaService` | Tamaño 51 | Nunca más de 50 eventos |
+| `CP-CU19-82` | `AuditoriaService` | Página 2147483647 | No da `ERROR_INTERNO` |
+| `CP-CU19-83` | `AuditoriaService` | Paciente que no existe | `PACIENTE_NO_ENCONTRADO` |
+| `CP-CU19-84` | `AuditoriaService` | Usuario que no existe | Error en usuario, sin consultar |
+| `CP-CU19-85` | `AuditoriaService` | Operación que no existe | Error en operacion, sin consultar |
+| `CP-CU19-87` | `AuditoriaService` | Base de datos caída al registrar | `ERROR_INTERNO` |
+| `CP-CU19-90` | Servidor por sockets | El médico abre una solicitud que no existe | Evento FALLO con `SOLICITUD_NO_ENCONTRADA` |
+| `CP-CU19-91` | Servidor por sockets | Recepción intenta crear una solicitud | Evento DENEGADO con `ACCESO_DENEGADO` |
+| `CP-CU19-93` | Servidor por sockets | El médico pide `CONSULTAR_ACTIVIDADES` | `ACCESO_DENEGADO` y evento DENEGADO |
+| `CP-CU19-94` | Servidor por sockets | El médico pide `CONSULTAR_ACCESOS_CLINICOS` | `ACCESO_DENEGADO` y evento DENEGADO |
+| `CP-CU19-95` | Servidor por sockets | El médico pide `OBTENER_EVENTO` | `ACCESO_DENEGADO` y evento DENEGADO |
+| `CP-CU19-96` | Servidor por sockets | Consulta sin sesión | `SESION_NO_VALIDA` |
+| `CP-CU19-97` | Servidor por sockets | Falta desde | `CAMPO_OBLIGATORIO;desde` |
+| `CP-CU19-98` | Servidor por sockets | Falta hasta | `CAMPO_OBLIGATORIO;hasta` |
+| `CP-CU19-99` | Servidor por sockets | desde = 30/02/2026 | Error que indica desde |
+| `CP-CU19-100` | Servidor por sockets | resultado = REGULAR | Error que indica resultado |
+| `CP-CU19-101` | Servidor por sockets | idEvento vacío | `CAMPO_OBLIGATORIO;idEvento` |
+| `CP-CU19-102` | Servidor por sockets | idEvento «abc» | `CAMPO_NO_VALIDO;idEvento` |
+| `CP-CU19-103` | Servidor por sockets | idEvento 0 | `EVENTO_NO_ENCONTRADO` |
+| `CP-CU19-105` | Servidor por sockets | Inicio de sesión fallido | Evento FALLO con rol DESCONOCIDO y sin la contraseña |
+| `CP-CU19-106` | Servidor por sockets | Se borra la tabla `auditoria` y se da de baja un paciente | La baja responde OK y se guarda (RN-07) |
+| `CP-CU19-108` | `GestorAuditoriaCliente` | hasta = desde − 1 día | Error en «Hasta», sin llamar al servicio |
+| `CP-CU19-110` | `MensajesAuditoria` | `ACCESO_DENEGADO`, `EVENTO_NO_ENCONTRADO`, `PACIENTE_NO_ENCONTRADO` y `SESION_NO_VALIDA` | Un mensaje propio para cada uno |
+| `CP-CU19-111` | `GestorAuditoriaCliente` | El paciente no existe | Señala el filtro «Paciente» (FA-03) |
+| `CP-CU19-113` | `ServicioAuditoriaSocket` | Evento con 13 campos | `RESPUESTA_NO_VALIDA` |
+| `CP-CU19-114` | `ServicioAuditoriaSocket` | El servidor cierra sin responder | `SIN_CONEXION` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 |
+| :--- | :--- | :--- | :--- |
+| `CP-CU19-61` | `comun` | `ValidadorAuditoriaPruebasCU19Test` | `limitesValidos()` |
+| `CP-CU19-62` | `comun` | `ValidadorAuditoriaPruebasCU19Test` | `hastaUnDiaAntes()` |
+| `CP-CU19-63` | `comun` | `ValidadorAuditoriaPruebasCU19Test` | `usuarioDe21Caracteres()` |
+| `CP-CU19-64` | `comun` | `ValidadorAuditoriaPruebasCU19Test` | `periodoPorDefectoEnBisiesto()` |
+| `CP-CU19-65` | `comun` | `PaginaEventosPruebasCU19Test` | `numeroDePaginas()` |
+| `CP-CU19-66` | `comun` | `ProtocoloAuditoriaPruebasCU19Test` | `detalleConCaracteresEspeciales()` |
+| `CP-CU19-67` | `comun` | `ProtocoloAuditoriaPruebasCU19Test` | `moduloYOperacion()` |
+| `CP-CU19-68` | `comun` | `ProtocoloAuditoriaPruebasCU19Test` | `numeroDeArgumentos()` |
+| `CP-CU19-69` | `comun` | `CatalogoAuditoriaPruebasCU19Test` | `escriturasDePacientesYCitas()` |
+| `CP-CU19-70` | `comun` | `CatalogoAuditoriaPruebasCU19Test` | `escriturasDeUsuariosYPermisos()` |
+| `CP-CU19-71` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `limitesDentroDelPeriodo()` |
+| `CP-CU19-72` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `limitesFueraDelPeriodo()` |
+| `CP-CU19-73` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `sinFiltrosOpcionales()` |
+| `CP-CU19-74` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `usuarioOperacionPacienteYResultado()` |
+| `CP-CU19-75` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `moduloYDenegado()` |
+| `CP-CU19-76` | `servidor` | `AuditoriaDAOPruebasCU19Test` | `soloAccesosClinicos()` |
+| `CP-CU19-77` | `servidor` | `AuditoriaServicePruebasCU19Test` | `dosPaginas()` |
+| `CP-CU19-78` | `servidor` | `AuditoriaServicePruebasCU19Test` | `paginaPosteriorALaUltima()` |
+| `CP-CU19-79` | `servidor` | `AuditoriaServicePruebasCU19Test` | `paginaCero()` |
+| `CP-CU19-80` | `servidor` | `AuditoriaServicePruebasCU19Test` | `tamanoCero()` |
+| `CP-CU19-81` | `servidor` | `AuditoriaServicePruebasCU19Test` | `tamanoMayorQueElMaximo()` |
+| `CP-CU19-82` | `servidor` | `AuditoriaServicePruebasCU19Test` | `paginaMaxima()` |
+| `CP-CU19-83` | `servidor` | `AuditoriaServicePruebasCU19Test` | `pacienteInexistente()` |
+| `CP-CU19-84` | `servidor` | `AuditoriaServicePruebasCU19Test` | `usuarioInexistente()` |
+| `CP-CU19-85` | `servidor` | `AuditoriaServicePruebasCU19Test` | `operacionInexistente()` |
+| `CP-CU19-86` | `servidor` | `AuditoriaServicePruebasCU19Test` | `consultarNoEscribe()` |
+| `CP-CU19-87` | `servidor` | `AuditoriaServicePruebasCU19Test` | `registrarConLaBaseDeDatosCaida()` |
+| `CP-CU19-88` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `escrituraCorrecta()` |
+| `CP-CU19-89` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `lecturaClinica()` |
+| `CP-CU19-90` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `operacionFallida()` |
+| `CP-CU19-91` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `operacionDenegada()` |
+| `CP-CU19-92` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `desactivarUsuario()` |
+| `CP-CU19-93` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `medicoConsultaActividades()` |
+| `CP-CU19-94` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `medicoConsultaAccesosClinicos()` |
+| `CP-CU19-95` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `medicoPideUnEvento()` |
+| `CP-CU19-96` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `sinSesion()` |
+| `CP-CU19-97` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `faltaDesde()` |
+| `CP-CU19-98` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `faltaHasta()` |
+| `CP-CU19-99` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `fechaInexistente()` |
+| `CP-CU19-100` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `resultadoDesconocido()` |
+| `CP-CU19-101` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `eventoSinIdentificador()` |
+| `CP-CU19-102` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `eventoConLetras()` |
+| `CP-CU19-103` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `eventoCero()` |
+| `CP-CU19-104` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `detalleCompleto()` |
+| `CP-CU19-105` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `inicioDeSesionFallido()` |
+| `CP-CU19-106` | `servidor` | `ServidorAuditoriaPruebasCU19Test` | `laAuditoriaNoImpideLaOperacion()` |
+| `CP-CU19-107` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `limitesValidos()` |
+| `CP-CU19-108` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `hastaUnDiaAntes()` |
+| `CP-CU19-109` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `unSoloEvento()` |
+| `CP-CU19-110` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `mensajesDeError()` |
+| `CP-CU19-111` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `pacienteInexistente()` |
+| `CP-CU19-112` | `cliente` | `GestorAuditoriaClientePruebasCU19Test` | `fechasDeFebrero()` |
+| `CP-CU19-113` | `cliente` | `ServicioAuditoriaSocketPruebasCU19Test` | `eventoIncompleto()` |
+| `CP-CU19-114` | `cliente` | `ServicioAuditoriaSocketPruebasCU19Test` | `servidorQueNoResponde()` |
+| `CP-CU19-115` | `cliente` | `ServicioAuditoriaEnMemoriaPruebasCU19Test` | `limitesDelPeriodo()` |
+| `CP-CU19-116` | `cliente` | `ServicioAuditoriaEnMemoriaPruebasCU19Test` | `segundaPagina()` |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles propios (sin Mockito):** un servicio falso en el gestor del cliente y un servidor TCP de prueba para el socket.
+- **Base de datos:** H2 en memoria con `MODE=MySQL` (`DEC-093`) y los scripts reales `01_esquema.sql` y `02_datos.sql`.
+- **Servidor real:** `ServidorAuditoriaPruebasCU19Test` arranca el servidor completo, con sesión y permisos.
+- **Determinismo:** `Clock.fixed` en las pruebas del servicio.
+- **Defectos:** los 10 tests que detectan defectos llevan `@Disabled("DEF-CU19-0n: …")` para no romper el CI.
+- **Exclusiones:** `es.uclm.esi.iso2.cliente.presentacion` fuera de la cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorAuditoriaPruebasCU19Test` | 4 | 4 | 0 | 0 | 0 | 0.029 |
+| `comun` | `PaginaEventosPruebasCU19Test` | 1 | 1 | 0 | 0 | 0 | 0.011 |
+| `comun` | `ProtocoloAuditoriaPruebasCU19Test` | 3 | 3 | 0 | 0 | 0 | 0.034 |
+| `comun` | `CatalogoAuditoriaPruebasCU19Test` | 2 | 1 | 0 | 0 | 1 | 0.055 |
+| `servidor` | `AuditoriaDAOPruebasCU19Test` | 6 | 6 | 0 | 0 | 0 | 0.185 |
+| `servidor` | `AuditoriaServicePruebasCU19Test` | 11 | 7 | 0 | 0 | 4 | 0.239 |
+| `servidor` | `ServidorAuditoriaPruebasCU19Test` | 19 | 15 | 0 | 0 | 4 | 5.325 |
+| `cliente` | `GestorAuditoriaClientePruebasCU19Test` | 6 | 5 | 0 | 0 | 1 | 0.048 |
+| `cliente` | `ServicioAuditoriaSocketPruebasCU19Test` | 2 | 2 | 0 | 0 | 0 | 0.016 |
+| `cliente` | `ServicioAuditoriaEnMemoriaPruebasCU19Test` | 2 | 2 | 0 | 0 | 0 | 0.008 |
+| **Total** | — | **56** | **46** | **0** | **0** | **10** | **5.950** |
+
+- Proyecto completo: 4039 tests (`comun` 704, `servidor` 1939 y `cliente` 1396), 0 fallos y 10 omitidos. BUILD SUCCESS.
+- Antes se ejecutaron los 56 casos con los 10 activos: **fallaron esos 10** (9 fallos y 1 error) y pasaron los otros 46.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Incluye también los tests de Pablo.
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `comun.dominio.ValidadorAuditoria` | `11 / 12` | `91.7 %` | `100.0 %` | `96.9 %` | ✅ |
+| `comun` | `comun.dominio.CatalogoAuditoria` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.dominio.PaginaEventos` | `3 / 4` | `75.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.protocolo.ProtocoloAuditoria` | `45 / 56` | `80.4 %` | `99.1 %` | `97.9 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`1262 / 1361`** | **`92.7 %`** | **`98.1 %`** | **`97.5 %`** | ✅ |
+| `servidor` | `servidor.auditoria.AuditoriaDAO` | `23 / 28` | `82.1 %` | `92.9 %` | `93.3 %` | ✅ |
+| `servidor` | `servidor.auditoria.AuditoriaService` | `30 / 32` | `93.8 %` | `91.8 %` | `94.9 %` | ✅ |
+| `servidor` | `servidor.auditoria.AuditoriaEventos` | `7 / 10` | `70.0 %` | `100.0 %` | `100.0 %` | ⚠️ |
+| `servidor` | `servidor.auditoria.AutorizacionAuditoria` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.auditoria.ResolutorPacienteAuditoria` | `8 / 10` | `80.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.red.OperacionesAuditoria` | `4 / 4` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.red.ManejadorPeticiones` | `63 / 72` | `87.5 %` | `95.1 %` | `94.8 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1836 / 2020`** | **`90.9 %`** | **`95.2 %`** | **`96.0 %`** | ✅ |
+| `cliente` | `cliente.logica.GestorAuditoriaCliente` | `17 / 20` | `85.0 %` | `89.7 %` | `91.6 %` | ✅ |
+| `cliente` | `cliente.logica.MensajesAuditoria` | `29 / 35` | `82.9 %` | `85.3 %` | `89.0 %` | ✅ |
+| `cliente` | `cliente.logica.FormatosAuditoria` | `27 / 48` | `56.2 %` | `53.3 %` | `68.4 %` | ⚠️ |
+| `cliente` | `cliente.servicio.ServicioAuditoriaSocket` | `7 / 8` | `87.5 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ServicioAuditoriaEnMemoria` | `41 / 48` | `85.4 %` | `93.3 %` | `94.0 %` | ✅ |
+| `cliente` | `cliente.servicio.FabricaServicioAuditoria` | `11 / 12` | `91.7 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`3190 / 3376`** | **`94.5 %`** | **`98.1 %`** | **`98.3 %`** | ✅ |
+
+- El umbral se aplica **por módulo** y los tres lo cumplen. Quedan por debajo, por sí solas, `FormatosAuditoria` (el nombre de cada módulo es una rama y no se prueban los 24) y `AuditoriaEventos` (3 ramas para sesiones nulas).
+
+### 4.4 Defectos / No conformidades detectadas
+
+| ID | Caso | Descripción | Gravedad |
+| :--- | :--- | :--- | :--- |
+| `DEF-CU19-01` | `CP-CU19-70`, `92` | Las altas y los cambios de usuarios y permisos (CU18) no se auditan (CA-01, RN-05) | **Alta** |
+| `DEF-CU19-02` | `CP-CU19-91` | Lo denegado por permisos se guarda como `FALLO`, y el filtro «Denegado» no lo encuentra (RN-05) | Media |
+| `DEF-CU19-03` | `CP-CU19-99`, `100` | Una fecha o un resultado mal escritos dan `PETICION_NO_VALIDA` sin decir el campo (FA-01, CA-08) | Baja |
+| `DEF-CU19-04` | `CP-CU19-84`, `85` | Un usuario o una operación que no existen dan una lista vacía en vez de un error (FA-03) | Media |
+| `DEF-CU19-05` | `CP-CU19-81` | El servidor acepta páginas de más de 50 eventos (RN-11) | Baja |
+| `DEF-CU19-06` | `CP-CU19-82` | Con un número de página enorme responde `ERROR_INTERNO` | Baja |
+| `DEF-CU19-07` | `CP-CU19-111` | Si el paciente no existe, el cliente no marca el filtro «Paciente» (FA-03) | Baja |
+| `DEF-CU19-08` | Lectura del código | Si un campo se marca en rojo dos veces seguidas, sigue en rojo después de corregirlo | Baja |
+
+**Por decidir con Pablo:** `BUSCAR_PACIENTE` y `BUSCAR_CITAS` muestran datos del paciente y no se auditan. El diseño los deja fuera y la RN-05 no es clara.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/reports/surefire.html`, `servidor/target/reports/surefire.html`, `cliente/target/reports/surefire.html`
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+### Reejecución tras las correcciones (15/12/2026)
+
+Los 8 defectos se corrigen en la rama `bugfix/CU19-defectos`, pendiente de fusionar. Se quitan los 10 `@Disabled` y se añaden 4 casos:
+
+| ID | Entrada o estado | Resultado esperado |
+| :--- | :--- | :--- |
+| `CP-CU19-117` | Operación auditada, operación de CU19 y módulos `CU01` y `CU24` | Sin error |
+| `CP-CU19-118` | Operación que no existe y módulos `CU00` y `CU25` | `CAMPO_NO_VALIDO` en operacion |
+| `CP-CU19-119` | Filtrar por un usuario que solo tiene inicios de sesión fallidos | Sale su evento |
+| `CP-CU19-120` | Cambiar el estado de un usuario y los permisos de un rol | Los eventos guardan qué usuario y qué rol |
+
+Resultados de `mvn clean verify` (BUILD SUCCESS, 4043 tests sin fallos ni omitidos):
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorAuditoriaPruebasCU19Test` | 6 | 6 | 0 | 0 | 0 | 0.058 |
+| `comun` | `PaginaEventosPruebasCU19Test` | 1 | 1 | 0 | 0 | 0 | 0.013 |
+| `comun` | `ProtocoloAuditoriaPruebasCU19Test` | 3 | 3 | 0 | 0 | 0 | 0.038 |
+| `comun` | `CatalogoAuditoriaPruebasCU19Test` | 2 | 2 | 0 | 0 | 0 | 0.035 |
+| `servidor` | `AuditoriaDAOPruebasCU19Test` | 6 | 6 | 0 | 0 | 0 | 0.161 |
+| `servidor` | `AuditoriaServicePruebasCU19Test` | 11 | 11 | 0 | 0 | 0 | 0.516 |
+| `servidor` | `ServidorAuditoriaPruebasCU19Test` | 21 | 21 | 0 | 0 | 0 | 8.026 |
+| `cliente` | `GestorAuditoriaClientePruebasCU19Test` | 6 | 6 | 0 | 0 | 0 | 0.046 |
+| `cliente` | `ServicioAuditoriaSocketPruebasCU19Test` | 2 | 2 | 0 | 0 | 0 | 0.014 |
+| `cliente` | `ServicioAuditoriaEnMemoriaPruebasCU19Test` | 2 | 2 | 0 | 0 | 0 | 0.006 |
+| **Total** | — | **60** | **60** | **0** | **0** | **0** | **8.913** |
+
+Cobertura de ramas por módulo: `comun` 1276/1375 (92,8 %), `servidor` 1846/2030 (90,9 %) y `cliente` 3188/3373 (94,5 %).
+
+- Cambian dos comprobaciones de los tests de Pablo, que daban por bueno el comportamiento con defecto: una en `ManejadorPeticionesAuditoriaTest` (`DEF-CU19-02`) y otra en `OperacionesAuditoriaTest` (`DEF-CU19-03`).
+- `DEF-CU19-08` es de la pantalla: está corregido en el código, pero **no se ha comprobado a mano**.
+
+</details>

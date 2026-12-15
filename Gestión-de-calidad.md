@@ -17,7 +17,7 @@ Los requisitos de calidad que nos corresponden son RF22, RF23 y RF24, que se cor
 | RF24. Copia de seguridad de la base de datos en cualquier momento | Fiabilidad: capacidad de recuperación | Restauración completa verificada en menos de 30 minutos en el entorno de pruebas | CU24, It24 |
 
 ## Cómo verificamos cada requisito de calidad
-Resumen del apartado 3.4 del plan (versión 2.0). Las pruebas son JUnit 5, se ejecutan con `mvn verify` y las lanza la integración continua (check **build**) en cada pull request.
+Resumen del apartado 3.4 del plan (versión 2.0). Las pruebas son JUnit 6, se ejecutan con `mvn verify` y las lanza la integración continua (check **build**) en cada pull request.
 
 | Requisito | Cómo lo verificamos | Se cumple si |
 | :--- | :--- | :--- |

@@ -645,3 +645,125 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`). El 
 [Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_mockup_CU18.puml)
 
 ---
+
+## CU04 · Registrar incidencias y encuestas
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 13 · **Issues:** #206 (padre), #207 (servidor), #208 (cliente) · **PR de los diagramas:** #210
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU04](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Clases.puml)
+
+### Diagramas de secuencia de diseño
+
+**Registrar una incidencia**
+
+![Secuencia de diseño CU04](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_incidencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_incidencia.puml)
+
+**Enviar la encuesta**
+
+![Secuencia de diseño CU04](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_encuesta.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Diseno_Secuencia_encuesta.puml)
+
+### Mockup de pantalla
+
+![Mockup CU04](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU04/CU04_Mockup.puml)
+
+---
+
+## CU17 · Configurar parámetros del sistema
+
+**Responsable:** Alberto Calvo de Mora Riballo · **Iteración:** 19 · **Issues:** #236 (padre), #237 (servidor), #238 (cliente) · **PR de los diagramas:** #243
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU17](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Clases.puml)
+
+### Diagramas de secuencia de diseño
+
+**Crear un tipo de prueba**
+
+![Secuencia de diseño CU17](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_tipo.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_tipo.puml)
+
+**Guardar el horario de un día**
+
+![Secuencia de diseño CU17](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_horario.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Diseno_Secuencia_horario.puml)
+
+### Mockup de pantalla
+
+**Mockup de los tipos de prueba**
+
+![Mockup CU17](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup.puml)
+
+**Mockup del horario del centro**
+
+![Mockup CU17](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU17/CU17_Mockup_horario.puml)
+
+---
+
+## CU19 · Auditar actividades
+
+**Responsable:** Pablo Pardo Sánchez · **Iteración:** 21 · **Issues:** #245 (padre), #247 (servidor), #248 (cliente) · **PR de los diagramas:** #275
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU19](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Consultar actividades y accesos a datos clínicos**
+
+![Secuencia de diseño CU19](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Diseno_Secuencia.puml)
+
+### Mockup de pantalla
+
+![Mockup CU19](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Mockup.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU19/CU19_Mockup.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU19/CU19_Diseno.md)
+
+---
+
+## CU23 · Autenticarse
+
+**Responsable:** Carla Dacuña Fernández · **Iteración:** 23 · **Issues:** #252 (padre), #254 (servidor), #255 (cliente)
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU23](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU23/CU23_Diseno_Clases.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU23/CU23_Diseno_Clases.puml)
+
+### Diagrama de secuencia de diseño
+
+**Iniciar sesión y usar la sesión**
+
+![Secuencia de diseño CU23](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU23/CU23_Diseno_Secuencia.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU23/CU23_Diseno_Secuencia.puml)
+
+[Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU23/CU23_Diseno.md)
+
+---

@@ -26,5 +26,6 @@ Repositorio del proyecto: [ISO26-ISO2-3B2.04](https://github.com/HectorEsp78/ISO
 | [Diagramas de análisis](Diagramas-de-Análisis) | Diagramas de clases (BCE) y de secuencia de análisis de cada caso de uso |
 | [Diagramas de diseño](Diagramas-de-Diseño) | Diagramas de clases y de secuencia de diseño y mockups de cada caso de uso |
 | [Informes de pruebas](Informes-de-pruebas) | Casos de prueba, tests e informes de JaCoCo y Surefire de cada caso de uso |
+| [Informes de pruebas 2](Informes-de-pruebas-2) | Continuación: CU04, CU05, CU07, CU11, CU16 a CU20, CU23 y prueba de restauración del CU24 |
 | [Trabajo teórico](Trabajo-Teórico) | Parejas, reparto y entregables de los problemas de testing |
 | [Autoevaluación y experiencia](Autoevaluación-y-Experiencia) | Valoración personal de cada integrante |

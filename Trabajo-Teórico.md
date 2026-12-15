@@ -1,3 +1,5 @@
+# Parte Testing (trabajo teórico)
+
 ## Parejas
 |  | Integrante 1 | Integrante 2 |
 |---|---|---|
@@ -20,7 +22,7 @@
 ## Problema 2
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
-| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2) | [Casos de prueba P2 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/pairwise_completo_becas.csv) | 251 tests, 0 fallos · cobertura 100 % instrucciones, 100 % ramas · [Informe JaCoCo](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/feature/informes/informes/jacoco) · [Informe Surefire](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/feature/informes/informes/surefire) |
+| [Repositorio Problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2) | [Casos de prueba P2 (PDF)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [Anexo pairwise (CSV)](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/pairwise_completo_becas.csv) | 251 tests, 0 fallos · cobertura 100 % instrucciones, 100 % ramas · [Informe JaCoCo](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/hotfix/informes/jacoco) · [Informe Surefire](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/tree/hotfix/informes/surefire) |
 ## Problema 3
 | Repositorio | Casos de Prueba | Informes de Testing |
 |---|---|---|
@@ -28,6 +30,8 @@
 
 ## Entregables del ejercicio teórico (PDF)
 
-- ISO2-2026-GrupoB04-Testing-P1.pdf – (enlace cuando esté)
-- ISO2-2026-GrupoB04-Testing-P2.pdf – (enlace cuando esté)
-- ISO2-2026-GrupoB04-Testing-P3.pdf – (enlace cuando esté)
+- [ISO2-2026-GrupoB04-Testing-P1.pdf](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/blob/develop/ISO2-2026-GrupoB04-Testing-P1.pdf) · [wiki del problema 1](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/wiki)
+- [ISO2-2026-GrupoB04-Testing-P2.pdf](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/ISO2-2026-GrupoB04-Testing-P2.pdf) · [wiki del problema 2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/wiki)
+- [ISO2-2026-GrupoB04-Testing-P3.pdf](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3/blob/develop/ISO2-2026-GrupoB04-Testing-P3.pdf) · [wiki del problema 3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3/wiki)
+
+[← Volver al inicio](Home)

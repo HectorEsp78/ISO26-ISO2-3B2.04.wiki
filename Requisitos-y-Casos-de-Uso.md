@@ -2,6 +2,25 @@
 
 ## Actores
 
+| Actor | Descripción | Nº de RF |
+|---|---|---|
+| Pacientes | Personas que se someten a pruebas de radiodiagnóstico y consultan sus citas, notificaciones, historial y seguimientos. | 5 |
+| Médicos | Facultativos que solicitan y prescriben pruebas, registran su realización, elaboran informes y consultan estadísticas. | 6 |
+| Personal Administrativo | Personal de admisión que gestiona pacientes, citas, agendas, listas de espera e informes operativos. | 6 |
+| Administradores del Sistema | Responsables técnicos de la configuración, seguridad, auditoría, integración y copias de seguridad. | 6 |
+| Todos los usuarios | Requisitos transversales que afectan a cualquier usuario del sistema (por ejemplo, la autenticación). | 1 |
+
+Actor abstracto y actores secundarios del diagrama general:
+
+| Actor | Descripción |
+|---|---|
+| Usuario | Actor abstracto del que heredan Paciente, Médico, Personal Administrativo y Administrador. Es quien se autentica (CU23). |
+| SSO | Sistema externo de inicio de sesión único que valida las credenciales (CU23). |
+| Servicio de Notificaciones | Sistema externo que hace llegar al paciente las notificaciones y recordatorios (CU02). |
+| Sistema hospitalario externo | Historia clínica electrónica, admisión y RIS/PACS con los que se integra el sistema (CU20). Se simulan mediante interfaces. |
+
+Fuente: apartado 2 de la [Especificación de requisitos](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/planificacion/Especificacion_de_Requisitos.pdf).
+
 ## Tabla de requisitos funcionales
 | RF | Descripción | Actor |
 |---|---|---|
@@ -30,8 +49,10 @@
 | RF23 | El sistema exigirá a los usuarios autenticarse de forma segura mediante credenciales antes de acceder a cualquier funcionalidad, de modo que los datos clínicos solo sean accesibles por usuarios autorizados. | Todos los usuarios |
 | RF24 | El sistema permitirá a los Administradores del Sistema crear una copia de seguridad de la base de datos en cualquier momento | Administradores del Sistema |
 
-## Diagrama general de casos de uso – Cliente
-## Diagrama general de casos de uso – Servidor
+## Diagrama general de casos de uso
+
+![Diagrama general de casos de uso](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/Diagrama%20CdU.jpg?raw=true)
+
 ## Casos de uso priorizados
 
 | CU | RF | Prioridad | Fase | It. | Horas estimadas | Fase PUD | Responsable |
@@ -60,7 +81,5 @@
 | CU22 | RF22 | Media | 2 | 12 | 31 | Construcción | Alberto Calvo de Mora Riballo |
 | CU23 | RF23 | Baja | 4 | 23 | 16 | Construcción | Carla Dacuña Fernández |
 | CU24 | RF24 | Baja | 4 | 24 | 20 | Construcción | Héctor Espinosa Navarro |
-
-![Diagrama general de casos de uso](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/Diagrama%20CdU.jpg?raw=true)
 
 [← Volver al inicio](Home)
