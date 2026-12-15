@@ -2935,3 +2935,206 @@ Cobertura de ramas por módulo: `comun` 1276/1375 (92,8 %), `servidor` 1846/2030
 - `DEF-CU19-08` es de la pantalla: está corregido en el código, pero **no se ha comprobado a mano**.
 
 </details>
+
+<details>
+<summary><strong>Informe de pruebas — CU24: Crear copia de seguridad</strong></summary>
+
+# Informe de pruebas — CU24: Crear copia de seguridad
+
+- **Caso de uso:** CU24 — Crear copia de seguridad
+- **Módulos probados:** `comun` / `servidor` / `cliente`
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación *Each Use* (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, DEC-033 / DEC-060)
+- **Fecha:** 2026-12-15
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- **Especificación:** `docs/casos-de-uso/CU24/CU24_Crear_copia_de_seguridad.docx` / `.pdf`
+- **Diseño:** `docs/diseno/CU24/CU24_Diseno.md` (apartados 2, 3 y 7)
+- **Decisiones aplicables:** DEC-164 a DEC-168, DEC-033, DEC-060, DEC-162
+- **Clases bajo prueba:** `AlmacenCopias`, `CopiaSeguridadService`, `CopiaSeguridadException`, `VolcadorMysqldump`, `DatosConexionMysql`, `EjecutorProcesos`, `OperacionesCopiasSeguridad`, `ProtocoloCopiasSeguridad`, `CopiaSeguridad`, `ServicioCopiasSeguridadSocket`, `ServicioCopiasSeguridadEnMemoria`, `FabricaServicioCopiasSeguridad`, `GestorCopiasSeguridadCliente`, `FormatosCopiasSeguridad`, `MensajesCopiasSeguridad`, y el servidor completo (sockets + sesión + H2).
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+**Operación: `AlmacenCopias` (carpeta de copias)**
+
+| Variable / Precondición | Clases válidas (CEV) |
+|---|---|
+| `carpeta` | CEV-1: existe / no existe |
+| `nombreLibre` (fecha y hora) | CEV-2: fecha válida |
+| `publicar` | CEV-3: destino libre |
+| `descartar` | CEV-4: temporal existe / no existe |
+
+**Operación: `CopiaSeguridadService`**
+
+| Variable / Precondición | Clases válidas (CEV) |
+|---|---|
+| `copia en curso` | no hay |
+| `volcador` | volcado correcto |
+| `carpeta` | preparable |
+
+**Operación: `VolcadorMysqldump` / `EjecutorProcesos` / `DatosConexionMysql`**
+
+| Variable / Precondición | Clases válidas (CEV) |
+|---|---|
+| `proceso` | código 0 |
+| `fichero volcado` | correcto (última línea `-- Dump completed`) |
+| `contraseña` | normal |
+| `URL JDBC` | `jdbc:mysql://host[:puerto]/BD[?par]` |
+
+**Operación: protocolo (`ProtocoloCopiasSeguridad`, `OperacionesCopiasSeguridad`) y cliente**
+
+| Variable / Precondición | Clases válidas (CEV) |
+|---|---|
+| `petición` | `CREAR` / `LISTAR` sin argumentos |
+| `respuesta` | copia; listas 0, 1, 2 |
+| `servicio` | lanza `COPIA_EN_CURSO` |
+| `sesión` | sobre `SESION;token;…` válido |
+| `servidor socket` | responde |
+| `configuración` | modo memoria / socket |
+| `tamaño` | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **Reglas de negocio:** RN-03 (nombres sin sustituir), RN-04 (una copia a la vez), RN-05 (solo se publica el volcado correcto), RN-07 (lista), RN-08 (sin rutas ni contraseñas), RN-10 (10 minutos).
+- **Flujos alternativos y excepción:** FA-03 / FA-04 (destino no escribible), FA-08 (sin conexión), sesión de CU23.
+- **Criterios de aceptación:** CA-10 (restauración: verificación manual, ver observaciones), CA-13 (cobertura JaCoCo).
+
+---
+
+## 2. Combinarlos
+
+Se aplica *Each Use* sobre clases y límites válidos y aislamiento individual de cada clase inválida, tal y como fija el diseño (§7).
+
+### 2.1 Casos de la especificación y del diseño (CP-CU24-01 a 64)
+
+| ID | Clase | ID | Clase |
+|---|---|---|---|
+| CP-CU24-01 | `AlmacenCopias` | CP-CU24-33 | `OperacionesCopiasSeguridad` |
+| CP-CU24-02 | `AlmacenCopias` | CP-CU24-34 | `OperacionesCopiasSeguridad` |
+| CP-CU24-03 | `AlmacenCopias` | CP-CU24-35 | `OperacionesCopiasSeguridad` |
+| CP-CU24-04 | `AlmacenCopias` | CP-CU24-36 | `ProtocoloCopiasSeguridad` |
+| CP-CU24-05 | `AlmacenCopias` | CP-CU24-37 | `ProtocoloCopiasSeguridad` |
+| CP-CU24-06 | `AlmacenCopias` | CP-CU24-38 | `ProtocoloCopiasSeguridad` |
+| CP-CU24-07 | `AlmacenCopias` | CP-CU24-39 | `ServicioCopiasSeguridadSocket` |
+| CP-CU24-08 | `AlmacenCopias` | CP-CU24-40 | `ServicioCopiasSeguridadSocket` |
+| CP-CU24-09 | `AlmacenCopias` | CP-CU24-41 | `ServicioCopiasSeguridadSocket` |
+| CP-CU24-10 | `AlmacenCopias` | CP-CU24-42 | `ServicioCopiasSeguridadEnMemoria` |
+| CP-CU24-11 | `DatosConexionMysql` | CP-CU24-43 | `GestorCopiasSeguridadCliente` |
+| CP-CU24-12 | `DatosConexionMysql` | CP-CU24-44 | `GestorCopiasSeguridadCliente` |
+| CP-CU24-13 | `DatosConexionMysql` | CP-CU24-45 | `GestorCopiasSeguridadCliente` |
+| CP-CU24-14 | `EjecutorProcesos` | CP-CU24-46 | `GestorCopiasSeguridadCliente` |
+| CP-CU24-15 | `EjecutorProcesos` | CP-CU24-47 | `FormatosCopiasSeguridad` |
+| CP-CU24-16 | `VolcadorMysqldump` | CP-CU24-48 | `FormatosCopiasSeguridad` |
+| CP-CU24-17 | `VolcadorMysqldump` | CP-CU24-49 | `CopiaSeguridad` |
+| CP-CU24-18 | `VolcadorMysqldump` | CP-CU24-50 | `ProtocoloCopiasSeguridad` |
+| CP-CU24-19 | `VolcadorMysqldump` | CP-CU24-51 | `EjecutorProcesos` |
+| CP-CU24-20 | `VolcadorMysqldump` | CP-CU24-52 | `EjecutorProcesos` |
+| CP-CU24-21 | `VolcadorMysqldump` | CP-CU24-53 | `Servidor` |
+| CP-CU24-22 | `VolcadorMysqldump` | CP-CU24-54 | `Servidor` |
+| CP-CU24-23 | `VolcadorMysqldump` | CP-CU24-55 | `DatosConexionMysql` |
+| CP-CU24-24 | `VolcadorMysqldump` | CP-CU24-56 | `VolcadorMysqldump` |
+| CP-CU24-25 | `IVolcadorBaseDatos` | CP-CU24-57 | `CopiaSeguridadService` |
+| CP-CU24-26 | `CopiaSeguridadService` | CP-CU24-58 | `AlmacenCopias` |
+| CP-CU24-27 | `CopiaSeguridadService` | CP-CU24-59 | `ServicioCopiasSeguridadSocket` |
+| CP-CU24-28 | `CopiaSeguridadService` | CP-CU24-60 | `ServicioCopiasSeguridadSocket` |
+| CP-CU24-29 | `CopiaSeguridadService` | CP-CU24-61 | `ServicioCopiasSeguridadEnMemoria` |
+| CP-CU24-30 | `CopiaSeguridadService` | CP-CU24-62 | `FabricaServicioCopiasSeguridad` |
+| CP-CU24-31 | `CopiaSeguridadService` | CP-CU24-63 | `GestorCopiasSeguridadCliente` |
+| CP-CU24-32 | `OperacionesCopiasSeguridad` | CP-CU24-64 | `FormatosCopiasSeguridad` |
+
+### 2.2 Casos inválidos y de excepción
+Cada clase inválida se aísla en su propio caso dentro de la tabla anterior (`09`, `13`, `14`, `21–25`, `27–29`, `33`, `37`, `40–41`, `44–45`, `49–52`, `54`, `56–57`, `59–60`, `62–63`). No se duplican aquí.
+
+### 2.3 Casos adicionales de caja blanca (cobertura de ramas) — auditoría de huecos
+
+| ID | Operación / Clase | Precondición / Estado |
+|---|---|---|
+| CP-CU24-65 | `AlmacenCopias.prepararCarpeta` | Carpeta existente sin permiso de escritura (solo POSIX y sin `root`) |
+| CP-CU24-66 | `Servidor` (sesión) | Petición `LISTAR_COPIAS_SEGURIDAD` sin sobre |
+| CP-CU24-67 | `AlmacenCopias.publicar` | `.parcial` creado y carpeta sin permiso de escritura (POSIX, no `root`) |
+| CP-CU24-68 | `FabricaServicioCopiasSeguridad.crear` | Puerto `0` en modo socket (`IllegalArgumentException`) |
+| CP-CU24-69 | `FabricaServicioCopiasSeguridad.crear` | Propiedades vacías o en blanco (valores por defecto de host y puerto) |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test |
+|---|---|---|
+| CP-CU24-01…10, 58, 65, 67 | `servidor` | `AlmacenCopiasTest` |
+| CP-CU24-26…31, 57 | `servidor` | `CopiaSeguridadServiceTest` |
+| CP-CU24-11…13, 55 | `servidor` | `DatosConexionMysqlTest` |
+| CP-CU24-14, 15, 51, 52 | `servidor` | `EjecutorProcesosTest` |
+| CP-CU24-16…25, 56 | `servidor` | `VolcadorMysqldumpTest` |
+| CP-CU24-32…35 | `servidor` | `OperacionesCopiasSeguridadTest` |
+| CP-CU24-53, 54, 66 | `servidor` | `ServidorCopiasSeguridadTest` |
+| CP-CU24-36…38, 50 | `comun` | `ProtocoloCopiasSeguridadTest` |
+| CP-CU24-49 | `comun` | `CopiaSeguridadTest` |
+| CP-CU24-39…41, 59, 60 | `cliente` | `ServicioCopiasSeguridadSocketTest` |
+| CP-CU24-42, 61 | `cliente` | `ServicioCopiasSeguridadEnMemoriaTest` |
+| CP-CU24-43…46, 63 | `cliente` | `GestorCopiasSeguridadClienteTest` |
+| CP-CU24-47, 48, 64 | `cliente` | `FormatosCopiasSeguridadTest` |
+| CP-CU24-62, 68, 69 | `cliente` | `FabricaServicioCopiasSeguridadTest` |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** `VolcadoFalso` (volcador falso de CU24), volcadores y ejecutores falsos con lambdas o clases anónimas sobre `IVolcadorBaseDatos` / `IEjecutorProcesos`, y servidores de socket simulados en el cliente. Sin Mockito (no hay dependencia de mocks en ningún `pom.xml`).
+- **Fixtures y determinismo:** `Clock.fixed` (`23:58:00` del `14/12/2026`, `Europe/Madrid`), `@TempDir` para las carpetas de copias, H2 en memoria con `MODE=MySQL` y `ScriptSql` en el test de integración del servidor, y sesión real de `admin1` (CU23).
+- **Exclusiones:** Capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (DEC-060).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify        # en comun, servidor y cliente
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+| Módulo | Clase de test | Estado |
+|---|---|---|
+| `comun` | `CopiaSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `comun` | `ProtocoloCopiasSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `servidor` | `AlmacenCopiasTest` | OK (13 tests: 0 fallos, 0 omitidos en Linux CI; 2 omitidos en Windows) |
+| `servidor` | `CopiaSeguridadServiceTest` | OK (0 fallos, 0 omitidos) |
+| `servidor` | `DatosConexionMysqlTest` | OK (0 fallos, 0 omitidos) |
+| `servidor` | `EjecutorProcesosTest` | OK (4 tests: 0 fallos, 0 omitidos) |
+| `servidor` | `VolcadorMysqldumpTest` | OK (0 fallos, 0 omitidos) |
+| `servidor` | `OperacionesCopiasSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `servidor` | `ServidorCopiasSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `cliente` | `FormatosCopiasSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `cliente` | `GestorCopiasSeguridadClienteTest` | OK (0 fallos, 0 omitidos) |
+| `cliente` | `FabricaServicioCopiasSeguridadTest` | OK (0 fallos, 0 omitidos) |
+| `cliente` | `ServicioCopiasSeguridadEnMemoriaTest` | OK (0 fallos, 0 omitidos) |
+| `cliente` | `ServicioCopiasSeguridadSocketTest` | OK (0 fallos, 0 omitidos) |
+| **Total CU24** | **69 casos (`CP-CU24-01` a `CP-CU24-69`)** | **BUILD SUCCESS (0 fallos; ejecutados en Linux CI: OK)** |
+
+### 4.3 Cobertura de código (JaCoCo)
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (DEC-033, DEC-060). El check de JaCoCo pasa en los tres módulos:
+
+| Módulo | Paquetes / Clases de CU24 cubiertas | Cobertura de ramas del módulo |
+|---|---|---|
+| `comun` | `dominio.CopiaSeguridad`, `dominio.MotivoFalloCopia`, `protocolo.ProtocoloCopiasSeguridad` | **92.80 %** (1276 ramas cubiertas) |
+| `servidor` | `copiasseguridad.AlmacenCopias`, `AlmacenCopias.Entrada`, `CopiaSeguridadException`, `CopiaSeguridadService`, `DatosConexionMysql`, `EjecutorProcesos`, `IVolcadorBaseDatos`, `ResultadoProceso`, `VolcadorMysqldump`, `red.OperacionesCopiasSeguridad` | **90.94 %** (1846 ramas cubiertas) |
+| `cliente` | `logica.GestorCopiasSeguridadCliente`, `ResultadoCopiasSeguridad`, `FormatosCopiasSeguridad`, `MensajesCopiasSeguridad`, `servicio.ServicioCopiasSeguridadSocket`, `FabricaServicioCopiasSeguridad`, `ServicioCopiasSeguridadEnMemoria`, `ExcepcionServicioCopiasSeguridad` | **94.57 %** (3190 ramas cubiertas) |
+
+### 4.4 Defectos / No conformidades detectadas
+- **Ninguno detectado:** los 69 casos ejecutados pasaron en verde (ejecutados en Linux CI: `OK`, `Skipped: 0`).
+
+**Observaciones (no son defectos de código):**
+- **RN-09** (solo el administrador) se cumple de forma provisional: no hay mecanismo de denegación por rol en CU24 (pendiente de CU18).
+- **Restauración:** verificación manual según `CU24_Diseno.md` §5 (fuera del alcance de la aplicación, DEC-164), con acta en la wiki; requisito de menos de 30 minutos.
+- **«Sin espacio»:** no cubierto (no es testeable de forma fiable en unitarias).
+- **«Ruta inválida» y nombre nulo/vacío/caracteres especiales:** sin comportamiento documentado más allá de `CP-CU24-05/07/36/37/49`.
+- **FA-09** se cita en el test `CP-CU24-53`, pero no aparece en `CU24_Diseno.md`; la exigencia de sesión está en el código (`exigirSesion`) y en el diseño §3 (DEC-162).
+
+### 4.5 Rutas a los informes generados
+- **Surefire:** `comun/target/surefire-reports/`, `servidor/target/surefire-reports/`, `cliente/target/surefire-reports/` (XML).
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`.
+
+</details>
