@@ -1,5 +1,104 @@
 # Autoevaluación y experiencia
-(Una sección por persona, obligatoria según el enunciado)
+
+## DIARIO DEL PROYECTO
+
+### Cronología
+
+| Fechas | Qué hicimos |
+|---|---|
+| 5 – 27 de octubre | Creación del repositorio, la estructura Maven multimódulo y la integración continua. Reparto de roles, requisitos y restricciones. |
+| Hasta el 17 de noviembre | Documentación de la primera entrega: casos de uso, plan de desarrollo (PUD), gestión de la configuración y gestión de la calidad. |
+| 17 – 24 de noviembre | Vemos que el plan no cabe en el calendario y lo rehacemos. |
+| 24 de noviembre – 8 de diciembre | Bloque 1: CU12, CU13, CU06, CU10 y CU09. Primera release y corrección de su versión a 0.1.0. |
+| 7 – 12 de diciembre | Bloque 2 y release 0.2.0. |
+| 12 – 14 de diciembre | Bloque 3 y release 0.3.0. |
+| 14 – 15 de diciembre | Bloque 4, pruebas cruzadas, correcciones y release final 1.0.0. |
+
+### El plan no cabía en el calendario
+
+Es el problema que más nos hizo cambiar. En el primer plan, las seis personas trabajábamos a la vez en cada iteración y las iteraciones iban una detrás de otra. En la reunión del 17 de noviembre vimos que faltaban unos 39 días de trabajo (29 para los casos de uso y 10 de transición), cuando quedaban unos 20 días laborables hasta la entrega.
+
+Lo hablamos con la profesora y el 23 de noviembre preparamos una nueva planificación:
+
+| | Plan anterior (v1.2) | Plan nuevo (v2.0) |
+|---|---|---|
+| Personas por iteración | 6 | 1 |
+| Iteraciones a la vez | 1 | 6 |
+| Horas de los casos de uso | 735 h | 566 h |
+| Elaboración y Construcción | 29 días | 14 días |
+| Duración total | 44 días | 24 días |
+| Coste | 21.375 € | 15.650 € |
+
+Cada integrante pasó a ser responsable de cuatro casos de uso completos, uno de cada bloque. También redujimos las estimaciones de CU17, CU18, CU19 y CU21, que eran demasiado altas, y las de las fases de Inicio y Transición. Conservamos el plan original como histórico.
+
+El cambio nos permitió llegar a los 24 casos de uso, pero no evitó los retrasos. El Bloque 1 se cerró más tarde de lo previsto y los siguientes se fueron comprimiendo, hasta hacer el Bloque 4 en los dos últimos días.
+
+**Qué hemos aprendido:** hay que comparar las estimaciones con el calendario al hacer el plan, y no cuando toca empezar a programar.
+
+### El versionado y Maven
+
+El 7 de diciembre publicamos la primera release como 1.0.0, con los módulos en 1.4.0. La profesora nos indicó que la 1.0.0 debía ser la entrega final, así que el 8 de diciembre lo corregimos:
+
+- En `main`, mediante un hotfix, el proyecto pasó a 0.1.0 y los módulos a 0.5.0.
+- En `develop`, los módulos pasaron a 0.7.0, porque ya incluía CU01 y CU02.
+- La etiqueta y la release `v1.0.0` se sustituyeron por `v0.1.0`.
+- Actualizamos la guía de versionado (DEC-098) y la plantilla de pull request.
+
+La confusión venía de no distinguir dos números:
+
+- **El pom padre** representa el producto y sube 0.1.0 en cada release.
+- **Los módulos** `comun`, `servidor` y `cliente` suben 0.1.0 en cada iteración que los modifica.
+
+Con esta regla, las releases 0.2.0 y 0.3.0 salieron con los módulos en 0.12.0 y 0.18.0, es decir, una subida por cada caso de uso terminado.
+
+**Qué hemos aprendido:** el esquema de versiones se acuerda y se confirma antes de la primera release. Corregirlo después afecta a los `pom.xml`, las ramas, las etiquetas y la documentación.
+
+### Otros aspectos de GitHub
+
+- **Dependencias entre casos de uso.** CU08 tuvo que esperar a CU14, y varios casos de uso modificaban clases compartidas. Por eso acordamos no integrar un bloque hasta cerrar el anterior.
+- **Fusiones.** El último día, el cliente dejó de abrir ventanas al arrancar por unas líneas duplicadas, seguramente en una fusión. El CI no lo detectó porque la capa de presentación no tiene pruebas automáticas.
+- **Diagramas de análisis.** Primero decidimos no hacerlos para cada caso de uso, pero el 1 de diciembre rectificamos y hubo que añadirlos.
+
+---
+
+## AUTOEVALUACIÓN DEL GRUPO
+
+**Nota que creemos que vamos a sacar: 7**
+
+### Por qué creemos que la merecemos
+
+- Hemos implementado los 24 casos de uso, con cliente JavaFX, servidor por sockets y base de datos MySQL.
+- Cada caso de uso tiene su especificación, sus diagramas y sus pruebas cruzadas, hechas por un compañero distinto del autor.
+- La release 0.3.0 se publicó con 3162 pruebas automáticas sin fallos y la cobertura de ramas mínima del 75 % verificada con JaCoCo.
+- Hemos trabajado con issues, ramas, pull requests e integración continua, y hemos dejado registradas más de 160 decisiones en `DECISIONS.md`.
+
+### Por qué no nos ponemos más
+
+- El trabajo se concentró en las dos últimas semanas y el Bloque 4 se hizo en dos días, con poco margen para revisarlo.
+- No cumplimos las fechas previstas, ni siquiera después de rehacer la planificación.
+- Parte de la documentación y del registro de horas se completó al final, y no siempre usamos el mismo criterio para separar las horas de implementación y las de pruebas.
+- La interfaz gráfica solo se comprueba a mano, y por eso se nos escapó algún error hasta el último día.
+
+### Traza de un requisito: RF12, Gestionar pacientes
+
+Elegimos este requisito porque fue la primera iteración y es la base de los demás.
+
+| Paso | Evidencia |
+|---|---|
+| Requisito | **RF12:** «El sistema permitirá al personal administrativo registrar, modificar y dar de baja pacientes». |
+| Caso de uso | **CU12 · Gestionar pacientes**, prioridad alta, iteración 1. Responsable: Héctor Espinosa Navarro. |
+| Issues | [#26](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/issues/26) (caso de uso), [#27](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/issues/27) (servidor), [#28](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/issues/28) (cliente) y [#73](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/issues/73) (pruebas) |
+| Especificación | PR [#30](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/30), con flujos, reglas de negocio y nueve criterios de aceptación |
+| Análisis y diseño | Diagramas en la PR [#95](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/95) y decisiones DEC-055 a DEC-061 y DEC-091 a DEC-093 |
+| Implementación | Cliente en la PR [#50](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/50) y servidor en la PR [#75](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/75) |
+| Pruebas del autor | PR [#74](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/74) y [#75](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/75), según el plan de pruebas de CU12 |
+| Pruebas cruzadas | PR [#84](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/pull/84), de Álvaro Braojos Martín: 67 casos, todos superados y sin defectos |
+| Release | [v0.1.0](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/releases/tag/v0.1.0), línea base de la arquitectura |
+
+Con un ejemplo concreto, el criterio CA-03 exige rechazar un paciente con un DNI incorrecto. Esa regla se programó en `ValidadorPaciente`, la comprueba el caso de prueba `CP-CU12-15` y está incluida en la release 0.1.0.
+
+La traza también enseña el retraso: la iteración estaba prevista del 24 al 26 de noviembre, las pruebas cruzadas terminaron el 2 de diciembre y los diagramas se integraron el 6 de diciembre.
+
 ## HÉCTOR ESPINOSA NAVARRO
 
 ### Autoevaluación personal
