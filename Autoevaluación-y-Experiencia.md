@@ -192,7 +192,44 @@ Si empezara de nuevo, repartiría mejor la carga desde el principio, aclararía 
 ## Consejos para los alumnos del año que viene
 
 - **Empezad pronto y bien.** Dedicad todo vuestro tiempo inicial a aclarar todos los conceptos con el profesor y dedicad muchas horas más al inicio del proyecto, esto ayuda a entender por completo como hacer cada fase del proyecto y si lográis hacer de forma correcta la primera iteración, aunque echéis más horas de las planificadas, el resto de iteraciones serán mucho más cortas. 
+
 ## PABLO PARDO SÁNCHEZ
+
+### Autoevaluación personal
+**Nota individual que creo que merezco: 7**
+
+He sido el responsable de cuatro casos de uso completos, uno por cada bloque: **CU06** (*Solicitar prueba diagnóstica*), **CU14** (*Administrar agendas*), **CU05** (*Consultar pruebas de seguimiento*) y **CU19** (*Auditar actividades*). En todos he trabajado desde la especificación y los diagramas hasta la implementación en servidor y cliente y sus pruebas unitarias, con apoyo de agentes de IA tal como planteaba el enunciado.
+
+También me he encargado de:
+- Las pruebas cruzadas de **CU10** (*Registrar realización de prueba*, issue #90), **CU16** (*Generar informes operativos*, issue #229) y **CU24** (*Crear copia de seguridad*, issue #301), verificando casos de equivalencia, valores límite y cobertura de ramas con JaCoCo.
+
+Creo que he cumplido con mi parte del trabajo y por eso me pongo un 7, en línea con la nota del grupo. No me pongo más nota por aspectos de organización y seguimiento que podría haber llevado mejor:
+- **Gestión del tiempo:** gran parte del desarrollo, las pruebas y las correcciones se concentraron en las últimas semanas de diciembre, dejando menos margen para revisar con calma.
+- **Control de issues y trazabilidad al día:** en ocasiones me confundí con el momento de abrir o cerrar sub-issues, o dejé para más adelante el registro de horas reales y la subida de los *prompts* tras utilizarlos.
+
+### Qué he aprendido y en qué he mejorado
+Donde más he mejorado, con diferencia, es en el manejo de **Git y GitHub** dentro de un equipo: al principio me costaba bastante entender el flujo de trabajo colaborativo y ahora me manejo con comodidad:
+- **Ramas y pull requests:** trabajar con ramas separadas por disciplina y módulo (`feature/`, `docs/`, `pruebas`), integrar cambios en `develop` mediante *pull requests* con la plantilla del repositorio y resolver conflictos cuando coincidían modificaciones en archivos compartidos.
+- **Issues y versionado:** estructurar cada caso de uso en una *issue* padre con sus sub-issues de servidor y cliente, vincularlas mediante `Closes` y `Refs` y adaptar las versiones de los módulos tras la corrección del esquema de versionado.
+- **Pruebas y entornos:** comprobar en la práctica cómo pruebas dependientes del sistema operativo (como permisos POSIX en `CU24`) se omiten en Windows mediante `Assumptions` y se validan en el entorno Linux de integración continua (GitHub Actions).
+
+Si empezara de nuevo, repartiría mejor la carga desde el principio del cuatrimestre para avanzar poco a poco, y apuntaría las horas y subiría los *prompts* justo al terminar cada tarea.
+
+### Evaluación de la asignatura
+#### Lo que más me ha gustado
+Que el proyecto se plantee como un caso real en equipo, obligándonos a coordinarnos entre seis personas, trabajar con *issues*, ramas, revisiones cruzadas mediante *pull requests* e integración continua para ver cómo funciona un entorno de desarrollo real.
+
+#### Lo que menos me ha gustado
+Que al inicio del proyecto no se terminaba de explicar con claridad cómo empezar ni cómo organizar exactamente el flujo de trabajo completo, lo que hizo que perdiéramos tiempo al principio hasta encajar todas las piezas.
+
+#### Lo que cambiaría
+Mejorar la explicación inicial del proyecto incluyendo una guía o un ejemplo completo de referencia de cómo se desarrolla un caso de uso de principio a fin (documentación, diagramas, código, pruebas, *issues* y versionado), para tener una base clara desde el primer día.
+
+### Consejos para los alumnos del año que viene
+1. **Preguntad todas las dudas desde el principio:** preguntar es gratis y tanto la profesora como los compañeros ayudan mucho; no os quedéis bloqueados sin saber cómo enfocar una entrega.
+2. **No dejéis el trabajo para el final:** empezad pronto, repartid bien las tareas desde el primer día e id avanzando poco a poco.
+3. **Poneos fechas límite realistas y cumplidlas:** marcar hitos intermedios propios evita que se acumulen implementaciones, pruebas y correcciones en los últimos días.
+
 ## CARLA DACUÑA FERNÁNDEZ
 Autoevaluación personal
 Nota individual que creo que merezco: 8
