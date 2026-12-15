@@ -620,3 +620,28 @@ El diagrama agrupa las clases por módulo (`comun`, `servidor` y `cliente`). El 
 [Documento de diseño](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diseno/CU24/CU24_Diseno.md)
 
 ---
+## CU18 · Gestionar roles y permisos
+
+**Responsable:** Óscar Carrasco Ramírez · **Iteración:** 20 · **Issue:** #239 · **PR de los diagramas:** #263
+
+### Diagrama de clases de diseño
+
+![Clases de diseño CU18](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_clases_CU18.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_clases_CU18.puml)
+
+### Diagrama de secuencia de diseño
+
+**Consulta y gestión de usuarios y roles, actualización atómica de permisos y control transversal RBAC**
+
+![Secuencia de diseño CU18](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_secuencia_CU18.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_secuencia_CU18.puml)
+
+### Mockup de interfaz
+
+![Mockup CU18](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_mockup_CU18.png?raw=true)
+
+[Código PlantUML](https://github.com/HectorEsp78/ISO26-ISO2-3B2.04/blob/develop/docs/diagramas/CU18/diseno_mockup_CU18.puml)
+
+---
