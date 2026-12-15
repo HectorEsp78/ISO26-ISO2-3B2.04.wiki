@@ -1551,3 +1551,220 @@ Las 2 ramas que faltan en `ConfiguracionService` son las de un tipo que se borra
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
 
 </details>
+<details>
+<summary><strong>Informe de pruebas — CU23: Autenticarse</strong> </summary>
+
+# Informe de pruebas — CU23: Autenticarse
+
+- **Caso de uso:** CU23 — Autenticarse (`RF23`, It23, Bloque 4)
+- **Módulos probados:** `comun`, `servidor`, `cliente` *(capa `cliente.presentacion` excluida por `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-15
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación y diseño: `docs/diseno/CU23/CU23_Diseno.md` y diagramas en `docs/diagramas/CU23/`
+- Decisiones aplicables: `DEC-160`, `DEC-161`, `DEC-162`, `DEC-163`, `DEC-033`, `DEC-052`, `DEC-060`, `DEC-096`
+- Clases bajo prueba:
+  - `comun`: `ValidadorAcceso`, `DatosAcceso`, `ProtocoloAcceso`
+  - `servidor`: `HasheadorContrasenas`, `SesionService`, `AutenticacionService`, `CredencialDAO`, `OperacionesAcceso` (con `ManejadorPeticiones.exigirSesion`)
+  - `cliente`: `GestorAccesoCliente`, `MensajesAcceso`, `SesionCliente`, `ServicioAccesoEnMemoria`, `ServicioAccesoSocket`, `FabricaServicioAcceso`
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### Operación: `ValidadorAcceso.validar(DatosAcceso)` (`comun`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `datos` | `CEV-1`: `DatosAcceso` no nulo | — | `CEI-1`: `null` | — |
+| `identificador` | `CEV-2`: texto no vacío de 1..20 caracteres (`"admin1"`) | `AVL-V1`: longitud 1 (`"a"`)<br>`AVL-V2`: longitud 20 (`"a"*20`) | `CEI-2`: `null`<br>`CEI-3`: vacío `""` o solo espacios `"   "` | `AVL-I1`: longitud 21 (`"a"*21`) |
+| `contrasena` | `CEV-3`: texto no vacío de 1..128 caracteres (`"Radio2026!"`), incluidos espacios sin recortar (`" "`) | `AVL-V3`: longitud 1 (`"x"`)<br>`AVL-V4`: longitud 128 (`"x"*128`) | `CEI-4`: `null`<br>`CEI-5`: vacía `""` | `AVL-I2`: longitud 129 (`"x"*129`) |
+
+#### Operación: `ProtocoloAcceso` (`comun`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `datos` / `token` / `peticion` | `CEV-4`: credenciales y petición con `;` y `\` escapados | — | — | — |
+| `campos` en `sesionDesdeCampos` | `CEV-5`: 3 campos válidos `[token, idUsuario, rol]` para los 4 roles | — | `CEI-6`: rol desconocido (`"SUPERADMIN"`) | `AVL-I3`: 2 campos (3-1)<br>`AVL-I4`: 4 campos (3+1) |
+
+#### Operación: `HasheadorContrasenas` y `SesionService` (`servidor`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `iteraciones` | `CEV-6`: entero ≥ 1 (`1000`) | `AVL-V5`: `1` | `CEI-7`: negativo (`-5`) | `AVL-I5`: `0` |
+| `contrasena` vs `hashGuardado` | `CEV-7`: misma contraseña y misma sal → `true` | — | `CEI-8`: otra contraseña u otra sal → `false` | — |
+| `token` en `SesionService` | `CEV-8`: token creado y no cerrado | — | `CEI-9`: `null`, `""`, inexistente o ya cerrado → `SESION_NO_VALIDA` | — |
+
+#### Operación: `AutenticacionService.iniciarSesion` y `CredencialDAO` (`servidor`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Existencia de cuenta | `CEV-9`: usuario existente en `usuario` + `credencial` | — | `CEI-10`: usuario inexistente → `CREDENCIALES_INCORRECTAS` | — |
+| Bloqueo (`bloqueadoHasta` vs `ahora`) | `CEV-10`: `null`<br>`CEV-11`: `bloqueadoHasta <= ahora` | `AVL-V6`: `bloqueadoHasta == ahora` | `CEI-11`: `bloqueadoHasta > ahora` → `CUENTA_BLOQUEADA` | `AVL-I6`: `ahora + 1s` → `"1"` minuto |
+| Contraseña | `CEV-12`: coincide con hash | — | `CEI-12`: no coincide → `CREDENCIALES_INCORRECTAS` | `AVL-I7`: 4.º fallo (sin bloqueo)<br>`AVL-I8`: 5.º fallo → bloqueo 15 min |
+| Estado (`activo`) | `CEV-13`: `true` | — | `CEI-13`: `false` con contraseña correcta → `CUENTA_DESACTIVADA` | — |
+| Intentos previos | `CEV-14`: 0 fallos<br>`CEV-15`: > 0 fallos o bloqueo expirado (reinicia a 0) | — | — | — |
+
+#### Operación: `OperacionesAcceso` y `ManejadorPeticiones.exigirSesion` (`servidor`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Pública (`PING`, `INICIAR_SESION`, `CERRAR_SESION`) | `CEV-16`: aceptada sin sobre `SESION` | — | `CEI-14`: número de argumentos incorrecto → `PETICION_NO_VALIDA` | — |
+| Protegida (`OP_DEMO`) | `CEV-17`: envuelta en `SESION;tokenValido;OP_DEMO;...` | — | `CEI-15`: sin sobre<br>`CEI-16`: token inválido/cerrado<br>`CEI-17`: sobre truncado | — |
+
+#### Operación: `GestorAccesoCliente`, `MensajesAcceso`, `SesionCliente`, `ServicioAcceso*` y `FabricaServicioAcceso` (`cliente`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Login y cierre cliente | `CEV-18`: login válido (recorta ID, conserva contraseña)<br>`CEV-19`: cierre con sesión<br>`CEV-20`: cierre sin sesión | — | `CEI-18`: error local<br>`CEI-19`: errores de negocio/red<br>`CEI-20`: fallo de red al cerrar (limpia sesión igual) | — |
+| `FabricaServicioAcceso` | `CEV-21`: modo `memoria` y `socket` | `AVL-V7`: puerto `1` y `65535` | `CEI-21`: modo desconocido, puerto no numérico | `AVL-I9`: puerto `0` y `65536` |
+| `ServicioAccesoSocket` | `CEV-22`: respuestas `OK` | — | `CEI-22`: `SIN_CONEXION`, `RESPUESTA_NO_VALIDA`, `ERROR;...` | — |
+
+### 1.3 Reglas de negocio y flujos alternativos / excepción cubiertos
+- **RN-01:** validación común de identificador (1–20) y contraseña (1–128 sin recortar); `DatosAcceso.toString()` oculta la contraseña.
+- **RN-02:** usuario inexistente y contraseña incorrecta devuelven `CREDENCIALES_INCORRECTAS` sin revelar cuál falla.
+- **RN-03:** bloqueo de 15 minutos tras 5 fallos consecutivos; comprobación previa al hash; reinicio de contador tras expirar el bloqueo.
+- **RN-04:** `CUENTA_DESACTIVADA` solo se revela cuando la contraseña es correcta.
+- **RN-05:** un login correcto tras fallos previos o bloqueo expirado reinicia `intentos_fallidos = 0` y `bloqueado_hasta = NULL`.
+- **RN-06:** sobre `SESION;token;...` obligatorio en operaciones protegidas; `CERRAR_SESION` idempotente y limpieza local garantizada en cliente.
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio combinándolos con valores válidos nominales en el resto de parámetros.
+
+### 2.1 Casos de prueba válidos (Each Use)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU23-01` | `ValidadorAcceso.validar` + `DatosAcceso` | Sin estado previo | `("admin1", "Radio2026!")` | `CEV-1`, `CEV-2`, `CEV-3` | Lista vacía; `toString()` oculta la contraseña |
+| `CP-CU23-02` | `ValidadorAcceso.validar` | Sin estado previo | `("a", " ")` | `AVL-V1`, `AVL-V3`, `CEV-3` | Lista vacía |
+| `CP-CU23-03` | `ValidadorAcceso.validar` | Sin estado previo | `("a"*20, "x"*128)` | `AVL-V2`, `AVL-V4` | Lista vacía |
+| `CP-CU23-04` | `ProtocoloAcceso` | Sin estado previo | `DatosAcceso("u;1", "p\\;1")`, `Sesion` por cada `Rol` | `CEV-4`, `CEV-5` | Ida y vuelta exacta de petición, sobre y sesión |
+| `CP-CU23-05` | `HasheadorContrasenas` | `iteraciones = 1` y `1000` | `nuevaSal()`, `hash("Radio2026!", sal)`, Base64 | `CEV-6`, `AVL-V5`, `CEV-7` | Sal 16 B, hash determinista 32 B, `coincide == true` |
+| `CP-CU23-06` | `SesionService` | Sin sesiones previas | `crear` → `verificar` → `cerrar` (×2 + `null`) | `CEV-8`, `RN-06` | Tokens únicos, sesión verificada, cierre idempotente |
+| `CP-CU23-07` | `AutenticacionService.iniciarSesion` | Cuenta activa, 0 fallos | `("medico1", "Radio2026!")` | `CEV-9`, `CEV-10`, `CEV-12`, `CEV-13`, `CEV-14` | Devuelve `Sesion`; 0 llamadas a `reiniciarIntentos` |
+| `CP-CU23-08` | `AutenticacionService.iniciarSesion` | Cuenta activa, 3 fallos | `("medico1", "Radio2026!")` | `CEV-15`, `RN-05` | Devuelve `Sesion` y reinicia intentos |
+| `CP-CU23-09` | `AutenticacionService.iniciarSesion` | `bloqueadoHasta == ahora` | `("medico1", "Radio2026!")` | `CEV-11`, `AVL-V6`, `CEV-15`, `RN-03`, `RN-05` | Permite entrar y reinicia intentos |
+| `CP-CU23-10` | `CredencialDAO` (H2) | Esquema `01_esquema.sql` + usuarios | `buscar`, `registrarFallo`, `reiniciarIntentos` | `CEV-9` | Persiste y recupera intentos y bloqueo |
+| `CP-CU23-11` | `OperacionesAcceso` + `ManejadorPeticiones` | `exigirSesion` activo | `PING`, `INICIAR_SESION`, `SESION;tok;OP_DEMO`, `CERRAR_SESION` | `CEV-16`, `CEV-17`, `RN-06` | Todas las respuestas `OK`; tras cierre responde `SESION_NO_VALIDA` |
+| `CP-CU23-12` | `GestorAccesoCliente` + `SesionCliente` | Sin sesión previa | `iniciarSesion("  admin1  ", " Radio2026! ")` → `cerrarSesion()` | `CEV-18`, `CEV-19`, `RN-01` | Recorta ID, conserva contraseña, envuelve peticiones y limpia al cerrar |
+| `CP-CU23-13` | `GestorAccesoCliente.cerrarSesion` | Sin sesión abierta | `cerrarSesion()` | `CEV-20` | `correcto(SESION_CERRADA)` sin llamar al servicio |
+| `CP-CU23-14` | `FabricaServicioAcceso` | Propiedades válidas | `memoria`; `socket` puertos `1` y `65535` | `CEV-21`, `AVL-V7` | Instancia correcta con host y puerto esperados |
+| `CP-CU23-15` | `ServicioAccesoSocket` | `ServerSocket(0)` respondiendo `OK` | `iniciarSesion` y `cerrarSesion` | `CEV-22` | Devuelve `Sesion` correcta y cierra sin error |
+| `CP-CU23-16` | `ServicioAccesoEnMemoria` | `conDatosDeEjemplo()` | `admin1`, `recepcion1`, `medico1` | `CEV-18`, `RN-01` | Sesiones con roles `ADMINISTRADOR`, `ADMINISTRATIVO`, `MEDICO` |
+
+### 2.2 Casos de prueba inválidos y de excepción (aislados)
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clase / Límite / RN probado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU23-17` | `ValidadorAcceso.validar` | Sin estado previo | `null` | `CEI-1` | 2 errores `CAMPO_OBLIGATORIO` (`identificador`, `contrasena`) |
+| `CP-CU23-18` | `ValidadorAcceso.validar` | Sin estado previo | `null`, `""`, `"   "` en `identificador` | `CEI-2`, `CEI-3` | 1 error `CAMPO_OBLIGATORIO` en `identificador` |
+| `CP-CU23-19` | `ValidadorAcceso.validar` | Sin estado previo | `("a"*21, "Radio2026!")` | `AVL-I1` | 1 error `CAMPO_NO_VALIDO` en `identificador` |
+| `CP-CU23-20` | `ValidadorAcceso.validar` | Sin estado previo | `null`, `""` en `contrasena` | `CEI-4`, `CEI-5` | 1 error `CAMPO_OBLIGATORIO` en `contrasena` |
+| `CP-CU23-21` | `ValidadorAcceso.validar` | Sin estado previo | `("admin1", "x"*129)` | `AVL-I2` | 1 error `CAMPO_NO_VALIDO` en `contrasena` |
+| `CP-CU23-22` | `ProtocoloAcceso.sesionDesdeCampos` | Sin estado previo | 2 campos, 4 campos, rol `"SUPERADMIN"` | `CEI-6`, `AVL-I3`, `AVL-I4` | `IllegalArgumentException` |
+| `CP-CU23-23` | `HasheadorContrasenas` | Sin estado previo | `iteraciones = 0, -5`; otra contraseña / sal | `CEI-7`, `AVL-I5`, `CEI-8` | `IllegalArgumentException`; `coincide == false` |
+| `CP-CU23-24` | `SesionService.verificar` | Sesión cerrada o inexistente | `null`, `""`, inexistente, cerrado | `CEI-9`, `RN-06` | `AutenticacionException(SESION_NO_VALIDA)` |
+| `CP-CU23-25` | `AutenticacionService.iniciarSesion` | Cuenta inexistente | `("desconocido", "Radio2026!")` | `CEI-10`, `RN-02` | `AutenticacionException(CREDENCIALES_INCORRECTAS)` |
+| `CP-CU23-26` | `AutenticacionService.iniciarSesion` | Activa, 3 fallos | `("medico1", "Mala123!")` | `CEI-12`, `AVL-I7`, `RN-02` | Registra fallo 4 (`bloqueadoHasta = null`), lanza `CREDENCIALES_INCORRECTAS` |
+| `CP-CU23-27` | `AutenticacionService.iniciarSesion` | Activa, 4 fallos | `("medico1", "Mala123!")` | `AVL-I8`, `RN-03` | Registra fallo 5 (`bloqueadoHasta = ahora + 15m`), lanza `CREDENCIALES_INCORRECTAS` |
+| `CP-CU23-28` | `AutenticacionService.iniciarSesion` | Bloqueada (`+1s` y `+14m10s`) | `("medico1", "Radio2026!")` | `CEI-11`, `AVL-I6`, `RN-03` | `CUENTA_BLOQUEADA` con detalle `"1"` y `"15"` |
+| `CP-CU23-29` | `AutenticacionService.iniciarSesion` | Bloqueo expirado (`-1s`, 5 fallos) | `("medico1", "Mala123!")` | `CEV-11`, `RN-03` | Reinicia contador en 1 intento (`bloqueadoHasta = null`) |
+| `CP-CU23-30` | `AutenticacionService.iniciarSesion` | Desactivada (`activo = false`) | Contraseña mala vs buena | `CEI-13`, `RN-04` | `CREDENCIALES_INCORRECTAS` vs `CUENTA_DESACTIVADA` |
+| `CP-CU23-31` | `OperacionesAcceso` + `ManejadorPeticiones` | `exigirSesion` activo | Sin sobre, token inválido, sobre truncado, 1 arg | `CEI-14`..`CEI-17` | `ERROR;SESION_NO_VALIDA` o `ERROR;PETICION_NO_VALIDA` |
+| `CP-CU23-32` | `GestorAccesoCliente` + `MensajesAcceso` | Fallo local y errores de servicio | Vacío, credenciales, bloqueada (`1`, `15`, `null`), desactivada, sesión, red | `CEI-18`, `CEI-19` | Mensajes acordes a `RN-02` y `sinConexion == true` en fallo de red |
+| `CP-CU23-33` | `GestorAccesoCliente.cerrarSesion` | Sesión abierta + fallo de red | `cerrarSesion()` | `CEI-20`, `RN-06` | Limpia `SesionCliente` y devuelve `correcto` |
+| `CP-CU23-34` | `FabricaServicioAcceso` | Propiedades inválidas | `ftp`, `abc`, `0`, `65536` | `CEI-21`, `AVL-I9` | `IllegalArgumentException` |
+| `CP-CU23-35` | `ServicioAccesoSocket` | Puerto cerrado, `"BASURA"`, `ERROR;CUENTA_BLOQUEADA;5` | `iniciarSesion` | `CEI-22` | `SIN_CONEXION`, `RESPUESTA_NO_VALIDA`, `CUENTA_BLOQUEADA` (`"5"`) |
+| `CP-CU23-36` | `ServicioAccesoEnMemoria` | `Clock.fixed` | 5 fallos → 6.º intento; `baja1` | `RN-03`, `RN-04` | `CUENTA_BLOQUEADA` (`"15"`) y `CUENTA_DESACTIVADA` |
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU23-01..03`, `17..21` | `comun` | `ValidadorAccesoPruebasCU23Test` | `credencialesNominalesValidas`, `limitesMinimosValidos`, `limitesMaximosValidos`, `datosNuloDevuelveDosErrores`, `identificadorObligatorio`, `identificadorExcedeMaximo`, `contrasenaObligatoria`, `contrasenaExcedeMaximo` | [`ValidadorAccesoPruebasCU23Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorAccesoPruebasCU23Test.java) |
+| `CP-CU23-04`, `22` | `comun` | `ProtocoloAccesoPruebasCU23Test` | `idaYVueltaProtocoloAcceso`, `sesionDesdeCamposInvalido` | [`ProtocoloAccesoPruebasCU23Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloAccesoPruebasCU23Test.java) |
+| `CP-CU23-05..06`, `23..24` | `servidor` | `HasheadorYSesionPruebasCU23Test` | `hasheadorValido`, `sesionServiceCicloValido`, `hasheadorIteracionesInvalidas`, `hasheadorNoCoincide`, `sesionServiceTokensInvalidos` | [`HasheadorYSesionPruebasCU23Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/autenticacion/HasheadorYSesionPruebasCU23Test.java) |
+| `CP-CU23-07..09`, `25..30` | `servidor` | `AutenticacionServicePruebasCU23Test` | `loginValidoSinFallosPrevios`, `loginValidoConFallosPreviosReinicia`, `bloqueoExpiradoEnLimiteExacto`, `usuarioInexistente`, `cuartoFalloNoBloquea`, `quintoFalloBloqueaQuinceMinutos`, `cuentaBloqueadaRedondeoMinutos`, `falloTrasBloqueoExpiradoReiniciaContadorEnUno`, `cuentaDesactivadaSoloConContrasenaCorrecta` | [`AutenticacionServicePruebasCU23Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/autenticacion/AutenticacionServicePruebasCU23Test.java) |
+| `CP-CU23-10` | `servidor` | `CredencialDAOPruebasCU23Test` | `cicloCompletoPersistenciaCredencialDAO` | [`CredencialDAOPruebasCU23Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/autenticacion/CredencialDAOPruebasCU23Test.java) |
+| `CP-CU23-11`, `31` | `servidor` | `OperacionesAccesoPruebasCU23Test` | `flujoValidoOperacionesAccesoYManejador`, `casosInvalidosOperacionesAccesoYManejador` | [`OperacionesAccesoPruebasCU23Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesAccesoPruebasCU23Test.java) |
+| `CP-CU23-12..13`, `32..33` | `cliente` | `GestorAccesoClientePruebasCU23Test` | `loginYCierreCorrectos`, `cerrarSinSesionNoLlamaAlServidor`, `erroresLocalesYDeServicio`, `cerrarSesionLimpiaLocalmenteAunqueFalleRed` | [`GestorAccesoClientePruebasCU23Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorAccesoClientePruebasCU23Test.java) |
+| `CP-CU23-16`, `36` | `cliente` | `ServicioAccesoEnMemoriaPruebasCU23Test` | `autenticaCuentasDeEjemplo`, `bloqueoTrasCincoFallosYCuentaDesactivada` | [`ServicioAccesoEnMemoriaPruebasCU23Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioAccesoEnMemoriaPruebasCU23Test.java) |
+| `CP-CU23-14..15`, `34..35` | `cliente` | `ServicioAccesoSocketYFabricaPruebasCU23Test` | `fabricaModosYPuertosValidos`, `fabricaPropiedadesInvalidas`, `socketIniciarYCerrarOk`, `socketErroresRedYProtocolo` | [`ServicioAccesoSocketYFabricaPruebasCU23Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioAccesoSocketYFabricaPruebasCU23Test.java) |
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles / Stubs propios:** `DaoStub` (`ICredencialDAO`), `IAutenticacionService` lambda stub, `ServicioAccesoStub` (`ServicioAcceso`) y servidor TCP efímero con `ServerSocket(0)` (Java puro, sin Mockito).
+- **Fixtures y determinismo:** `Clock.fixed(Instant.parse("2026-12-15T10:00:00Z"), ZoneOffset.UTC)`, `HasheadorContrasenas(10)` y base de datos H2 en memoria (`BaseDatosAcceso.nueva()`).
+- **Exclusiones:** Capa `es.uclm.esi.iso2.cliente.presentacion` excluida del cálculo de cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire — pruebas cruzadas CU23)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorAccesoPruebasCU23Test` | 11 | 11 | 0 | 0 | 0 | 0.045 |
+| `comun` | `ProtocoloAccesoPruebasCU23Test` | 4 | 4 | 0 | 0 | 0 | 0.026 |
+| `servidor` | `AutenticacionServicePruebasCU23Test` | 9 | 9 | 0 | 0 | 0 | 0.098 |
+| `servidor` | `CredencialDAOPruebasCU23Test` | 1 | 1 | 0 | 0 | 0 | 0.024 |
+| `servidor` | `HasheadorYSesionPruebasCU23Test` | 9 | 9 | 0 | 0 | 0 | 0.184 |
+| `servidor` | `OperacionesAccesoPruebasCU23Test` | 2 | 2 | 0 | 0 | 0 | 0.010 |
+| `cliente` | `GestorAccesoClientePruebasCU23Test` | 4 | 4 | 0 | 0 | 0 | 0.039 |
+| `cliente` | `ServicioAccesoEnMemoriaPruebasCU23Test` | 2 | 2 | 0 | 0 | 0 | 0.005 |
+| `cliente` | `ServicioAccesoSocketYFabricaPruebasCU23Test` | 7 | 7 | 0 | 0 | 0 | 0.035 |
+| **Total** | — | **49** | **49** | **0** | **0** | **0** | **0.466** |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `comun.dominio.ValidadorAcceso` | `16 / 16` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.protocolo.ProtocoloAcceso` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.dominio.DatosAcceso` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.dominio.Sesion` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`1125 / 1271`** | **`88.5 %`** | **`93.4 %`** | **`93.3 %`** | ✅ |
+| `servidor` | `servidor.autenticacion.AutenticacionService` | `21 / 22` | `95.5 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.autenticacion.AutenticacionException` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.autenticacion.HasheadorContrasenas` | `2 / 2` | `100.0 %` | `89.5 %` | `90.5 %` | ✅ |
+| `servidor` | `servidor.autenticacion.SesionService` | `8 / 8` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.autenticacion.CredencialDAO` | `9 / 12` | `75.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.red.OperacionesAcceso` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1617 / 1874`** | **`86.3 %`** | **`91.9 %`** | **`92.4 %`** | ✅ |
+| `cliente` | `cliente.logica.GestorAccesoCliente` | `13 / 14` | `92.9 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.logica.MensajesAcceso` | `31 / 31` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.logica.ResultadoAcceso` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.SesionCliente` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ServicioAccesoEnMemoria` | `16 / 16` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ServicioAccesoSocket` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.FabricaServicioAcceso` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ExcepcionServicioAcceso` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`2931 / 3064`** | **`95.7 %`** | **`98.8 %`** | **`98.7 %`** | ✅ |
+
+### 4.4 Defectos / No conformidades detectadas
+- Ninguno detectado — los 36 casos de prueba aprobados (`49` ejecuciones JUnit 6) pasaron en verde en los tres módulos.
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html` *(XML en `<modulo>/target/surefire-reports/`)*
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+</details>
