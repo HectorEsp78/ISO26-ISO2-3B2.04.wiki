@@ -2533,4 +2533,49 @@ Ejecutados con el servidor real, MySQL y la pantalla «Roles y permisos (CU18)»
 | `PM-CU18-05` | ✅ OK | — |
 | `PM-CU18-06` | ✅ OK | — |
 
+### Reejecución tras las correcciones (15/12/2026)
+
+Los defectos DEF-CU18-01 a 05 se corrigen en la rama `bugfix/CU18-defectos` (un commit por defecto, PR a `develop` pendiente de fusionar). Se quitan los `@Disabled` de los 8 tests que los documentaban (CP-CU18-05, 48, 49, 63, 82, 88, 92 y 93) y se añaden 7 casos nuevos (CP-CU18-98 a 104): validación del nombre completo, fecha de alta asignada por el servidor, fecha conservada al modificar, búsqueda por nombre y formato de la fecha.
+
+Resultados de `mvn clean verify` (comun, servidor y cliente: BUILD SUCCESS):
+
+| Clase | Tests | Fallos | Errores | Saltados | Tiempo (s) |
+|---|---|---|---|---|---|
+| ValidadorRolesPermisosPruebasCU18Test | 15 | 0 | 0 | 0 | 0,011 |
+| ProtocoloRolesPermisosPruebasCU18Test | 5 | 0 | 0 | 0 | 0,010 |
+| ControlAccesoPruebasCU18Test | 11 | 0 | 0 | 0 | 2,209 |
+| OperacionesRolesPermisosPruebasCU18Test | 5 | 0 | 0 | 0 | 0,009 |
+| MapaPermisosOperacionesPruebasCU18Test | 5 | 0 | 0 | 0 | 0,007 |
+| RolesPermisosDAOPruebasCU18Test | 9 | 0 | 0 | 0 | 0,055 |
+| RolesPermisosServicePruebasCU18Test | 34 | 0 | 0 | 0 | 0,014 |
+| GestorRolesPermisosClientePruebasCU18Test | 6 | 0 | 0 | 0 | 0,011 |
+| MensajesRolesPermisosPruebasCU18Test | 5 | 0 | 0 | 0 | 0,003 |
+| FabricaServicioRolesPermisosPruebasCU18Test | 2 | 0 | 0 | 0 | 0,006 |
+| ServicioRolesPermisosEnMemoriaPruebasCU18Test | 8 | 0 | 0 | 0 | 0,011 |
+| ServicioRolesPermisosSocketPruebasCU18Test | 3 | 0 | 0 | 0 | 0,029 |
+| **Total** | **108** | **0** | **0** | **0** | **2,375** |
+
+Por módulo: comun 20 tests, servidor 64 y cliente 24.
+
+Cobertura de ramas por módulo (JaCoCo, mínimo 75 %):
+
+| Módulo | Ramas cubiertas | % |
+|---|---|---|
+| comun | 1202/1287 | 93,4 % |
+| servidor | 1711/1874 | 91,3 % |
+| cliente | 3056/3202 | 95,4 % |
+
+Cambios respecto a la ejecución anterior:
+- **CP-CU18-05 (DEF-02):** cambia de sentido. Ahora comprueba que un identificador de 21 caracteres da CAMPO_NO_VALIDO, porque el defecto se resuelve corrigiendo la especificación (CU18 v0.2: identificador de 3 a 20 caracteres, como `usuario.id` y el login de CU23), no el código.
+- **Pruebas manuales** con servidor real y MySQL migrada: la pantalla de roles muestra nombre y fecha de alta, busca por nombre, rechaza el alta sin nombre y conserva la fecha al modificar.
+
+Estado de los defectos:
+
+| Defecto | Issue | Estado |
+|---|---|---|
+| DEF-CU18-01 (nombre completo y fecha de alta) | #282 | Corregido en `bugfix/CU18-defectos`; pendiente de fusionar |
+| DEF-CU18-02 (longitud del identificador) | #283 | Corregido (especificación v0.2); pendiente de fusionar |
+| DEF-CU18-03 (operaciones de CU10 sin permiso) | #284 | Corregido; pendiente de fusionar |
+| DEF-CU18-04 (catálogo vacío) | #285 | Corregido; pendiente de fusionar |
+| DEF-CU18-05 (modo memoria distinto al servidor) | #286 | Corregido; pendiente de fusionar |
 </details>
