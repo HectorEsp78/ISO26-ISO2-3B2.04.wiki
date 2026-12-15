@@ -154,6 +154,46 @@ Trabajar en un proyecto parecido a uno real. Hemos tenido que organizarnos entre
 ## ÓSCAR CARRASCO RAMÍREZ
 ## PABLO PARDO SÁNCHEZ
 ## CARLA DACUÑA FERNÁNDEZ
+Autoevaluación personal
+Nota individual que creo que merezco: 8
+
+He sido la responsable de cuatro casos de uso: CU09 (Gestionar informes), CU02 (Enviar notificación), CU21 (Generar estadísticas globales) y CU23 (Autenticarse). En todos he trabajado desde la especificación y los diagramas hasta el servidor y el cliente, con apoyo de agentes de IA, como planteaba el enunciado.
+
+También me he encargado de:
+
+* Las pruebas cruzadas de CU01, CU15, CU07 y CU18. En CU15 y en CU18 se encontraron defectos. En CU18 fueron cinco, y después los corregí yo, con el acuerdo de Óscar, en una rama `bugfix` con un commit por defecto.
+* La revisión de la release 0.3.0.
+
+Creo que he cumplido con mi parte del trabajo y por eso me pongo un 8. No me pongo más nota por cómo repartí el tiempo:
+
+* Trabajo acumulado al final. Parte de la implementación, de las pruebas cruzadas y de las correcciones se concentró en diciembre, y coincidieron varias tareas a la vez, con menos margen para revisar con calma.
+
+Qué he aprendido y en qué he mejorado
+Donde más he mejorado es en Git y GitHub:
+
+* Ramas y pull requests. He trabajado con ramas separadas para la documentación, el servidor, el cliente, las pruebas y las correcciones, y he integrado los cambios en `develop` mediante pull requests con la plantilla del repositorio.
+* Trazabilidad. He relacionado issues, commits y pull requests con `Closes` y `Refs`, de forma que se puede seguir un requisito o un defecto hasta el cambio que lo resuelve.
+* Cambios que afectan a los demás. Al corregir CU18 modifiqué el esquema de la base de datos. Aprendí que una tabla ya creada no se actualiza sola con el script, y que hay que avisar al equipo de cómo migrarla para no bloquear su trabajo.
+
+Si empezara de nuevo, repartiría mejor el trabajo a lo largo del cuatrimestre y no dejaría para el final las pruebas y las correcciones.
+
+Evaluación de la asignatura
+Lo que más me ha gustado
+Trabajar en un proyecto parecido a uno real, con issues, pull requests, revisiones cruzadas y releases.
+
+Lo que menos me ha gustado
+Que no se explicó del todo bien cómo debía desarrollarse el trabajo. Estuvimos bastante tiempo sin saber qué hacer, y eso retrasó en parte el avance. Además, era la primera vez que hacíamos un trabajo en grupo en el que dependíamos de lo que hacía el resto, y esas dependencias también frenaron el avance.
+
+Lo que cambiaría
+
+* Explicar desde el principio cómo se desarrolla el trabajo, con un ejemplo completo de un caso de uso (especificación, diagramas, código, pruebas y versionado).
+* Planificar las dependencias entre los casos de uso para que nadie se quede parado esperando a otro.
+
+Consejos para los alumnos del año que viene
+
+1. Empezad pronto. No dejéis la implementación, las pruebas y las correcciones para las últimas semanas.
+2. Preguntad las dudas cuanto antes. Si no sabéis cómo se hace una parte del trabajo, no esperéis a tenerla bloqueada.
+3. Avisad al grupo de lo que vais a necesitar de los demás y de lo que los demás necesitan de vosotros, para no frenar a nadie.
 ## ÁLVARO BRAOJOS MARTÍN
 ## ALBERTO CALVO DE MORA RIBALLO
 
