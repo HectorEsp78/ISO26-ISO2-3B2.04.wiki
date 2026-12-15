@@ -291,4 +291,3 @@ Menos casos de uso para profundizar más en cada uno, y un ejemplo completo desd
 Consejos para los alumnos del año que viene
 
 Empezad pronto y no dejéis las pruebas y las correcciones para las últimas semanas.
-Pedid a otro compañero que pruebe vuestro código cuanto antes: encuentra fallos que vosotros no veis.
