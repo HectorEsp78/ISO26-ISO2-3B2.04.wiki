@@ -1769,7 +1769,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 
 </details>
 
-<details><summary><strong>CU20 · Integrar sistemas hospitalarios</strong></summary>
+<details><summary><strong>Informe de pruebas: CU20 — Integrar sistemas hospitalarios</strong></summary>
 
 # Informe de pruebas — CU20: Integrar sistemas hospitalarios
 
