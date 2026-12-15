@@ -1,5 +1,7 @@
 # Parte Testing (trabajo teórico)
 
+**Enunciado del trabajo (PDF):** [repositorio P1](https://github.com/Carla110506/ISO2-2026-GrupoB04-Testing-P1/blob/develop/T2_ESP_2026-27v1.1.pdf) · [repositorio P2](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P2/blob/develop/T2_ESP_2026-27v1.1.pdf) · [repositorio P3](https://github.com/OscarCarrasco1/ISO2-2026-GrupoB04-Testing-P3/blob/develop/T2_ESP_2026-27v1.1.pdf)
+
 ## Parejas
 |  | Integrante 1 | Integrante 2 |
 |---|---|---|
