@@ -10,5 +10,6 @@
 | 6 | 24/11/2026 | Reorganización de la planificación y reparto de casos de uso | [Acta 06](Acta-6) |
 | 7 | 01/12/2026 | Seguimiento del bloque 1, documentación UML y reparto de pruebas | [Acta 07](Acta-7) |
 | 8 | 08/12/2026 | Revisión Técnica, Versionado y Pruebas Cruzadas | [Acta 08](Acta-8) |
+| 9 | 15/12/2026 | Reunión final | [Acta 09](Acta-9) |
 
 [← Volver al inicio](Home)
