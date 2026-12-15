@@ -152,6 +152,46 @@ Trabajar en un proyecto parecido a uno real. Hemos tenido que organizarnos entre
 1. **Empezad pronto.** Repartid los casos de uso cuanto antes y no dejéis la implementación para las últimas semanas. Las pruebas, las correcciones y la documentación también llevan tiempo.
 2. **Aclarad las dudas cuanto antes.** Preguntad a la profesora por el versionado y el formato de las entregas antes de publicar la primera release. Corregirlo después obliga a cambiar versiones, ramas y documentos.
 ## ÓSCAR CARRASCO RAMÍREZ
+# Autoevaluación personal
+
+**Nota individual que creo que merezco:** 7
+
+He sido responsable de cuatro casos de uso —**CU01** (Gestionar citas), **CU15** (Administrar listas de espera), **CU07** (Prescribir prueba de seguimiento) y **CU18** (Gestionar roles y permisos)—, cubriendo especificación, diagramas, servidor y cliente con apoyo de agentes de IA.
+
+Además, me he encargado de las pruebas cruzadas de **CU09**, **CU02**, **CU21** y **CU23**, de la gestión de la configuración y el versionado (Plan de Configuración, primera release y unificación final en `v1.0.0`), y de crear la skill `pruebas-cu` para estandarizar las pruebas del equipo.
+
+Creo que he cumplido con mi parte, aunque no me pongo más nota por tres motivos:
+
+- **Trabajo acumulado al final.** Gran parte de la implementación y las pruebas se concentró en diciembre, con menos margen para revisar.
+- **Error en la primera release.** Se publicó como `1.0.0` en vez de `0.1.0` y hubo que corregir versiones, etiquetas y documentación.
+- **Revisión del código generado con IA.** Con las prisas finales revisé menos algunos detalles y aparecieron defectos tardíos, como en CU18.
+
+## Qué he aprendido y en qué he mejorado
+
+- **Git, GitHub y gestión de la configuración.** Trabajo por ramas, pull requests, trazabilidad con issues y un uso real del versionado semántico tras corregir la primera release.
+- **Pruebas sistemáticas.** Diseño de pruebas cruzadas con *Each Use*, JUnit 6 y JaCoCo, y cómo estandarizar el proceso para todo el equipo con la skill `pruebas-cu`.
+- **Trabajo en equipo en un proyecto largo.** Coordinar casos de uso independientes e integrar cambios continuos sin romper el trabajo de los compañeros.
+
+Si empezara de nuevo, repartiría mejor la carga desde el principio, aclararía el versionado antes de la primera entrega y reservaría siempre tiempo para revisar a mano lo generado con IA.
+
+## Evaluación de la asignatura
+
+**Lo que más me ha gustado**
+
+- Trabajar en un proyecto parecido a uno real, en equipo de seis personas, con ramas, pull requests, pruebas cruzadas y releases.
+- Integrar agentes de IA en todo el proceso de desarrollo, incluidas skills reutilizables.
+
+**Lo que menos me ha gustado**
+
+- La falta de información para casi todas las fases del proyecto, en general, el aporte de información por parte de la teoría y las prácticas sin hablar con los profesores es insuficiente y debido a que estamos en tiempos donde el acceso a la IA es mucho más fácil y rápido que escribir o preguntar en persona a un profesor, esa falta de información hace que la primera fuente sea siempre la IA, llegando así a información incompleta y de vez en cuando errónea.
+
+**Lo que cambiaría**
+
+- Dar guías y ejemplos concretos desde el principio sobre el versionado del proyecto y de los módulos, la estrategia de ramas y el formato de las releases.
+
+## Consejos para los alumnos del año que viene
+
+- **Empezad pronto y bien.** Dedicad todo vuestro tiempo inicial a aclarar todos los conceptos con el profesor y dedicad muchas horas más al inicio del proyecto, esto ayuda a entender por completo como hacer cada fase del proyecto y si lográis hacer de forma correcta la primera iteración, aunque echéis más horas de las planificadas, el resto de iteraciones serán mucho más cortas. 
 ## PABLO PARDO SÁNCHEZ
 ## CARLA DACUÑA FERNÁNDEZ
 Autoevaluación personal
