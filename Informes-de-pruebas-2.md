@@ -2283,3 +2283,254 @@ Totales de cada módulo según `<modulo>/target/site/jacoco/jacoco.csv` tras `mv
 - **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
 
 </details>
+
+
+<details>
+<summary><strong>Informe de pruebas — CU18: Gestionar roles y permisos</strong></summary>
+
+# Informe de pruebas — CU18: Gestionar roles y permisos
+
+- **Caso de uso:** CU18 — Gestionar roles y permisos (`RF18`)
+- **Responsable de las pruebas:** Carla Dacuña (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Óscar Carrasco.
+- **Módulos probados:** `comun`, `servidor`, `cliente` *(capa `cliente.presentacion` excluida por `DEC-060`)*
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con cada clase inválida aislada)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-15
+- **Rama / PR / issue:** `feature/pruebas-CU18` · PR #287 · issue #281
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU18/CU18_Gestionar_roles_y_permisos.pdf` (RN-01 a RN-11, FA-01 a FA-10, CA-01 a CA-13)
+- Implementación probada: PR #276 (servidor) y PR #277 (cliente); issue padre #239
+- Decisiones aplicables: `DEC-033`, `DEC-052`, `DEC-060`, `DEC-093`, `DEC-096`
+- Clases bajo prueba:
+  - `comun`: `ValidadorRolesPermisos` (validación de alta y modificación), `ProtocoloRolesPermisos`
+  - `servidor`: `RolesPermisosService`, `RolesPermisosDAO` (con H2), `MapaPermisosOperaciones`, `OperacionesRolesPermisos`, control de acceso del `Servidor`
+  - `cliente`: `GestorRolesPermisosCliente`, `MensajesRolesPermisos`, `ServicioRolesPermisosEnMemoria`, `ServicioRolesPermisosSocket`, `FabricaServicioRolesPermisos`
+- Las pruebas de Óscar no se modifican. Las cruzadas van en clases nuevas `*PruebasCU18Test`.
+- Los comportamientos que la especificación pide y el código no cumple se han dejado escritos como pruebas que **fallan**, para registrarlos como defectos (no se han adaptado al código).
+
+### 1.2 Variables, clases de equivalencia y valores límite
+
+| Operación | Variable | Clases válidas (`CEV`) | Valores límite (`AVL`) | Clases inválidas (`CEI`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Alta / modificación (`ValidadorRolesPermisos`) | `idUsuario` | `CEV-1`: texto de 3 a 30 caracteres con letras, números, `.`, `-` o `_` (se recorta) | `AVL-V1`: 3 · `AVL-V2`: 20 · `AVL-V3`: 30 · `AVL-I1`: 2 · `AVL-I2`: 31 | `CEI-1`: nulo, vacío o en blanco · `CEI-2`: espacio interior o carácter no permitido |
+| Alta / modificación | `rol` | `CEV-3`: uno de los 4 roles | — | `CEI-3`: nulo |
+| Gestión de usuarios (`RolesPermisosService`) | Usuario y estado | `CEV-4`: alta nueva · cambio de rol · baja lógica · reactivar | — | `CEI-4`: duplicado (también con otras mayúsculas) · `CEI-5`: inexistente · `CEI-6`: último administrador activo (RN-06) |
+| Matriz de permisos | Lista de códigos | `CEV-5`: subconjunto del catálogo, vacía (no ADMINISTRADOR), duplicados normalizados | — | `CEI-7`: código fuera del catálogo · `CEI-8`: ADMINISTRADOR sin `GESTIONAR_ROLES_PERMISOS` (RN-08) · `CEI-9`: rol nulo |
+| Control de acceso | Sesión y operación | `CEV-6`: usuario activo con el permiso · operación pública | — | `CEI-10`: sesión nula · usuario inactivo · rol sin permiso · catálogo vacío (RN-10) |
+| Protocolo y sockets | Mensaje | `CEV-7`: peticiones y respuestas bien formadas | — | `CEI-11`: respuesta mal formada · servidor caído |
+| Fábrica del cliente | Modo y puerto | `CEV-8`: `memoria` / `sockets`, host y puerto configurables | — | `CEI-12`: modo desconocido · puerto no válido |
+
+### 1.3 Reglas de negocio y flujos cubiertos
+- **RN-03:** identificador de 3 a 30 caracteres; el usuario guarda nombre completo y fecha de alta.
+- **RN-04:** el identificador es único sin distinguir mayúsculas.
+- **RN-06:** nunca se queda el sistema sin administrador activo.
+- **RN-07:** actualizar la matriz es atómico.
+- **RN-08:** `GESTIONAR_ROLES_PERMISOS` no se puede revocar al ADMINISTRADOR.
+- **RN-09 / RN-10:** al desactivar a alguien o cambiar permisos, el efecto es inmediato; toda operación exige un permiso salvo excepciones.
+- **RN-11:** un usuario nuevo no tiene credenciales.
+- **CA-07 / CA-08 / CA-10 / CA-11:** matriz inicial, efecto inmediato, comprobación de permiso y scripts SQL repetibles.
+
+---
+
+## 2. Combinarlos
+
+Se aplica **Each Use** sobre los valores válidos y **aislamiento** de cada clase inválida con valores nominales en el resto.
+
+### 2.1 Casos válidos (`CP-CU18-01` a `CP-CU18-32`)
+
+| ID | Qué se prueba | Resultado esperado |
+| :--- | :--- | :--- |
+| `CP-CU18-01` | Identificador y rol nominales | Sin error |
+| `CP-CU18-02` | Identificador de 3 caracteres | Sin error |
+| `CP-CU18-03` | Identificador de 20 caracteres | Sin error |
+| `CP-CU18-04` | Espacios alrededor y `.`, `-`, `_` | Sin error |
+| `CP-CU18-05` | Identificador de 30 caracteres | Sin error según la especificación |
+| `CP-CU18-06` | Alta con identificador nuevo y rol MEDICO | Usuario ACTIVO con ese rol |
+| `CP-CU18-07` | Cambio de rol con dos administradores | Rol cambiado, estado igual |
+| `CP-CU18-08` | El único administrador conserva su rol | OK, sin cambios |
+| `CP-CU18-09` | Desactivar a un usuario que no es administrador | INACTIVO, sin borrarlo (baja lógica) |
+| `CP-CU18-10` | Reactivar un usuario inactivo | ACTIVO |
+| `CP-CU18-11` | Desactivar a un administrador con otro activo | INACTIVO |
+| `CP-CU18-12` | Permisos de MEDICO con un subconjunto del catálogo | Persistido y ordenado |
+| `CP-CU18-13` | Lista vacía para un rol que no es ADMINISTRADOR | OK, sin permisos |
+| `CP-CU18-14` | Permisos duplicados y con espacios | Se guardan normalizados |
+| `CP-CU18-15` | ADMINISTRADOR con el permiso protegido y otros | OK |
+| `CP-CU18-16` | Catálogo y matriz inicial (H2) | 23 permisos; PACIENTE 5, MEDICO 7, ADMINISTRATIVO 6, ADMINISTRADOR 6 |
+| `CP-CU18-17` | Usuario activo cuyo rol tiene el permiso | Sin excepción |
+| `CP-CU18-18` | Operación con permiso mapeado y rol que lo tiene | Sin excepción |
+| `CP-CU18-19` | Operación sin permiso asignado (catálogo público) | Sin excepción |
+| `CP-CU18-20` | Buscar sin filtros | Todos, ordenados por identificador |
+| `CP-CU18-21` | Filtros por texto, rol y estado, solos y combinados | Solo los que cumplen |
+| `CP-CU18-22` | Crear y buscar con otras mayúsculas; cambiar rol y estado | Sin distinguir mayúsculas |
+| `CP-CU18-23` | Reemplazar los permisos de un rol | Queda exactamente la lista nueva |
+| `CP-CU18-24` | Volver a ejecutar los scripts SQL | Sin duplicar catálogo ni matriz (CA-11) |
+| `CP-CU18-25` | Las 8 operaciones del protocolo con argumentos correctos | `OK` con el formato del protocolo |
+| `CP-CU18-26` | Una operación de cada caso de uso | Devuelve su permiso |
+| `CP-CU18-27` | Registrar con el identificador con espacios | Se envía recortado y confirma el alta |
+| `CP-CU18-28` | Operaciones nominales del gestor del cliente | Éxito con su mensaje |
+| `CP-CU18-29` | Usuarios de ejemplo en modo memoria | Los de `02_datos.sql` |
+| `CP-CU18-30` | `BUSCAR_USUARIOS` por sockets | Envía los tres filtros y lee la lista |
+| `CP-CU18-31` | Fábrica: sin propiedades, memoria, host y puerto | Modo correcto |
+| `CP-CU18-32` | Servidor real: cada rol usa sus operaciones | Permitidas |
+
+### 2.2 Casos inválidos y de excepción (`CP-CU18-33` a `CP-CU18-63`)
+
+| ID | Qué se prueba | Resultado esperado |
+| :--- | :--- | :--- |
+| `CP-CU18-33` | Identificador nulo, vacío o en blanco; alta inválida | `CAMPO_OBLIGATORIO` en `idUsuario`; no se guarda nada (FA-01) |
+| `CP-CU18-34` | Identificador de 2 caracteres | `CAMPO_NO_VALIDO` |
+| `CP-CU18-35` | Identificador de 31 caracteres | `CAMPO_NO_VALIDO` |
+| `CP-CU18-36` | Espacio interior o carácter no permitido | `CAMPO_NO_VALIDO` |
+| `CP-CU18-37` | Rol nulo (alta y modificación) | `CAMPO_OBLIGATORIO` en `rol` |
+| `CP-CU18-38` | Alta duplicada, también con otras mayúsculas | `USUARIO_DUPLICADO` |
+| `CP-CU18-39` | Modificar o cambiar estado de un inexistente | `USUARIO_NO_ENCONTRADO` (FA-03) |
+| `CP-CU18-40` | Cambiar de rol al único administrador activo | `ULTIMO_ADMINISTRADOR`; rol sin cambios |
+| `CP-CU18-41` | Desactivar al único administrador activo | `ULTIMO_ADMINISTRADOR`; sigue activo |
+| `CP-CU18-42` | Permiso fuera del catálogo | `PERMISO_NO_ENCONTRADO`; matriz sin cambios |
+| `CP-CU18-43` | ADMINISTRADOR sin `GESTIONAR_ROLES_PERMISOS` | `PERMISO_PROTEGIDO`; matriz intacta |
+| `CP-CU18-44` | Rol nulo al consultar o actualizar permisos | `CAMPO_OBLIGATORIO` en `rol` |
+| `CP-CU18-45` | Usuario inexistente, inactivo o sin el permiso | `ACCESO_DENEGADO` |
+| `CP-CU18-46` | Permiso nulo o en blanco | `CAMPO_OBLIGATORIO` en `codigoPermiso` |
+| `CP-CU18-47` | Sesión nula | `ACCESO_DENEGADO` |
+| `CP-CU18-48` | Paciente usa operaciones de CU10 sin permiso asignado | Denegado (RN-10) |
+| `CP-CU18-49` | Catálogo de permisos vacío y operación protegida | Se rechaza (RN-10) |
+| `CP-CU18-50` | Rol sin `GESTIONAR_ROLES_PERMISOS` usa operaciones de CU18 | Denegado |
+| `CP-CU18-51` | Desactivar con sesión abierta | La siguiente petición se deniega (RN-09) |
+| `CP-CU18-52` | Revocar un permiso con sesiones abiertas | Efecto inmediato (CA-08) |
+| `CP-CU18-53` | Revocar `GESTIONAR_ROLES_PERMISOS` al ADMINISTRADOR | No se puede; sigue gestionando (RN-08) |
+| `CP-CU18-54` | Rol desconocido o estado que no es `true`/`false` | `ROL_NO_ENCONTRADO` / `CAMPO_NO_VALIDO` |
+| `CP-CU18-55` | Reemplazar con un código inexistente | Falla y la matriz anterior queda intacta (RN-07) |
+| `CP-CU18-56` | Identificador inválido o rol nulo en el cliente | Error del campo; no se llama al servicio |
+| `CP-CU18-57` | Guardar ADMINISTRADOR sin el permiso protegido | `PERMISO_PROTEGIDO` sin llamar al servidor (RN-08) |
+| `CP-CU18-58` | Errores del servicio en el cliente | Su mensaje; se señala `idUsuario` solo en duplicado y no encontrado |
+| `CP-CU18-59` | Buscar sin resultados | Mensaje «No se han encontrado usuarios…» (FA-07) |
+| `CP-CU18-60` | Códigos de error de CU18 | Cada uno tiene mensaje propio no vacío |
+| `CP-CU18-61` | Modo memoria: RN-06, RN-08, inexistentes, duplicado | Igual que el servidor |
+| `CP-CU18-62` | Errores del servidor, línea corrupta, servidor caído | Excepción con el código de CU18 |
+| `CP-CU18-63` | El usuario guarda nombre completo y fecha de alta | Según RN-03, CA-01 y CA-03 |
+
+### 2.3 Casos añadidos por la IA (`CP-CU18-64` a `CP-CU18-97`)
+
+Amplían la cobertura de ramas y errores: validación (`64`, `65`), protocolo (`66`–`70`), servicio (`71`–`74`), DAO (`75`, `76`), operaciones (`77`–`79`), mapa de permisos (`80`–`82`), servidor real (`83`–`87`), modo memoria (`88`, `92`–`95`), mensajes (`89`–`91`), sockets (`96`) y fábrica (`97`). Revisados por la responsable de las pruebas.
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| Módulo | Clase de test | Casos | Tests |
+| :--- | :--- | :--- | ---: |
+| `comun` | `ValidadorRolesPermisosPruebasCU18Test` | `01`–`05`, `33`–`37`, `63`–`65` | 13 |
+| `comun` | `ProtocoloRolesPermisosPruebasCU18Test` | `66`–`70` | 5 |
+| `servidor` | `RolesPermisosServicePruebasCU18Test` | `06`–`15`, `17`–`20`, `33`, `38`–`47`, `49`, `52`, `71`–`74` | 31 |
+| `servidor` | `RolesPermisosDAOPruebasCU18Test` (H2) | `16`, `20`–`24`, `55`, `75`, `76` | 9 |
+| `servidor` | `MapaPermisosOperacionesPruebasCU18Test` | `19`, `26`, `80`–`82` | 5 |
+| `servidor` | `OperacionesRolesPermisosPruebasCU18Test` | `25`, `54`, `77`–`79` | 5 |
+| `servidor` | `ControlAccesoPruebasCU18Test` (servidor real + H2) | `32`, `48`, `50`–`53`, `83`–`87` | 11 |
+| `cliente` | `GestorRolesPermisosClientePruebasCU18Test` | `27`, `28`, `56`–`59` | 6 |
+| `cliente` | `MensajesRolesPermisosPruebasCU18Test` | `60`, `89`–`91` | 4 |
+| `cliente` | `ServicioRolesPermisosEnMemoriaPruebasCU18Test` | `29`, `61`, `88`, `92`–`95` | 7 |
+| `cliente` | `ServicioRolesPermisosSocketPruebasCU18Test` | `30`, `62`, `96` | 3 |
+| `cliente` | `FabricaServicioRolesPermisosPruebasCU18Test` | `31`, `97` | 2 |
+| **Total** | | `CP-CU18-01` a `97` | **101** |
+
+### 3.2 Dobles de prueba y notas
+- **Dobles propios (sin Mockito):** `DaoRolesPermisosFalso`, servicios falsos y servidor TCP de prueba.
+- **Base de datos:** H2 en memoria con `MODE=MySQL` (`DEC-093`) y los scripts reales `01_esquema.sql` y `02_datos.sql`.
+- **Servidor real:** `ControlAccesoPruebasCU18Test` arranca el servidor completo con sockets.
+- **Defectos:** los 8 tests que detectan defectos llevan `@Disabled("DEF-CU18-0n: …")` en `develop` para no romper el CI. Cuando Óscar corrija cada defecto, se quita su `@Disabled`.
+- **Exclusiones:** `es.uclm.esi.iso2.cliente.presentacion` fuera de la cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify "-Dmaven.test.failure.ignore=true"
+mvn clean verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire — pruebas cruzadas CU18)
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorRolesPermisosPruebasCU18Test` | 13 | 11 | 0 | 0 | 2 | 0.010 |
+| `comun` | `ProtocoloRolesPermisosPruebasCU18Test` | 5 | 5 | 0 | 0 | 0 | 0.013 |
+| `servidor` | `RolesPermisosServicePruebasCU18Test` | 31 | 30 | 0 | 0 | 1 | 0.015 |
+| `servidor` | `RolesPermisosDAOPruebasCU18Test` | 9 | 9 | 0 | 0 | 0 | 0.072 |
+| `servidor` | `MapaPermisosOperacionesPruebasCU18Test` | 5 | 4 | 0 | 0 | 1 | 0.007 |
+| `servidor` | `OperacionesRolesPermisosPruebasCU18Test` | 5 | 5 | 0 | 0 | 0 | 0.006 |
+| `servidor` | `ControlAccesoPruebasCU18Test` | 11 | 10 | 0 | 0 | 1 | 2.130 |
+| `cliente` | `GestorRolesPermisosClientePruebasCU18Test` | 6 | 6 | 0 | 0 | 0 | 0.015 |
+| `cliente` | `MensajesRolesPermisosPruebasCU18Test` | 4 | 4 | 0 | 0 | 0 | 0.002 |
+| `cliente` | `ServicioRolesPermisosEnMemoriaPruebasCU18Test` | 7 | 4 | 0 | 0 | 3 | 0.013 |
+| `cliente` | `ServicioRolesPermisosSocketPruebasCU18Test` | 3 | 3 | 0 | 0 | 0 | 0.030 |
+| `cliente` | `FabricaServicioRolesPermisosPruebasCU18Test` | 2 | 2 | 0 | 0 | 0 | 0.005 |
+| **Total** | — | **101** | **93** | **0** | **0** | **8** | **2.318** |
+
+- Los **8 omitidos** son los tests que detectan defectos, marcados con `@Disabled` para no romper el CI hasta que se corrijan (ver 4.4).
+- En la primera ejecución, con los 8 tests activos (`-Dmaven.test.failure.ignore=true`), **fallaron los 8** y los otros 93 pasaron: `comun` 2, `servidor` 3 y `cliente` 3 fallos.
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`). Se muestran las clases de CU18 y el total de cada módulo.
+
+| Módulo | Paquete / Clase | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `comun.dominio.ValidadorRolesPermisos` | `22 / 22` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `comun` | `comun.protocolo.ProtocoloRolesPermisos` | `38 / 44` | `86.4 %` | `95.6 %` | `93.7 %` | ✅ |
+| **Resumen módulo** | **`comun`** | **`1187 / 1271`** | **`93.4 %`** | **`97.9 %`** | **`97.6 %`** | ✅ |
+| `servidor` | `servidor.roles.MapaPermisosOperaciones` | `2 / 2` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `servidor` | `servidor.roles.RolesPermisosDAO` | `32 / 34` | `94.1 %` | `82.6 %` | `87.1 %` | ✅ |
+| `servidor` | `servidor.roles.RolesPermisosException` | `2 / 4` | `50.0 %` | `100.0 %` | `88.9 %` | ⚠️ |
+| `servidor` | `servidor.roles.RolesPermisosService` | `58 / 64` | `90.6 %` | `97.4 %` | `96.5 %` | ✅ |
+| `servidor` | `servidor.red.OperacionesRolesPermisos` | `20 / 20` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| **Resumen módulo** | **`servidor`** | **`1711 / 1874`** | **`91.3 %`** | **`95.3 %`** | **`96.0 %`** | ✅ |
+| `cliente` | `cliente.logica.ResultadoRolesPermisos` | `0 / 0` | `N/A (0 ramas)` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.logica.MensajesRolesPermisos` | `26 / 26` | `100.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.logica.GestorRolesPermisosCliente` | `20 / 20` | `100.0 %` | `96.9 %` | `98.5 %` | ✅ |
+| `cliente` | `cliente.servicio.FabricaServicioRolesPermisos` | `11 / 12` | `91.7 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ExcepcionServicioRolesPermisos` | `3 / 4` | `75.0 %` | `100.0 %` | `100.0 %` | ✅ |
+| `cliente` | `cliente.servicio.ServicioRolesPermisosSocket` | `6 / 6` | `100.0 %` | `82.2 %` | `74.6 %` | ✅ |
+| `cliente` | `cliente.servicio.ServicioRolesPermisosEnMemoria` | `50 / 62` | `80.6 %` | `91.5 %` | `94.3 %` | ✅ |
+| **Resumen módulo** | **`cliente`** | **`3049 / 3194`** | **`95.5 %`** | **`98.6 %`** | **`98.5 %`** | ✅ |
+
+- El umbral del 75 % se aplica **por módulo** y los tres lo cumplen. `RolesPermisosException` queda al 50 % de ramas por sí sola (2 de 4), pero es una clase pequeña y el módulo supera el umbral de sobra.
+- Cobertura de ramas **solo de las clases de CU18**, con los 8 tests de defectos desactivados: `comun` 90.9 % (60/66), `servidor` 91.9 % (114/124) y `cliente` 89.2 % (116/130).
+
+### 4.4 Defectos / No conformidades detectadas
+
+| ID | Issue | Caso | Descripción | Severidad |
+| :--- | :--- | :--- | :--- | :--- |
+| `DEF-CU18-01` | #282 | `CP-CU18-63` | El usuario no guarda nombre completo ni fecha de alta (RN-03, CA-01, CA-03). Confirmado a mano en la pantalla (`PM-CU18-02`). | Media |
+| `DEF-CU18-02` | #283 | `CP-CU18-05` | El identificador admite 20 caracteres y la especificación dice 30 (RN-03). | Baja |
+| `DEF-CU18-03` | #284 | `CP-CU18-82`, `CP-CU18-48` | `ANADIR_INCIDENCIA`, `CANCELAR_PRUEBA` y `LISTAR_SOLICITUDES_PENDIENTES` (CU10) no tienen permiso asignado: cualquier usuario con sesión, incluido PACIENTE, puede usarlas (RN-10). | **Alta** |
+| `DEF-CU18-04` | #285 | `CP-CU18-49` | Con el catálogo de permisos vacío se permite todo; la especificación pide rechazar (RN-10). Óscar lo documentó como decisión; por confirmar con él. | Media |
+| `DEF-CU18-05` | #286 | `CP-CU18-88`, `92`, `93` | El modo memoria del cliente difiere del servidor (catálogo, matriz inicial y duplicado sin distinguir mayúsculas). | Baja |
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `comun/target/site/surefire.html`, `servidor/target/site/surefire.html`, `cliente/target/site/surefire.html` *(XML en `<modulo>/target/surefire-reports/`)*
+- **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
+
+### 4.6 Casos de prueba manuales (`PM-CU18-01` a `PM-CU18-06`)
+
+Ejecutados con el servidor real, MySQL y la pantalla «Roles y permisos (CU18)».
+
+| ID | Resultado | Defecto |
+| :--- | :---: | :--- |
+| `PM-CU18-01` | ✅ OK | — |
+| `PM-CU18-02` | ❌ Falla | `DEF-CU18-01` (#282): no se ve nombre completo ni fecha de alta. El alta y el cambio de rol sí funcionan. |
+| `PM-CU18-03` | ✅ OK | — |
+| `PM-CU18-04` | ✅ OK | — |
+| `PM-CU18-05` | ✅ OK | — |
+| `PM-CU18-06` | ✅ OK | — |
+
+</details>
