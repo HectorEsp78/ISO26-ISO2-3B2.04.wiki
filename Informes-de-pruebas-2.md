@@ -2624,7 +2624,7 @@ La copia se pidió por sockets con `CREAR_COPIA_SEGURIDAD`, dentro de la sesión
 - **Causa:** con `host=localhost`, las herramientas de MySQL se conectan por el socket local e ignoran `port`. El fichero de credenciales que escribe `VolcadorMysqldump.escribirCredenciales` no indica el protocolo.
 - **Corrección:** se añade `protocol=TCP` a ese fichero.
 - **Alcance:** la configuración por defecto (`localhost:3306`) no se ve afectada si solo hay un MySQL. Esta prueba se hizo con `127.0.0.1`, que sí respeta el puerto.
-- **Estado:** corregido en la rama `bugfix/CU24-puerto-mysqldump`, pendiente de fusionar. Con `protocol=TCP` y un puerto en el que no escucha nadie, `mysqldump` da un error de conexión en vez de conectarse a otro MySQL. No se ha repetido la restauración completa.
+- **Estado:** corregido y fusionado en `develop` (PR #296). Con `protocol=TCP` y un puerto en el que no escucha nadie, `mysqldump` da un error de conexión en vez de conectarse a otro MySQL. No se ha repetido la restauración completa.
 
 </details>
 
@@ -2639,7 +2639,7 @@ La copia se pidió por sockets con `CREAR_COPIA_SEGURIDAD`, dentro de la sesión
 - **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
 - **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
 - **Fecha:** 2026-12-15
-- **Rama / issue:** `feature/pruebas-CU19` · issue #292
+- **Rama / PR / issue:** `feature/pruebas-CU19` · PR #294 · issue #292
 
 ---
 
@@ -2904,7 +2904,7 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 
 ### Reejecución tras las correcciones (15/12/2026)
 
-Los 8 defectos se corrigen en la rama `bugfix/CU19-defectos`, pendiente de fusionar. Se quitan los 10 `@Disabled` y se añaden 4 casos:
+Los 8 defectos se corrigen en la rama `bugfix/CU19-defectos`, fusionada en `develop` (PR #295). Se quitan los 10 `@Disabled` y se añaden 4 casos:
 
 | ID | Entrada o estado | Resultado esperado |
 | :--- | :--- | :--- |
