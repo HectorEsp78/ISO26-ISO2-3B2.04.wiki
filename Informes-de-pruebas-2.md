@@ -1768,3 +1768,518 @@ Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módul
 - **JaCoCo:** `comun/target/site/jacoco/index.html`, `servidor/target/site/jacoco/index.html`, `cliente/target/site/jacoco/index.html`
 
 </details>
+
+<details><summary><strong>CU20 · Integrar sistemas hospitalarios</strong></summary>
+
+# Informe de pruebas — CU20: Integrar sistemas hospitalarios
+
+- **Caso de uso:** CU20 — Integrar sistemas hospitalarios (RF20)
+- **Responsable de las pruebas:** Alberto Calvo De Mora Riballo (pruebas cruzadas, `DEC-052` / `DEC-096`). Implementación: Álvaro Braojos Martín.
+- **Módulos probados:** `comun`, `servidor`, `cliente` (sin la capa `presentacion`)
+- **Criterio de diseño:** Clases de Equivalencia + Valores Límite (AVL) + Combinación **Each Use** (con aislamiento de clases inválidas)
+- **Herramientas:** JUnit 6 · Maven Surefire · JaCoCo (umbral de ramas ≥ 75 %, `DEC-033` / `DEC-060`)
+- **Fecha:** 2026-12-15
+- **Rama / PR:** `feature/pruebas-CU20` · PR #XX · issue #YY
+
+---
+
+## 1. Valores de prueba
+
+### 1.1 Alcance y fuentes consultadas
+- Especificación: `docs/casos-de-uso/CU20/CU20_Integrar_sistemas_hospitalarios.pdf` (RN-01 a RN-07, FA-01 a FA-08, CA-01 a CA-10)
+- Decisiones aplicables: `DEC-153` a `DEC-158`, `DEC-039`, `DEC-057`, `DEC-059`, `DEC-033`, `DEC-052`, `DEC-060`
+- Clases bajo prueba: `ValidadorSistemaExterno`, `TipoSistemaExterno`, `ProtocoloIntegracion`, `SistemaExterno`, `PruebaConexion` (comun); `IntegracionService`, `IntegracionDAO` (a través del servicio), `AdaptadorSimulado`, `RegistroAdaptadores`, `OperacionesIntegracion` y `Servidor` (servidor); `GestorIntegracionesCliente`, `FormatosIntegracion`, `MensajesIntegracion`, `ServicioIntegracionSocket`, `ServicioIntegracionEnMemoria` y `FabricaServicioIntegracion` (cliente)
+- **Pruebas ya existentes de Álvaro (`CP-CU20-01` a `CP-CU20-78`): no se modifican.** Las pruebas cruzadas van en clases nuevas `*PruebasCU20Test`, con identificadores desde `CP-CU20-79`, y se centran en lo que las existentes no cubren: los límites de longitud contra el esquema real de la BD, las comparaciones del nombre y de la dirección con acentos, mayúsculas y espacios, la matriz de RN-04 con todos los estados de partida, el orden de las validaciones (RN-01), los bordes del dominio `.invalid`, los escapes y el UTF-8 por el socket, las altas simultáneas, el reinicio del servidor y la coherencia entre el servicio en memoria y el del servidor.
+- Hora «de hoy» fija en los tests: `Clock.fixed(...)`.
+
+### 1.2 Variables, precondiciones, clases de equivalencia y valores límite
+
+#### A. Datos de un sistema (`crear`, `modificar`; `ValidadorSistemaExterno`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `nombre` | `CEV-1`: texto de 1 a 100 caracteres con acentos y símbolos; `CEV-2`: con `;` o `\` | `AVL-V1`: 1 carácter; `AVL-V2`: 100 caracteres; `AVL-V3`: 100 caracteres con espacios y tabuladores en los extremos | `CEI-1`: nulo, vacío o solo espacios, tabuladores y saltos de línea | `AVL-I1`: 101 caracteres |
+| `tipo` | `CEV-3`: `HCE`; `CEV-4`: `ADMISION`; `CEV-5`: `RIS_PACS` | — | `CEI-2`: nulo o vacío; `CEI-3`: nombre desconocido (en el protocolo: `hce`, `FTP`, `RIS/PACS`) | — |
+| `direccion` | `CEV-6`: `esquema://servidor[:puerto][/ruta][?consulta]` con un esquema que admite el tipo; `CEV-7`: servidor IPv4, IPv6 o `localhost`; `CEV-8`: esquema en mayúsculas | `AVL-V4`: 255 caracteres; `AVL-V5`: 255 caracteres con espacios en los extremos | `CEI-4`: vacía o solo espacios; `CEI-5`: sin esquema, `//host` o `https:/host`; `CEI-6`: espacios o tabuladores en medio; `CEI-7`: puerto no numérico o `_` en el servidor; `CEI-8`: esquema que no admite el tipo (7 combinaciones) | `AVL-I2`: 256 caracteres *(ya cubierto por `CP-CU20-08`)* |
+
+#### B. Reglas del servicio con la BD (`crearSistema`, `modificarSistema`, `cambiarEstado`, `probarConexion`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Nombre frente a los existentes (RN-02) | `CEV-19`: se parece a otro pero no es igual (sin tilde) | — | `CEI-15`: igual con otras mayúsculas, tildes en mayúscula o espacios en los extremos; `CEI-16`: igual al de un sistema desactivado; `CEI-17`: alta simultánea con el mismo nombre (la restricción `UNIQUE` es la última defensa) | — |
+| Sistema sobre el que se actúa | `CEV-21`: sin cambios; `CEV-22`: cambian tipo o dirección (RN-04); `CEV-23`: desactivado (se puede modificar); `CEV-24`: desactivar y reactivar (RN-03) | — | `CEI-18`: no existe | `AVL-I7`: id `-1` |
+| Probar la conexión (RN-05, RN-06) | `CEV-25`: sistema activo; `CEV-26`: adaptador que responde (con o sin detalle); `CEV-27`: datos de `02_datos.sql` | `AVL-V10`: reloj en `23:59:59.999` y en `00:00:00` | `CEI-19`: sistema desactivado; `CEI-20`: el adaptador lanza una excepción; `CEI-21`: dirección guardada que no cumple las reglas (datos antiguos) | — |
+
+#### C. Sistema externo simulado (RN-07, DEC-155)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Servidor de la dirección | `CEV-17`: dominio normal, IPv4, IPv6, `localhost`; `CEV-18`: `.invalid` solo en la ruta o en las credenciales | `AVL-V9`: «invalid» dentro de otro nombre (`x-invalid.example`, `invalid.example`, `a.invalid.example`) | `CEI-14`: servidor en el dominio `.invalid` (varios niveles, con puerto, con ruta, mayúsculas) | `AVL-I5`: el propio dominio `invalid` y el nombre con punto final `x.invalid.` |
+
+#### D. Protocolo de sockets (`ProtocoloIntegracion`, `OperacionesIntegracion`, `ServicioIntegracionSocket`)
+
+| Variable / Precondición | Clases válidas (`CEV`) | Valores límite válidos (`AVL-V`) | Clases inválidas (`CEI`) | Valores límite inválidos (`AVL-I`) |
+| :--- | :--- | :--- | :--- | :--- |
+| Sistema (7 campos) | `CEV-9`: HCE activo sin probar y sin fecha; `CEV-10`: ADMISION inactivo CORRECTA con fecha; `CEV-11`: RIS_PACS FALLIDA; `CEV-12`: fecha vacía; `CEV-13`: campos con `;`, `\` o saltos de línea | `AVL-V6`: fecha `…T00:00`; `AVL-V7`: fecha `…T23:59` | `CEI-9`: número de campos que no cuadra (faltan, sobran, `n` negativo o no numérico); `CEI-10`: fecha mal formada (con segundos, inexistente, de pantalla); `CEI-11`: estado de conexión desconocido; `CEI-12`: booleano no válido; `CEI-13`: id vacío o no numérico | `AVL-I3`: `n = Integer.MAX_VALUE`; `AVL-I4`: hora `24:00` |
+| Listas y mensajes | `CEV-14`: lista de 0 a n sistemas; `CEV-15`: mensaje con símbolos, vacío o nulo; `CEV-16`: códigos de error nuevos | `AVL-V8`: lista vacía | — | — |
+| Argumentos de las operaciones | `CEV-28`: booleano o tipo con espacios alrededor | — | `CEI-22`: id no numérico; `CEI-23`: id vacío; `CEI-24`: booleano distinto de `true`/`false`; `CEI-25`: booleano vacío; `CEI-26`: número de argumentos incorrecto | `AVL-I6`: id fuera de `int` (`2147483648`) |
+| Servicio por sockets | `CEV-29`: reinicio del servidor sobre la misma BD; `CEV-30`: propiedades en blanco | `AVL-V11`: puertos `1` y `65535` | `CEI-32`: `ERROR` con y sin detalle; `CEI-33`: respuesta mal formada; `CEI-34`: servidor que no responde | `AVL-I8`: puertos `0`, `65536`, `-1`; `CEI-35`: puerto no numérico |
+| Cliente (clase de control y mensajes) | — | — | `CEI-27`: `CAMPO_NO_VALIDO` sin campo; `CEI-28`: `RESPUESTA_NO_VALIDA`; `CEI-29`: `SIN_CONEXION` (FA-08); `CEI-30`: campo nombrado, nulo o desconocido; `CEI-31`: cualquier código de error | — |
+
+### 1.3 Reglas de negocio y flujos alternativos cubiertos
+- **RN-01** (mismas reglas en cliente y servidor, en el orden nombre, tipo y dirección, antes de la BD): casos de validación de A y orden de los campos frente a la BD; el orden en las operaciones de sockets queda como observación (4.4).
+- **RN-02** (nombre único sin distinguir mayúsculas): `CEI-15`, `CEI-16`, `CEI-17`.
+- **RN-03** (no se borran; desactivados no se usan ni se prueban): `CEV-24`, `CEI-19`.
+- **RN-04** (cambia tipo o dirección → SIN_PROBAR): `CEV-21`, `CEV-22`, `CEV-23`.
+- **RN-05** (solo activos; resultado y fecha al minuto): `CEV-25`, `AVL-V10`.
+- **RN-06** (que el sistema externo falle no es un error): `CEI-14`, `CEI-20`, `CEI-21`, `CEV-26`.
+- **RN-07** (adaptador por tipo; simulado, responde salvo `.invalid`): grupo C.
+- **FA-01 a FA-03**: datos obligatorios, no válidos y nombre repetido. **FA-05**: `CEI-18`. **FA-06**: `CEI-19`. **FA-07**: `CEI-14`, `CEI-20`. **FA-08**: `CEI-29`. *(FA-04, sin sistema elegido, ya está en `CP-CU20-75` a `77`.)*
+
+---
+
+## 2. Combinarlos
+
+Se aplica el criterio **Each Use** mínimo sobre las clases y límites válidos, y **aislamiento individual** de cada clase/límite inválido y regla de negocio, combinándolos con valores válidos nominales en el resto de parámetros. Cuando varias variantes de **una misma clase** se comprueban en un solo caso (por ejemplo, tres escrituras de un booleano no válido), se prueban como aserciones de un mismo método, una por variante, y el caso se indica con «variantes».
+
+### 2.1 Validación de los datos (nombre, tipo y dirección)
+*Módulo `comun` · clase de test `ValidadorSistemaExternoPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-79` | validarDatos | — | HCE · «Historia clínica» · `https://hce.hospital.example:8443/fhir?v=4#r` | CEV-1, CEV-3, CEV-6 | sin error |
+| `CP-CU20-80` | validarDatos | — | ADMISION · «A» (1 carácter) · `mllp://10.0.0.5:2575` (IPv4) | AVL-V1, CEV-4, CEV-7 | sin error |
+| `CP-CU20-81` | validarDatos | — | RIS_PACS · nombre de 100 caracteres · `dicom://[::1]:104` (IPv6) | AVL-V2, CEV-5, CEV-7 | sin error |
+| `CP-CU20-82` | validarDatos | — | HCE · 100 caracteres con espacios y tabuladores en los extremos · dirección de 255 caracteres con espacios en los extremos | AVL-V3, AVL-V4, AVL-V5 | sin error (los extremos no cuentan) |
+| `CP-CU20-83` | validarDatos | — | ADMISION · `PACS; norte \ Ñandú` · `HTTPS://Admision.Example` (esquema en mayúsculas) | CEV-2, CEV-8 | sin error |
+| `CP-CU20-84` | validarDatos | — | RIS_PACS · «x» · `http://localhost` (sin puerto ni ruta) | CEV-5, CEV-7 | sin error |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-85` | validarNombre | — | nombre = `\t \n` (solo tabulador, espacio y salto de línea); resto nominal | CEI-1 | `CAMPO_OBLIGATORIO` · `nombre` |
+| `CP-CU20-86` | validarNombre | — | nombre = 101 veces «ñ»; resto nominal | AVL-I1 | `CAMPO_NO_VALIDO` · `nombre` |
+| `CP-CU20-87` | validarDireccion | tipo HCE | `https://hce.example:abc/` (puerto no numérico) | CEI-7 | `CAMPO_NO_VALIDO` · `direccion` |
+| `CP-CU20-88` | validarDireccion | tipo HCE | `https://hce_1.example/x` (guion bajo en el servidor) | CEI-7 | `CAMPO_NO_VALIDO` · `direccion` |
+| `CP-CU20-89` | validarDireccion | tipo HCE | `https:/hce.example` (una sola barra) | CEI-5 | `CAMPO_NO_VALIDO` · `direccion` |
+| `CP-CU20-90` | validarDireccion | tipo HCE | `//hce.example` (sin esquema) | CEI-5 | `CAMPO_NO_VALIDO` · `direccion` |
+| `CP-CU20-91` | validarDireccion | tipo HCE | `https://hce.example/a<TAB>b` (tabulador interior) | CEI-6 | `CAMPO_NO_VALIDO` · `direccion` |
+| `CP-CU20-92` a `95` | validarDireccion | tipo/esquema no admitido | HCE con `mllp`, `dicom` y `ftp`; ADMISION con `dicom` y `ftp`; RIS_PACS con `mllp` y `ftp` (una aserción cada combinación) | CEI-8 | `CAMPO_NO_VALIDO` · `direccion` (7 combinaciones) |
+
+### 2.2 Protocolo de sockets: mensajes y su lectura
+*Módulo `comun` · clase de test `ProtocoloIntegracionPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-96` | camposSistema ↔ sistemaDesdeCampos | — | HCE · activo · SIN_PROBAR · sin fecha | CEV-9, CEV-12 | ida y vuelta idéntica; la fecha va vacía |
+| `CP-CU20-97` | camposSistema ↔ sistemaDesdeCampos | — | ADMISION · inactivo · CORRECTA · `2026-01-05T00:00` | CEV-10, AVL-V6 | texto `2026-01-05T00:00` (con ceros) e ida y vuelta idéntica |
+| `CP-CU20-98` | camposSistema ↔ sistemaDesdeCampos | — | RIS_PACS · FALLIDA · `2026-12-31T23:59` · nombre `Ñandú; \ x` con salto de línea | CEV-11, AVL-V7, CEV-13 | los `;`, `\` y saltos de línea se escapan y se recuperan |
+| `CP-CU20-99` | respuestaSistemas / sistemasDesdeCampos | — | lista vacía y lista de 3 sistemas | CEV-14, AVL-V8 | `OK;0` → lista vacía; 3 sistemas en el mismo orden |
+| `CP-CU20-100` | respuestaPrueba / pruebaDesdeCampos | — | mensaje `Responde; "ok" \ fin`, mensaje vacío y mensaje nulo | CEV-15 | ida y vuelta; nulo → cadena vacía |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-101` | sistemasDesdeCampos | — | `n = 2` con un solo sistema (faltan campos) | CEI-9 | `IllegalArgumentException` |
+| `CP-CU20-102` | sistemasDesdeCampos | — | `n = -1` y `n = x` | CEI-9 | `IllegalArgumentException` (2 variantes) |
+| `CP-CU20-103` | sistemasDesdeCampos | — | `n = Integer.MAX_VALUE` con 7 campos | AVL-I3 | `IllegalArgumentException`, sin desbordar la aritmética |
+| `CP-CU20-104` | sistemasDesdeCampos | — | `n = 1` con 8 campos (sobra uno) | CEI-9 | `IllegalArgumentException` |
+| `CP-CU20-105` | sistemaDesdeCampos | — | fecha con segundos `2026-12-14T10:15:30` | CEI-10 | `IllegalArgumentException` |
+| `CP-CU20-106` | sistemaDesdeCampos | — | fecha inexistente `2026-02-30T10:00` | CEI-10 | `IllegalArgumentException` (lectura estricta) |
+| `CP-CU20-107` | sistemaDesdeCampos | — | hora `2026-12-14T24:00` | AVL-I4 | `IllegalArgumentException` |
+| `CP-CU20-108` | sistemaDesdeCampos | — | fecha con formato de pantalla `14/12/2026 10:00` | CEI-10 | `IllegalArgumentException` |
+| `CP-CU20-109` | sistemaDesdeCampos | — | tipo `hce` (minúsculas) y tipo `FTP` | CEI-3 | `IllegalArgumentException` (2 variantes) |
+| `CP-CU20-110` | sistemaDesdeCampos | — | estado de conexión `OK` | CEI-11 | `IllegalArgumentException` |
+| `CP-CU20-111` | sistemaDesdeCampos | — | activo = `TRUE`, `1` y vacío | CEI-12 | `IllegalArgumentException` (3 variantes) |
+| `CP-CU20-112` | sistemaDesdeCampos | — | id vacío y id `x` | CEI-13 | `IllegalArgumentException` (2 variantes) |
+| `CP-CU20-113` | sistemaDesdeCampos / pruebaDesdeCampos | — | sistema con 6 y con 8 campos; prueba con 7 campos (falta el mensaje) | CEI-9 | `IllegalArgumentException` (3 variantes) |
+| `CP-CU20-114` | Respuesta.leer | — | `ERROR;SISTEMA_EXTERNO_NO_ENCONTRADO`, `…_DUPLICADO` y `…_INACTIVO` | CEV-16 | los tres códigos nuevos se reconocen (3 variantes) |
+
+### 2.3 Sistema externo simulado y adaptadores (RN-06, RN-07)
+*Módulo `servidor` · clase de test `AdaptadorSimuladoPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-115` | comprobarConexion | adaptador HCE | `https://10.0.0.5/x` (IPv4), `https://[::1]:8443/x` (IPv6) y `http://localhost` | CEV-17 | `correcta = true`; el mensaje cita el estándar y el servidor |
+| `CP-CU20-116` | comprobarConexion | adaptador RIS_PACS | `https://x-invalid.example`, `https://invalid.example` y `https://a.invalid.example` («invalid» dentro del nombre, no como final) | AVL-V9 | `correcta = true` (3 variantes) |
+| `CP-CU20-117` | comprobarConexion | adaptador HCE | `https://ok.example/pacs.invalid` (solo en la ruta) | CEV-18 | `correcta = true` |
+| `CP-CU20-118` | comprobarConexion | adaptador HCE | `https://pacs.invalid@ok.example/` (en las credenciales; el servidor es `ok.example`) | CEV-18 | `correcta = true` |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-119` | comprobarConexion | adaptador RIS_PACS | `https://a.b.c.invalid`, `dicom://pacs.invalid:104` (con puerto) y `https://pacs.invalid/fhir?x=1` (con ruta y consulta) | CEI-14 | `correcta = false` |
+| `CP-CU20-120` | comprobarConexion | adaptador HCE | `https://ok.example@pacs.invalid/` (el servidor real es `pacs.invalid`) | CEI-14 | `correcta = false` |
+
+### 2.4 Servicio: altas, modificaciones, estado y prueba de conexión (con H2)
+*Módulo `servidor` · clase de test `IntegracionServicePruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-123` | crearSistema | BD de ejemplo | nombre de 100 caracteres, HCE, dirección de 255 caracteres | AVL-V2, AVL-V4 | se guarda y se lee igual (caben en `VARCHAR(100)` y `VARCHAR(255)`) |
+| `CP-CU20-124` | crearSistema | BD de ejemplo | «Z» (1 carácter), ADMISION, `mllp://z.example` | AVL-V1, CEV-4 | activo, SIN_PROBAR, sin fecha |
+| `CP-CU20-125` | crearSistema | BD de ejemplo | `Ñandú; \ x`, RIS_PACS, `dicom://p.example` | CEV-2 | se guarda y se lee igual |
+| `CP-CU20-126` | crearSistema | BD de ejemplo | «Admision» (sin tilde; existe «Admisión») | CEV-19 | no es duplicado: se crea |
+| `CP-CU20-132` | modificarSistema | sistema 2 (CORRECTA, 01/12 10:00) | mismos datos, sin ningún cambio | CEV-21 | conserva CORRECTA y la fecha (también en la BD) |
+| `CP-CU20-133` | modificarSistema | sistema 2 (CORRECTA) | misma dirección con espacios en los extremos | AVL-V5 | no cuenta como cambio: conserva CORRECTA y la fecha |
+| `CP-CU20-134` | modificarSistema | sistema probado (HCE) | solo cambia el tipo (HCE→ADMISION, misma dirección `https`) | CEV-22 (RN-04) | SIN_PROBAR y sin fecha |
+| `CP-CU20-135` | modificarSistema | sistema probado (HCE) | solo cambia la dirección | CEV-22 (RN-04) | SIN_PROBAR y sin fecha |
+| `CP-CU20-136` | modificarSistema | sistema 3 (FALLIDA y desactivado) | cambia la dirección | CEV-22, CEV-23 | SIN_PROBAR, sin fecha, sigue desactivado |
+| `CP-CU20-137` | modificarSistema | sistema 3 (FALLIDA y desactivado) | solo cambia el nombre | CEV-23 | se puede; conserva FALLIDA, la fecha y sigue desactivado |
+| `CP-CU20-140` | cambiarEstado | sistema 2 (CORRECTA) | desactivar, comprobar, reactivar y comprobar | CEV-24 | conserva el resultado y la fecha de la última prueba en los dos cambios |
+| `CP-CU20-141` | cambiarEstado + probarConexion | sistema 1 activo | desactivar → probar → activar → probar | CEV-24, CEI-19 | `SISTEMA_EXTERNO_INACTIVO` y después CORRECTA |
+| `CP-CU20-142` | probarConexion | reloj `23:59:59.999` | sistema 1 | AVL-V10 | fecha `23:59` (trunca, no redondea al minuto siguiente) |
+| `CP-CU20-143` | probarConexion | reloj `00:00:00` | sistema 1 | AVL-V10 | fecha `00:00` exacta |
+| `CP-CU20-144` | probarConexion ×2 | adaptador que primero falla y luego responde | dos pruebas seguidas a distinta hora | CEV-25 | la última sustituye resultado y fecha (FALLIDA → CORRECTA) |
+| `CP-CU20-145` | probarConexion | sistema 1 | probar | CEV-25 | no cambia nombre, tipo, dirección ni activo (en la BD) |
+| `CP-CU20-146` | probarConexion | adaptador que devuelve detalle nulo | sistema 1 | CEV-26 (RN-06) | CORRECTA guardada, sin excepción |
+| `CP-CU20-149` | datos de 02_datos.sql | esquema + datos reales | listar y probar los 4 sistemas de ejemplo | CEV-27 | 4 sistemas válidos según `ValidadorSistemaExterno`, nombres únicos; los 3 activos responden; «PACS antiguo» (desactivado) da INACTIVO y, al activarlo, FALLIDA |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-127` | crearSistema | existe «Admisión» | «ADMISIÓN» | CEI-15 | `SISTEMA_EXTERNO_DUPLICADO` |
+| `CP-CU20-128` | crearSistema | existe «Admisión» | «  Admisión  » (espacios en los extremos) | CEI-15 | `SISTEMA_EXTERNO_DUPLICADO` |
+| `CP-CU20-129` | crearSistema | existe «PACS antiguo» (desactivado) | «pacs antiguo» | CEI-16 | `SISTEMA_EXTERNO_DUPLICADO` (los desactivados también cuentan) |
+| `CP-CU20-130` | crearSistema | otra alta del mismo nombre justo antes (DAO que dice «libre») | nombre ya guardado | CEI-17 | `SISTEMA_EXTERNO_DUPLICADO` (lo da la restricción UNIQUE) |
+| `CP-CU20-131` | crearSistema | existe «Admisión» | nombre repetido **y** dirección no válida | RN-01 | `CAMPO_NO_VALIDO` · `direccion` (los campos van antes que la BD) |
+| `CP-CU20-138` | modificarSistema | id 99 no existe | datos no válidos (dirección `ftp://x`) | RN-01 | `CAMPO_NO_VALIDO` (los campos van antes que la existencia) |
+| `CP-CU20-139` | modificarSistema | id 99 no existe | nombre de otro sistema, datos válidos | CEI-18 | `SISTEMA_EXTERNO_NO_ENCONTRADO` (la existencia va antes que el duplicado) |
+| `CP-CU20-147` | probarConexion | adaptador que lanza `RuntimeException` sin mensaje | sistema 1 | CEI-20 (RN-06) | FALLIDA guardada; mensaje no nulo |
+| `CP-CU20-148` | probarConexion | dirección guardada sin esquema (`hce.example`, escrita directamente en la BD) | sistema con ese dato | CEI-21 (RN-06) | FALLIDA, sin excepción hacia el cliente |
+
+### 2.5 Operaciones de sockets con el servicio real (H2)
+*Módulo `servidor` · clase de test `OperacionesIntegracionPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-150` | CREAR_SISTEMA_EXTERNO + LISTAR | BD de ejemplo | nombre `PACS; norte \\ x` (con `;` y `\` escapados) | CEV-2, CEV-13 | `OK;…`; al listar vuelve idéntico |
+| `CP-CU20-151` | CREAR_SISTEMA_EXTERNO | BD de ejemplo | tipo ` HCE ` (con espacios) | CEV-3 | `OK;…;HCE;…` |
+| `CP-CU20-152` | CAMBIAR_ESTADO_SISTEMA_EXTERNO | sistema 1 | activo ` false ` (con espacios) | CEV-28 | `OK` con `activo = false` |
+| `CP-CU20-163` | PROBAR_CONEXION_SISTEMA_EXTERNO | sistema desactivado y luego activado con dirección `.invalid` | id | CEI-14 (FA-07) | `OK;…;FALLIDA;…`, nunca `ERROR` |
+| `CP-CU20-164` | PROBAR_CONEXION_SISTEMA_EXTERNO | adaptador sin detalle | id | CEV-26 | `OK`; el último campo va vacío y se lee con `pruebaDesdeCampos` (mensaje «») |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-153` | CREAR_SISTEMA_EXTERNO | — | tipo `hce` (minúsculas) y tipo `RIS/PACS` | CEI-3 | `ERROR;CAMPO_NO_VALIDO;tipo` (2 variantes) |
+| `CP-CU20-154` | MODIFICAR / CAMBIAR_ESTADO / PROBAR | — | id `abc` en cada operación | CEI-22 | `ERROR;CAMPO_NO_VALIDO;idSistema` (3 variantes) |
+| `CP-CU20-155` | CAMBIAR_ESTADO_SISTEMA_EXTERNO | — | id `2147483648` (fuera de `int`) | AVL-I6 | `ERROR;CAMPO_NO_VALIDO;idSistema` |
+| `CP-CU20-156` | PROBAR_CONEXION_SISTEMA_EXTERNO | — | id `-1` | AVL-I7 | `ERROR;SISTEMA_EXTERNO_NO_ENCONTRADO` |
+| `CP-CU20-157` | MODIFICAR / CAMBIAR_ESTADO / PROBAR | — | id vacío en cada operación | CEI-23 | `ERROR;CAMPO_OBLIGATORIO;idSistema` (3 variantes) |
+| `CP-CU20-158` | CAMBIAR_ESTADO_SISTEMA_EXTERNO | sistema 1 | activo `TRUE` y activo `1` | CEI-24 | `ERROR;CAMPO_NO_VALIDO;activo` (2 variantes) |
+| `CP-CU20-159` | CAMBIAR_ESTADO_SISTEMA_EXTERNO | sistema 1 | activo vacío | CEI-25 | `ERROR;CAMPO_OBLIGATORIO;activo` |
+| `CP-CU20-160` | las 5 operaciones | — | `LISTAR` con 1 argumento, `CREAR` con 2, `MODIFICAR` con 3, `CAMBIAR_ESTADO` con 1, `PROBAR` con 0 | CEI-26 | `ERROR;PETICION_NO_VALIDA` (5 variantes) |
+
+### 2.6 Servidor completo por sockets (H2)
+*Módulo `servidor` · clase de test `ServidorIntegracionPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-165` | alta + prueba + reinicio | dos arranques de `Servidor.crear` sobre la misma BD | alta, prueba de conexión, parar y arrancar | CEV-29 | el sistema, su CORRECTA y su fecha siguen ahí |
+| `CP-CU20-166` | CREAR + LISTAR por socket real | — | nombre `Admisión Ñandú; \ ü` | CEV-2, CEV-13 | UTF-8 y escapes vuelven idénticos por el socket |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-167` | CREAR a la vez | dos clientes, mismo nombre, a la vez (2 hilos) | `PACS simultáneo` | CEI-17 | una respuesta `OK` y otra `SISTEMA_EXTERNO_DUPLICADO`; queda un solo sistema |
+
+### 2.7 Clase de control del cliente
+*Módulo `cliente` · clase de test `GestorIntegracionesClientePruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-168` | crear | servicio simulado | nombre y dirección con espacios en los extremos | AVL-V3, AVL-V5 | el servicio recibe los datos sin espacios; mensaje «Sistema externo dado de alta…» |
+| `CP-CU20-169` | modificar | sistema FALLIDA | cambia solo el tipo | CEV-22 | mensaje con el aviso de volver a probar la conexión |
+| `CP-CU20-170` | modificar | sistema CORRECTA | cambia solo el nombre | CEV-21 | «Sistema externo modificado.» sin aviso |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-171` | crear | — | tipo no elegido (`null`) | CEI-2 | no llama al servicio; campo `tipo`; «Falta el campo obligatorio «Tipo».» |
+| `CP-CU20-172` | crear | — | dirección `ftp://x.example` con tipo HCE | CEI-8 | no llama al servicio; campo `direccion`; mensaje con lo esperado |
+| `CP-CU20-173` | crear | — | nombre de 101 caracteres | AVL-I1 | no llama al servicio; campo `nombre` |
+| `CP-CU20-174` | crear | el servidor responde `CAMPO_NO_VALIDO` sin campo | datos válidos | CEI-27 | sin campo marcado; mensaje genérico |
+| `CP-CU20-175` | crear | el servidor responde `RESPUESTA_NO_VALIDA` | datos válidos | CEI-28 | mensaje de error general, sin campo y con `sinConexion = false` |
+| `CP-CU20-176` | sistemas | el servicio lanza `SIN_CONEXION` | — | CEI-29 (FA-08) | `sinConexion = true`, sin campo |
+
+### 2.8 Formatos y mensajes del cliente
+*Módulo `cliente` · clase de test `FormatosYMensajesIntegracionPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-177` | FormatosIntegracion.ultimaPrueba | — | `2026-01-01T00:00`, `2026-12-31T23:59` y `2026-03-05T09:05` | AVL-V6, AVL-V7 | `01/01/2026 00:00`, `31/12/2026 23:59`, `05/03/2026 09:05` |
+| `CP-CU20-178` | FormatosIntegracion.ejemploDireccion | — | los tres tipos y `null` | CEV-6 | cada ejemplo supera `ValidadorSistemaExterno` para su tipo |
+| `CP-CU20-179` | MensajesIntegracion.resultadoPrueba | — | detalle nulo, en blanco y con texto (correcta y fallida) | CEV-26 | «Conexión correcta.» / «La conexión ha fallado.» con el detalle solo si lo hay |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-180` | MensajesIntegracion.mensaje | — | `CAMPO_OBLIGATORIO` y `CAMPO_NO_VALIDO` con cada uno de los 5 campos, con `null` y con un campo desconocido | CEI-30 | nombra la etiqueta del campo; sin campo, mensaje genérico (12 casos agrupados) |
+| `CP-CU20-181` | MensajesIntegracion.mensaje | — | todos los valores de `CodigoError` | CEI-31 | ningún mensaje es nulo ni vacío |
+
+### 2.9 Servicio en memoria (modo sin servidor): mismas reglas que el servidor
+*Módulo `cliente` · clase de test `ServicioIntegracionEnMemoriaPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-182` | crear | existe «Admisión del hospital» | «Admision del hospital» (sin tilde) | CEV-19 | se crea |
+| `CP-CU20-183` | modificar | sistema probado | misma dirección con espacios en los extremos / solo cambia el tipo | AVL-V5, CEV-22 | conserva la prueba / queda SIN_PROBAR (2 variantes) |
+| `CP-CU20-184` | modificar | sistema desactivado | solo el nombre | CEV-23 | se puede; sigue desactivado |
+| `CP-CU20-185` | cambiarEstado + probarConexion | sistema probado | desactivar y reactivar; probar el desactivado | CEV-24, CEI-19 | conserva resultado y fecha; `SISTEMA_EXTERNO_INACTIVO` |
+| `CP-CU20-186` | probarConexion | reloj `23:59:59.999` y `00:00:00` | sistema activo | AVL-V10 | fechas `23:59` y `00:00` (2 variantes) |
+| `CP-CU20-187` | probarConexion | — | `.invalid` solo en la ruta o en las credenciales | CEV-18 | CORRECTA (2 variantes) |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-188` | crear | — | nombre vacío; 101 caracteres; tipo nulo; dirección vacía; `ftp://`; espacio interior (uno por caso) | CEI-1, AVL-I1, CEI-2, CEI-4, CEI-8, CEI-6 | mismo código y campo que el servidor (6 variantes) |
+| `CP-CU20-189` | crear | — | «ADMISIÓN DEL HOSPITAL» y «  PACS antiguo  » (uno desactivado) | CEI-15, CEI-16 | `SISTEMA_EXTERNO_DUPLICADO` (2 variantes) |
+| `CP-CU20-190` | modificar / cambiarEstado / probarConexion | id 99 | — | CEI-18 | `SISTEMA_EXTERNO_NO_ENCONTRADO` (3 variantes) |
+| `CP-CU20-191` | probarConexion | — | `.invalid` con puerto y con ruta | CEI-14 | FALLIDA (2 variantes) |
+
+### 2.10 Servicio por sockets y fábrica
+*Módulo `cliente` · clase de test `ServicioIntegracionSocketPruebasCU20Test · FabricaServicioIntegracionPruebasCU20Test`*
+
+**Casos válidos (Each Use)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-193` | crear | servidor simulado | nombre `PACS; norte \ ñ` | CEV-2, CEV-13 | la línea enviada va escapada y en UTF-8 |
+| `CP-CU20-194` | sistemas | servidor simulado | `OK;0` y lista de 2 | CEV-14 | lista vacía; 2 sistemas |
+| `CP-CU20-195` | FabricaServicioIntegracion.crear | — | puertos `1` y `65535`; modo ` memoria ` y host/puerto en blanco | AVL-V11, CEV-30 | servicio por sockets con ese puerto; memoria; valores por defecto (4 variantes) |
+
+**Casos inválidos y de excepción (aislados)**
+
+| ID | Operación / Clase | Precondición / Estado | Valores de entrada | Clases / Límites cubiertos | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-196` | crear | — | respuesta `ERROR;SISTEMA_EXTERNO_INACTIVO` sin detalle y `ERROR;CAMPO_NO_VALIDO;direccion` | CEI-32 | excepción con código y detalle nulo / `direccion` (2 variantes) |
+| `CP-CU20-197` | crear | — | línea vacía; `OK` sin datos; `ERROR;NO_EXISTE` | CEI-33 | `RESPUESTA_NO_VALIDA` (3 variantes) |
+| `CP-CU20-198` | sistemas | el servidor acepta y no responde (tiempo de espera 200 ms) | — | CEI-34 | `SIN_CONEXION`, sin quedarse colgado |
+| `CP-CU20-199` | FabricaServicioIntegracion.crear | — | puertos `0`, `65536`, `-1`, `abc` y `8080.5` | AVL-I8, CEI-35 | `IllegalArgumentException` (5 variantes) |
+
+### 2.11 Resumen
+
+Total: **116 casos escritos**, de `CP-CU20-79` a `CP-CU20-199`, en 11 clases de test nuevas (2 en `comun`, 4 en `servidor` y 5 en `cliente`) y 113 métodos JUnit (los casos con varias variantes de una misma clase, como `CP-CU20-92` a `95`, son un solo método).
+
+**Cinco identificadores se reservan y no se escriben** (`CP-CU20-121`, `CP-CU20-122`, `CP-CU20-161`, `CP-CU20-162`, `CP-CU20-192`): son los casos «posible defecto» del diseño (orden de validación en las operaciones de sockets y dominio `.invalid` exacto). Se decidió con el responsable dejarlos como observación y no como tests que fallan, porque corregirlo es código del autor (`DEC-052`). Están descritos en el apartado 4.4.
+
+---
+
+## 3. Escribir el test
+
+### 3.1 Trazabilidad entre casos de prueba y tests JUnit 6
+
+| ID Caso | Módulo | Clase de test | Método JUnit 6 | Archivo en repositorio |
+| :--- | :--- | :--- | :--- | :--- |
+| `CP-CU20-79` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp79HceConDireccionCompleta()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-80` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp80NombreDeUnCaracterYMllpConIpv4()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-81` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp81NombreDeCienCaracteresYDicomConIpv6()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-82` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp82LongitudesMaximasSinContarLosExtremos()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-83` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp83NombreConSeparadoresYEsquemaEnMayusculas()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-84` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp84DireccionSinPuertoNiRuta()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-85` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp85NombreSoloConBlancos()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-86` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp86NombreDeCientoUnCaracteres()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-87` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp87PuertoNoNumerico()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-88` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp88GuionBajoEnElServidor()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-89` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp89UnaSolaBarra()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-90` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp90SinEsquema()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-91` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp91TabuladorInterior()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-92` a `95` | `comun` | `ValidadorSistemaExternoPruebasCU20Test` | `cp92a95EsquemaNoAdmitidoPorElTipo()` | [`ValidadorSistemaExternoPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/dominio/ValidadorSistemaExternoPruebasCU20Test.java) |
+| `CP-CU20-96` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp96HceSinProbarSinFecha()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-97` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp97FechaEnLaMedianoche()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-98` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp98NombreConSeparadoresYFechaAlFinalDelDia()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-99` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp99ListaVaciaYDeTres()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-100` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp100MensajeDeLaPrueba()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-101` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp101FaltanCampos()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-102` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp102NumeroDeSistemasNoValido()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-103` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp103NumeroDeSistemasEnElMaximoDeInt()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-104` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp104SobranCampos()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-105` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp105FechaConSegundos()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-106` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp106FechaInexistente()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-107` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp107HoraVeinticuatro()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-108` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp108FechaConFormatoDePantalla()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-109` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp109TipoNoValido()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-110` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp110EstadoNoValido()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-111` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp111ActivoNoValido()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-112` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp112IdNoValido()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-113` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp113NumeroDeCamposIncorrecto()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-114` | `comun` | `ProtocoloIntegracionPruebasCU20Test` | `cp114CodigosDeError()` | [`ProtocoloIntegracionPruebasCU20Test.java`](comun/src/test/java/es/uclm/esi/iso2/comun/protocolo/ProtocoloIntegracionPruebasCU20Test.java) |
+| `CP-CU20-115` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp115ServidoresQueResponden()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-116` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp116InvalidDentroDelNombre()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-117` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp117InvalidSoloEnLaRuta()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-118` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp118InvalidEnLasCredenciales()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-119` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp119InvalidConPuertoYRuta()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-120` | `servidor` | `AdaptadorSimuladoPruebasCU20Test` | `cp120InvalidComoServidorTrasLasCredenciales()` | [`AdaptadorSimuladoPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/AdaptadorSimuladoPruebasCU20Test.java) |
+| `CP-CU20-123` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp123LongitudesMaximasEnLaBaseDeDatos()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-124` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp124NombreDeUnCaracter()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-125` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp125NombreConSeparadores()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-126` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp126NombreSinTilde()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-127` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp127DuplicadoEnMayusculas()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-128` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp128DuplicadoConEspacios()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-129` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp129DuplicadoConUnSistemaDesactivado()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-130` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp130DuplicadoPorLaRestriccionUnique()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-131` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp131LosCamposVanAntesQueElDuplicado()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-132` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp132ModificarSinCambios()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-133` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp133DireccionConEspacios()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-134` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp134SoloCambiaElTipo()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-135` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp135SoloCambiaLaDireccion()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-136` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp136CambiaLaDireccionDeUnSistemaDesactivado()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-137` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp137SoloCambiaElNombreDeUnSistemaDesactivado()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-138` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp138LosCamposVanAntesQueLaExistencia()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-139` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp139LaExistenciaVaAntesQueElDuplicado()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-140` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp140CambiarElEstadoConservaLaPrueba()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-141` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp141ProbarSoloCuandoEstaActivo()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-142` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp142FechaTruncadaAlFinalDelMinuto()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-143` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp143FechaEnLaMedianoche()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-144` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp144LaUltimaPruebaSustituyeALaAnterior()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-145` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp145ProbarSoloCambiaLaPrueba()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-146` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp146DetalleNulo()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-147` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp147ExcepcionSinMensaje()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-148` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp148DireccionGuardadaSinEsquema()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-149` | `servidor` | `IntegracionServicePruebasCU20Test` | `cp149DatosDeEjemploDelScript()` | [`IntegracionServicePruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/integracion/IntegracionServicePruebasCU20Test.java) |
+| `CP-CU20-150` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp150NombreConSeparadoresPorElProtocolo()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-151` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp151TipoConEspacios()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-152` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp152ActivoConEspacios()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-153` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp153TipoNoValido()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-154` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp154IdNoNumerico()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-155` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp155IdFueraDeInt()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-156` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp156IdNegativo()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-157` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp157IdVacio()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-158` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp158ActivoNoValido()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-159` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp159ActivoVacio()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-160` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp160NumeroDeArgumentosIncorrecto()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-163` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp163UnaPruebaFallidaNoEsUnError()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-164` | `servidor` | `OperacionesIntegracionPruebasCU20Test` | `cp164PruebaSinDetalle()` | [`OperacionesIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/red/OperacionesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-165` | `servidor` | `ServidorIntegracionPruebasCU20Test` | `cp165ElSistemaYSuPruebaSobrevivenAlReinicio()` | [`ServidorIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorIntegracionPruebasCU20Test.java) |
+| `CP-CU20-166` | `servidor` | `ServidorIntegracionPruebasCU20Test` | `cp166Utf8YEscapesPorElSocket()` | [`ServidorIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorIntegracionPruebasCU20Test.java) |
+| `CP-CU20-167` | `servidor` | `ServidorIntegracionPruebasCU20Test` | `cp167DosAltasSimultaneasDelMismoNombre()` | [`ServidorIntegracionPruebasCU20Test.java`](servidor/src/test/java/es/uclm/esi/iso2/servidor/ServidorIntegracionPruebasCU20Test.java) |
+| `CP-CU20-168` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp168CrearSinLosEspaciosDeLosExtremos()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-169` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp169ModificarElTipoAvisaDeVolverAProbar()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-170` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp170ModificarElNombreNoAvisa()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-171` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp171CrearSinTipo()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-172` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp172CrearConEsquemaQueElTipoNoAdmite()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-173` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp173CrearConNombreDemasiadoLargo()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-174` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp174CampoNoValidoSinCampo()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-175` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp175RespuestaNoValida()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-176` | `cliente` | `GestorIntegracionesClientePruebasCU20Test` | `cp176ListarSinConexion()` | [`GestorIntegracionesClientePruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/GestorIntegracionesClientePruebasCU20Test.java) |
+| `CP-CU20-177` | `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | `cp177FechasEnLosExtremos()` | [`FormatosYMensajesIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-178` | `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | `cp178LosEjemplosCumplenLasReglas()` | [`FormatosYMensajesIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-179` | `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | `cp179ResultadoDeLaPrueba()` | [`FormatosYMensajesIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-180` | `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | `cp180MensajesPorCampo()` | [`FormatosYMensajesIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-181` | `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | `cp181TodosLosCodigosTienenMensaje()` | [`FormatosYMensajesIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/logica/FormatosYMensajesIntegracionPruebasCU20Test.java) |
+| `CP-CU20-182` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp182NombreSinTilde()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-183` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp183SinCambioYCambioDeTipo()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-184` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp184ModificarUnSistemaDesactivado()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-185` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp185CambiarElEstadoConservaLaPrueba()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-186` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp186FechaTruncadaALosMinutos()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-187` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp187InvalidFueraDelServidor()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-188` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp188CrearConDatosNoValidos()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-189` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp189NombresRepetidos()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-190` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp190IdQueNoExiste()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-191` | `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | `cp191InvalidConPuertoYConRuta()` | [`ServicioIntegracionEnMemoriaPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionEnMemoriaPruebasCU20Test.java) |
+| `CP-CU20-193` | `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | `cp193NombreEscapadoYEnUtf8()` | [`ServicioIntegracionSocketPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionSocketPruebasCU20Test.java) |
+| `CP-CU20-194` | `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | `cp194ListaVaciaYListaDeDos()` | [`ServicioIntegracionSocketPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionSocketPruebasCU20Test.java) |
+| `CP-CU20-195` | `cliente` | `FabricaServicioIntegracionPruebasCU20Test` | `cp195ValoresValidosYLimites()` | [`FabricaServicioIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioIntegracionPruebasCU20Test.java) |
+| `CP-CU20-196` | `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | `cp196ErrorConYSinDetalle()` | [`ServicioIntegracionSocketPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionSocketPruebasCU20Test.java) |
+| `CP-CU20-197` | `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | `cp197RespuestasMalFormadas()` | [`ServicioIntegracionSocketPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionSocketPruebasCU20Test.java) |
+| `CP-CU20-198` | `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | `cp198ServidorQueNoResponde()` | [`ServicioIntegracionSocketPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/ServicioIntegracionSocketPruebasCU20Test.java) |
+| `CP-CU20-199` | `cliente` | `FabricaServicioIntegracionPruebasCU20Test` | `cp199PuertosNoValidos()` | [`FabricaServicioIntegracionPruebasCU20Test.java`](cliente/src/test/java/es/uclm/esi/iso2/cliente/servicio/FabricaServicioIntegracionPruebasCU20Test.java) |
+
+**113 métodos** para 116 casos. No se escriben `CP-CU20-121`, `122`, `161`, `162` ni `192` (apartado 4.4).
+
+### 3.2 Dobles de prueba, fixtures y notas de implementación
+- **Dobles propios, en Java puro y sin dependencias nuevas (sin Mockito):** un servicio de integración que anota lo que recibe y falla con el código que se le indique (`ServicioAnotador`, en `GestorIntegracionesClientePruebasCU20Test`); un adaptador sin detalle (`AdaptadorSinDetalle`) y adaptadores anónimos que fallan, devuelven `null` o responden según la llamada; un `IntegracionDAO` anónimo cuyo `existeNombre` siempre dice «libre», para forzar la restricción `UNIQUE` (`CP-CU20-130`); y un servidor falso con `ServerSocket` que responde una línea fija, o no responde, para el servicio por sockets.
+- **Base de datos:** H2 en memoria con el esquema de MySQL, reutilizando `BaseDatosIntegracion.nueva()` de Álvaro sin cambiarla. `CP-CU20-149` carga `01_esquema.sql` y `02_datos.sql` en una base propia.
+- **Servidor completo:** `Servidor.crear(0, conexiones, imagenes)` con `@TempDir`, dos arranques sobre la misma base para la persistencia y dos hilos para las altas simultáneas.
+- **Fixtures y determinismo:** `Clock.fixed(...)` en todos los tests con hora (incluidos `23:59:59.999` y `00:00:00`); nombres y direcciones nominales válidos en cada caso para aislar el valor que se prueba. Los límites de 100 y 255 caracteres se construyen con `repeat`.
+- **Casos con varias variantes:** se escriben como varias aserciones dentro de un método, cada una con un mensaje que indica la variante, para que un fallo diga cuál es.
+- **Exclusiones:** capa `es.uclm.esi.iso2.cliente.presentacion` fuera de la cobertura (`DEC-060`).
+
+---
+
+## 4. Informes
+
+### 4.1 Comandos ejecutados
+```bash
+mvn clean verify
+mvn surefire-report:report-only
+```
+
+### 4.2 Resultados de ejecución (Maven Surefire)
+
+Salida de `mvn clean verify` (ficheros `TEST-*PruebasCU20Test.xml` de Surefire).
+
+| Módulo | Clase de test | Ejecutados | Pasados | Fallidos | Errores | Omitidos | Tiempo (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `comun` | `ValidadorSistemaExternoPruebasCU20Test` | 14 | 14 | 0 | 0 | 0 | 0.138 |
+| `comun` | `ProtocoloIntegracionPruebasCU20Test` | 19 | 19 | 0 | 0 | 0 | 0.113 |
+| `servidor` | `AdaptadorSimuladoPruebasCU20Test` | 6 | 6 | 0 | 0 | 0 | 0.002 |
+| `servidor` | `IntegracionServicePruebasCU20Test` | 27 | 27 | 0 | 0 | 0 | 0.193 |
+| `servidor` | `OperacionesIntegracionPruebasCU20Test` | 13 | 13 | 0 | 0 | 0 | 0.241 |
+| `servidor` | `ServidorIntegracionPruebasCU20Test` | 3 | 3 | 0 | 0 | 0 | 0.083 |
+| `cliente` | `FormatosYMensajesIntegracionPruebasCU20Test` | 5 | 5 | 0 | 0 | 0 | 0.078 |
+| `cliente` | `GestorIntegracionesClientePruebasCU20Test` | 9 | 9 | 0 | 0 | 0 | 0.056 |
+| `cliente` | `FabricaServicioIntegracionPruebasCU20Test` | 2 | 2 | 0 | 0 | 0 | 0.013 |
+| `cliente` | `ServicioIntegracionEnMemoriaPruebasCU20Test` | 10 | 10 | 0 | 0 | 0 | 0.056 |
+| `cliente` | `ServicioIntegracionSocketPruebasCU20Test` | 5 | 5 | 0 | 0 | 0 | 0.262 |
+| **Total** | — | **113** | **113** | **0** | **0** | **0** | **1.235** |
+
+### 4.3 Cobertura de código (JaCoCo)
+
+Umbral mínimo exigido: **≥ 75 % de cobertura de ramas (`BRANCH`)** por módulo (`DEC-033`, `DEC-060`).
+
+Totales de cada módulo según `<modulo>/target/site/jacoco/jacoco.csv` tras `mvn clean verify` (todo el módulo, no solo las clases nuevas; la capa `presentacion` queda fuera, `DEC-060`).
+
+| Módulo | Ramas cubiertas | % Ramas | % Líneas | % Instrucciones | Estado (≥ 75 %) |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `comun` | `1125 / 1271` | `88.5 %` | `93.1 %` | `93.1 %` | ✅ |
+| `servidor` | `1616 / 1874` | `86.2 %` | `91.9 %` | `92.4 %` | ✅ |
+| `cliente` | `2933 / 3064` | `95.7 %` | `98.8 %` | `98.8 %` | ✅ |
+
+### 4.4 Defectos / No conformidades y observaciones
+
+**Los 113 métodos (116 casos) pasan: ningún test se ha escrito para fallar.** Lo que sigue son observaciones sobre el código de Álvaro, sin corregir (`DEC-052`). Las dos primeras son los cinco casos reservados; las comprobé ejecutando el código y no tienen test porque dejarían `mvn verify` en rojo.
+
+1. **Orden de las validaciones en las operaciones de sockets (RN-01), leve.** `CREAR_SISTEMA_EXTERNO; ;XYZ;https://x.example` responde `ERROR;CAMPO_NO_VALIDO;tipo` y `MODIFICAR_SISTEMA_EXTERNO;1; ;XYZ;https://x.example` también, cuando RN-01 pide validar en el orden nombre, tipo, dirección y por tanto `ERROR;CAMPO_OBLIGATORIO;nombre`. Causa: `OperacionesIntegracion` interpreta el tipo (`tipo(a.get(1))`) antes de llamar al servicio. Casos reservados: `CP-CU20-161` y `CP-CU20-162`. Solo ocurre con dos errores a la vez y el cliente real siempre envía un tipo válido.
+2. **Dominio `.invalid` exacto (RN-07 y DEC-155), leve.** `AdaptadorSimulado` y `ServicioIntegracionEnMemoria` responden «correcta» para `https://invalid/x` y para `https://pacs.invalid./x`, que según RFC 6761 también son `.invalid`, porque comprueban `endsWith(".invalid")`. Casos reservados: `CP-CU20-121`, `CP-CU20-122` y `CP-CU20-192`.
+3. **H2 y MySQL pueden no coincidir al comparar nombres con tilde.** `CP-CU20-126` y `CP-CU20-182` esperan que «Admision» (sin tilde) no sea duplicado de «Admisión», como ocurre en H2 y en el servicio en memoria. El esquema no fija ninguna colación, así que en MySQL 8 con la colación por defecto (`utf8mb4_0900_ai_ci`, que ignora tildes) se consideraría repetido. La especificación solo habla de mayúsculas (RN-02). Conviene decidir si las tildes cuentan y, si no, fijar la colación en `01_esquema.sql`.
+
+**Cosas que no se prueban, por qué, y que quedan como observación:**
+- **Orden de la lista con mayúsculas o tildes.** La especificación solo dice «ordenados por nombre»; el `ORDER BY` de H2 distingue mayúsculas y el de MySQL no, así que un test en H2 no demostraría nada sobre MySQL.
+- **Puertos fuera de rango** (`https://x.example:99999`, `:0`): el validador los acepta y la especificación no los limita.
+- **Texto del fallo con una dirección guardada que no cumple las reglas** (por ejemplo `hce.example`, sin esquema): el estado queda FALLIDA y no hay excepción (`CP-CU20-148`), pero el mensaje que ve el administrador incluye el texto interno de una excepción de Java.
+- **Capa `presentacion`** (`DEC-060`) y el ejemplo de dirección que se propone al elegir el tipo (solo lo pinta la pantalla; sí se prueba que el ejemplo cumple las reglas, `CP-CU20-178`).
+
+### 4.5 Rutas a los informes HTML generados
+- **Surefire:** `<modulo>/target/site/surefire.html` *(o `surefire-report.html`)*
+- **JaCoCo:** `<modulo>/target/site/jacoco/index.html`
+
+</details>
