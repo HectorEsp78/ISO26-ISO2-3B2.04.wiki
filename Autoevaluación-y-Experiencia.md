@@ -249,4 +249,37 @@ Explicar desde el principio con un ejemplo cómo funcionan el versionado, las re
 2. **Pedid a otro compañero que pruebe vuestro código pronto**: encuentra fallos que vosotros no veis.
 
 ## ALBERTO CALVO DE MORA RIBALLO
+Autoevaluación personal
+Nota individual que creo que merezco: 7
+
+He sido el responsable de cuatro casos de uso: CU10 (Registrar la realización de pruebas), CU22 (Guardar estado de operaciones), CU04 (Registrar incidencias y encuestas) y CU17 (Configurar parámetros del sistema). En todos he trabajado desde la especificación y los diagramas hasta el servidor y el cliente, con apoyo de agentes de IA, como planteaba el enunciado.
+
+También me he encargado de:
+
+Las pruebas cruzadas de CU03, CU06, CU11 y CU20. En CU03 se encontró la no conformidad NC-CU03-01 (issue #160). En CU11 y CU20 escribí 67 y 116 casos, con mvn clean verify en verde y más del 75 % de ramas.
+La wiki del proyecto, la planificación del PUD y el registro de horas.
+
+Creo que he cumplido con mi parte del trabajo y por eso me pongo un 7. No me pongo más nota por cómo repartí el tiempo:
+
+Trabajo acumulado al final. CU04 y CU17 los hice en los últimos días de la entrega y las pruebas cruzadas de CU20 el mismo día, con poco margen para revisar.
+Interfaz sin pruebas automáticas. En CU17, tras crear un tipo de prueba, el formulario seguía en modo modificación y solo lo vi probando a mano.
+
+Qué he aprendido y en qué he mejorado
+Donde más he mejorado es en las pruebas y en GitHub:
+
+Pruebas. He aprendido a diseñar casos con clases de equivalencia, valores límite y Each Use, y a probar el código de otro sin tocarlo. En CU20 vi que H2 y MySQL podrían tratar distinto los nombres con tilde, algo que las pruebas del autor no cubrían.
+Issues, ramas y pull requests. He trabajado con una issue padre por caso de uso y sub-issues, y he integrado los cambios en develop mediante pull requests. En CU17, el CI detectó que reutilicé el nombre de una operación que ya existía en CU13; ahora compruebo lo ya registrado antes de nombrar nada.
+
+Si empezara de nuevo, repartiría mejor el trabajo a lo largo del cuatrimestre y probaría la interfaz a mano después de cada fusión.
+
+Evaluación de la asignatura
+Lo que más me ha gustado: trabajar en un proyecto parecido a uno real, con issues, pull requests, integración continua y releases.
+
+Lo que menos me ha gustado: la carga de trabajo y el peso de la documentación de cada caso de uso frente al del código.
+
+Lo que cambiaría: menos casos de uso para profundizar más en cada uno, y un ejemplo completo desde el principio de cómo se hace un caso de uso (documentación, diagramas, código, pruebas y versionado).
+
+Consejos para los alumnos del año que viene
+
+Empezad pronto y no dejéis las pruebas y las correcciones para las últimas semanas.
 
