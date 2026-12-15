@@ -290,4 +290,4 @@ Menos casos de uso para profundizar más en cada uno, y un ejemplo completo desd
 
 ### Consejos para los alumnos del año que viene
 
-**Empezad pronto y no dejéis las pruebas y las correcciones para las últimas semanas.**
+**Si empezais pronto lo llevareis bien, y no os preocupeis si al principio cuesta que luego se aprende rapido**
